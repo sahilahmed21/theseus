@@ -1,0 +1,22 @@
+gemm    1x 4096x4096: 36/36 variants bitwise equal; == spec ref: true; row0 batch-invariant: true []
+gemm    8x  288x 288: 36/36 variants bitwise equal; == spec ref: true; row0 batch-invariant: true []
+gemm   16x  768x 288: 36/36 variants bitwise equal; == spec ref: true; row0 batch-invariant: true []
+gemm   64x   64x  64: 36/36 variants bitwise equal; == spec ref: true; row0 batch-invariant: true []
+gemm   64x 4096x 256: 36/36 variants bitwise equal; == spec ref: true; row0 batch-invariant: true []
+gemm  128x  128x 128: 36/36 variants bitwise equal; == spec ref: true; row0 batch-invariant: true []
+gemm  256x  256x 256: 36/36 variants bitwise equal; == spec ref: true; row0 batch-invariant: true []
+gemm  512x  512x 512: 36/36 variants bitwise equal; == spec ref: true; row0 batch-invariant: true []
+gemm 1024x 1024x1024: 18/18 variants bitwise equal; == spec ref: skipped; row0 batch-invariant: true []
+gemm  256x11008x4096: 18/18 variants bitwise equal; == spec ref: skipped; row0 batch-invariant: true []
+gemm 4096x  512x  64: 36/36 variants bitwise equal; == spec ref: true; row0 batch-invariant: true []
+negative control split-K 256^3: 57345/65536 elements differ from spec (must be > 0)
+sum len        1: threads 1/2/3/8/14 x scalar/avx2 bitwise equal: true
+sum len        7: threads 1/2/3/8/14 x scalar/avx2 bitwise equal: true
+sum len        8: threads 1/2/3/8/14 x scalar/avx2 bitwise equal: true
+sum len        9: threads 1/2/3/8/14 x scalar/avx2 bitwise equal: true
+sum len     4095: threads 1/2/3/8/14 x scalar/avx2 bitwise equal: true
+sum len     4096: threads 1/2/3/8/14 x scalar/avx2 bitwise equal: true
+sum len     4097: threads 1/2/3/8/14 x scalar/avx2 bitwise equal: true
+sum len   100003: threads 1/2/3/8/14 x scalar/avx2 bitwise equal: true
+sum len  1000000: threads 1/2/3/8/14 x scalar/avx2 bitwise equal: true
+TOTAL FAILURES: 0

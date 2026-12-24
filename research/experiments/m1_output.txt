@@ -1,0 +1,14 @@
+numpy 2.2.6, BLAS scipy-openblas 0.3.29, cpu threads 14
+threads=1: batch_M_differing_from_512=1,2,3,4,7,8
+H1 threads= 2: 8/11 shapes differ from threads=1; batch_M_differing_from_512=1,2,3,4,7,8,16,31
+H1 threads= 4: 8/11 shapes differ from threads=1; batch_M_differing_from_512=1,2,3,4,7,8,16,31,64
+H1 threads= 8: 8/11 shapes differ from threads=1; batch_M_differing_from_512=1,2,3,4,7,8,16,31,64,100,256
+H1 threads=14: 9/11 shapes differ from threads=1; batch_M_differing_from_512=1,2,3,4,7,8,16,31,64,100,256
+H2 coretype=Prescott      : 11/11 shapes differ from default (threads=1); batch_M_differing_from_512=1
+H2 coretype=Nehalem       : 11/11 shapes differ from default (threads=1); batch_M_differing_from_512=1
+H2 coretype=Sandybridge   : 11/11 shapes differ from default (threads=1); batch_M_differing_from_512=1
+H2 coretype=Haswell       : 0/11 shapes differ from default (threads=1); batch_M_differing_from_512=1,2,3,4,7,8
+H2 coretype=Zen           : 0/11 shapes differ from default (threads=1); batch_M_differing_from_512=1,2,3,4,7,8
+H2 coretype=SkylakeX: not runnable
+H2 coretype=Cooperlake: not runnable
+H2 coretype=SapphireRapids: 0/11 shapes differ from default (threads=1); batch_M_differing_from_512=1,2,3,4,7,8
