@@ -1,0 +1,14 @@
+H1/H2: fraction of gradient elements that differ bitwise from the W=1 result
+  ring      W=2: 62.33% | W=4: 68.74% | W=8: 70.76% | W=16: 61.56%
+  canonical W=2:  0.00% | W=4:  0.00% | W=8:  0.00% | W=16:  0.00%
+
+H3: ring W=4 vs ring W=8, same data, same init
+  step    1: rel L2 diff 4.204e-09   params differing  1.06%
+  step   10: rel L2 diff 1.897e-08   params differing 13.91%
+  step   50: rel L2 diff 4.327e-08   params differing 36.45%
+  step  100: rel L2 diff 6.011e-08   params differing 49.36%
+  step  200: rel L2 diff 5.615e-05   params differing 98.63%
+  step  400: rel L2 diff 5.758e-04   params differing 99.97%
+  canonical W=4 vs W=8 bitwise identical at all 400 steps: True
+
+H4: fraction of (params+m+v) elements changed per Adam step: min 0.9999  mean 1.0000

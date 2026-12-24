@@ -1,0 +1,7 @@
+# torch 2.16.0+cpu, transformers 5.27.1, accelerate 1.16.0
+T: crash exit 137; checkpoint-20 files: ['model.safetensors', 'training_args.bin']
+T: resume(True) exit 1; final global_step None; micro-batches run after resume 0
+   error: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/scratch/e10/ckpt_T/checkpoint-20/trainer_state.json
+
+B: resume at bs=16 exit 0; first resumed sample at logical position 160 (ideal 80); samples silently skipped: 80
+   stderr lines mentioning batch: ['per_device_train_batch_size: 16 (from args) != 8 (from trainer_state.json)']

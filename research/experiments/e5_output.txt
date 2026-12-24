@@ -1,0 +1,2 @@
+manifest 4 KiB: median 2.03 ms, p90 2.63 ms, throughput 2 MB/s
+shard 64 MiB: median 74.31 ms, p90 85.01 ms, throughput 903 MB/s

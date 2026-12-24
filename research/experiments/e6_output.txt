@@ -1,0 +1,4 @@
+H9: fixed-point ring, 16 (W, ring start, shard permutation) variants bitwise equal to W=1: 16/16
+H10: float32 fixed tree   max rel err 9.38e-04  median 4.46e-08  == correctly rounded exact: 48.02%
+H10: fixed-point int64    max rel err 5.95e-08  median 2.07e-08  == correctly rounded exact: 100.00%
+     cost: int64 payload = 2x float32 bytes, plus one scalar max-allreduce per tensor

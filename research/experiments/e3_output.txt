@@ -1,0 +1,17 @@
+golden run: 10 steps, 112 crash points, checker: OK
+elastic W schedule {0: 4, 3: 2, 5: 8, 8: 1} vs fixed W=1, final params bitwise equal: True
+
+[theseus] crash at each of 112 points: 112 pass, 0 fail
+
+[inplace] crash at each of 112 points: 62 pass, 50 fail
+   crash@7: checker='step 0: logical shard 0 gradient differs from spec', final==golden: False
+   crash@8: checker='step 0: logical shard 0 gradient differs from spec', final==golden: False
+   crash@9: checker='step 0: logical shard 0 gradient differs from spec', final==golden: False
+
+[theseus] crash + late message from dead generation: checker='OK'
+
+[no_fence] crash + late message from dead generation: checker='step 6: logical shard 0 gradient differs from spec'
+[theseus] duplicate gradient message at step 6: checker='OK'
+[no_dedupe] duplicate gradient message at step 6: checker='step 6: optimizer shard 0 differs from spec (manifest)'
+
+cost per step: state bytes rewritten 12288, manifest bytes 431

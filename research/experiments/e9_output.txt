@@ -1,0 +1,15 @@
+# torch 2.16.0+cpu, transformers 5.27.1, accelerate 1.16.0
+crash run exit code: 137 (137 = simulated hard crash)
+grad_accum=1: micro-batches A=20, crash+resume=20 (crash part 10)
+L0 sample ids identical: True; first differing micro-batch: None
+   samples seen: A=160 unique=160 | B=160 unique=160 | set equal: True
+loss identical per micro-batch: True; first differing: None
+L2 final params bitwise equal: True; max abs diff 0.000e+00
+
+crash run exit code: 137 (137 = simulated hard crash)
+grad_accum=2: micro-batches A=40, crash+resume=40 (crash part 20)
+L0 sample ids identical: True; first differing micro-batch: None
+   samples seen: A=320 unique=320 | B=320 unique=320 | set equal: True
+loss identical per micro-batch: True; first differing: None
+L2 final params bitwise equal: True; max abs diff 0.000e+00
+

@@ -1,0 +1,10 @@
+model: softmax regression (convex)
+     [ring] max|Δπ| at steps 10/100/1000/last: 7.9e-09 1.2e-08 2.3e-08 8.5e-09; rel param diff same steps: 8.8e-08 8.8e-08 1.9e-07 2.3e-07; expected source flips ≈ draws x mean|Δπ| = 0.003
+H14 [ring] W=4 vs W=8: identical sample sources at all 1500 steps
+     [tree] max|Δπ| at steps 10/100/1000/last: 0.0e+00 0.0e+00 0.0e+00 0.0e+00; rel param diff same steps: 0.0e+00 0.0e+00 0.0e+00 0.0e+00; expected source flips ≈ draws x mean|Δπ| = 0.000
+H14 [tree] W=4 vs W=8: identical sample sources at all 1500 steps
+model: MLP hidden=128
+     [ring] max|Δπ| at steps 10/100/1000/last: 1.7e-09 3.2e-09 1.1e-03 1.5e-03; rel param diff same steps: 7.0e-08 2.1e-07 2.4e-01 3.4e-01; expected source flips ≈ draws x mean|Δπ| = 321.658
+H14 [ring] W=4 vs W=8: first step with a different sample source: 340; steps differing afterwards 354/1160; mean fraction of samples moved 0.16%
+     [tree] max|Δπ| at steps 10/100/1000/last: 0.0e+00 0.0e+00 0.0e+00 0.0e+00; rel param diff same steps: 0.0e+00 0.0e+00 0.0e+00 0.0e+00; expected source flips ≈ draws x mean|Δπ| = 0.000
+H14 [tree] W=4 vs W=8: identical sample sources at all 1500 steps

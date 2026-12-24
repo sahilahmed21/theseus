@@ -1,0 +1,14 @@
+numpy 2.2.6, BLAS: scipy-openblas 0.3.29
+H11: threads= 1: 8/8 products bitwise equal to threads=1 (differ: [])
+H11: threads= 2: 1/8 products bitwise equal to threads=1 (differ: [0, 2, 3, 4, 5, 6, 7])
+H11: threads= 4: 1/8 products bitwise equal to threads=1 (differ: [0, 2, 3, 4, 5, 6, 7])
+H11: threads= 8: 1/8 products bitwise equal to threads=1 (differ: [0, 2, 3, 4, 5, 6, 7])
+H11: threads=14: 1/8 products bitwise equal to threads=1 (differ: [0, 2, 3, 4, 5, 6, 7])
+H13: OPENBLAS_CORETYPE=Prescott   : 0/8 products bitwise equal to default
+H13: OPENBLAS_CORETYPE=Nehalem    : 0/8 products bitwise equal to default
+H13: OPENBLAS_CORETYPE=Sandybridge: 0/8 products bitwise equal to default
+H13: OPENBLAS_CORETYPE=Haswell    : 8/8 products bitwise equal to default
+H13: coretype=SkylakeX: not runnable on this CPU
+H13: OPENBLAS_CORETYPE=Zen        : 8/8 products bitwise equal to default
+H12: 32-row shard vs 2x16-row microbatches summed: 68.31% elements differ
+threads=3,4,8,14 vs threads=2: 2/8 products equal each (every thread count differs)

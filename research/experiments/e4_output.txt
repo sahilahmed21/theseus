@@ -1,0 +1,17 @@
+H5 (analytic): old-policy tokens consumed after a mixture decision, global batch = 1,048,576 tokens
+    A lag depends on I/O prefetch depth P; B lag depends only on plan-ahead k (any P)
+  P= 1: A   1.0M   |  k= 1: B   0.0M
+  P= 2: A   2.1M   |  k= 2: B   1.0M
+  P= 4: A   4.2M   |  k= 4: B   3.1M
+  P= 8: A   8.4M   |  k= 8: B   7.3M
+  P=16: A  16.8M   |  k=16: B  15.7M
+
+H6: JIT plan for one 1M-token global batch in pure Python: 26.2 ms (702 documents), state = 3 cursors + 1 carry tuple
+
+H7: crash at every step, recover from (cursors, carry, policy log): batches bitwise equal: True
+    effective-step 6 vs 7 histories first differ at step 6 (boundary is exact)
+
+H8: best-fit packing without splitting, padding waste vs flush window
+  flush every 1 step(s): waste 0.337%
+  flush every 2 step(s): waste 0.143%
+  flush every 8 step(s): waste 0.044%
