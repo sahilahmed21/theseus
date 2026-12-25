@@ -37,4 +37,6 @@ fi
 # The enumerated crashes and negative controls are `chaos.py failpoints` and `chaos.py nc`;
 # the rest of the multi-process set is `chaos.py g1|dup|targeted|campaign|cost`.
 python3 tools/chaos.py quick
+# Power loss: the enumerator's self-test and steps {0, 1}; `power.py all` is the M4 set.
+python3 tools/power.py quick
 echo "ci: OK"

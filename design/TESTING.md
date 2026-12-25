@@ -95,13 +95,19 @@ Acceptance: 100% of points pass. Coverage report: every failpoint name in `FAILU
 
 ## 5. Power loss (F-power), M4
 
-1. **First, validate the tool.** Check whether LazyFS drops unsynced directory entries (link/rename) on `clear-cache` or a crash, not only unsynced file data. The search on 2026-12-25 showed crash-fault support at `rename`/`link` operations, but its metadata model was not confirmed [Doc: VLDB'24 paper, Jepsen docs].
-2. If LazyFS models directory entries, run §4.1 with a LazyFS crash at every fsync and link boundary.
-3. Otherwise, build the fallback: an ALICE-style crash-state enumerator.
-   - Record the syscall trace of one step with strace.
-   - Generate every post-crash state allowed by the ext4 ordered-mode persistence model (pending writes and pending directory operations after the last fsync of their file or directory may be dropped or reordered).
-   - Materialize each state into a directory and run recovery plus the checker.
-4. Acceptance: v1 protocol shows 0 violations; NC-12 and NC-13 are detected.
+**LazyFS does not qualify** (read at commit `3edad01`): `lfs_link` and `lfs_rename` call `link(2)` and `rename(2)` on the backing directory at once, there is no `fsyncdir` handler, and `clear-cache` drops only cached file data. So an unsynced directory entry cannot vanish. It was not built either (no libfuse3 headers).
+
+The tool is therefore `tools/power.py`, an ALICE-style enumerator:
+
+- It traces `init` and `run` with strace, and requires that replaying the trace reproduces the real directory.
+- Model (weaker than ext4 ordered mode): an unsynced file tail may be kept, lost, halved or zeroed; each directory entry holds its durable value or any later one until that directory is fsynced.
+- Not modelled: reordering inside one tail, torn sectors, inode metadata, a second power cut during recovery, ext4 specifics. Workers' stderr logs are left out.
+- Durable names, `log/`, and every file they reach are enumerated exhaustively at each cut. Files under `tmp/` and `scratch/` are sampled (all lost, kept, zeroed, halved, four random).
+- Every distinct state is checked, recovered and compared with golden, then checked with `check.py`.
+- Self-test: an unsynced link must be able to vanish, and a synced one must not.
+- Acceptance: 0 violations on v1 for steps {0, 1, 62}; NC-12, NC-13 and NC-16 are detected.
+
+It found one v1 bug: `init` never fsynced `scratch/`, so a power cut could lose `scratch/tmp` and every later `run` failed.
 
 ## 6. Negative controls (all behind `--features inject`; each must be detected)
 

@@ -39,7 +39,7 @@ Each is justified in §5 or §8.
 
 **Weaknesses carried into this phase:**
 - Every commit experiment is Python. The Rust store must re-verify the H1 race.
-- F-power is untested, and LazyFS's handling of directory entries is unconfirmed.
+- F-power is tested only against the POSIX persistence model of `tools/power.py`, not on real hardware.
 - No transposed GEMM, optimizer or full step exists yet.
 
 ## 2. Requirements for this phase
@@ -345,7 +345,7 @@ Method: for each guarantee, I tried to construct an execution that violates it u
 | AR-20 | Does commit every step make the tiny-net chaos tests too slow? | About 2–5 ms per commit × 300 steps ≈ 1–2 s per run | Acceptable: 1,000-run campaigns take about 1 hour |
 
 Residual risks that the review could not close:
-- **A-FS1** directory-fsync semantics under power loss. This is unverified, and LazyFS's metadata model is unconfirmed (`PLAN.md` M4 has a fallback).
+- **A-FS1** directory-fsync semantics under power loss. This is still unverified on real ext4 and hardware: M4 checked the protocol assuming it. LazyFS does not model lost directory entries (`TESTING.md` §5).
 - **Single host.** flock and link do not extend to multiple hosts. A multi-host V2 replaces only `store::{publish, lock}`, for example with an object store's conditional put.
 - **Value faults** are detected offline, not contained (N8).
 

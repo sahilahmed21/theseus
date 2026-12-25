@@ -15,7 +15,8 @@ theseus-bits = { path = "../theseus-bits" }
 inject = [
     "inject-inplace-commit", "inject-beta-reset", "inject-no-g9", "inject-ftz", "inject-rename", "inject-addr-t",
     "inject-worker-mean", "inject-worker-order", "inject-physical-cursor", "inject-msg-dedupe", "inject-msgfuzz",
-    "inject-lock", "inject-dup", "inject-splitk",
+    "inject-lock", "inject-dup", "inject-splitk", "inject-early-side-effect", "inject-no-objects-fsync",
+    "inject-no-manifest-fsync", "inject-reader-no-fsync",
 ]
 inject-inplace-commit = []                      # NC-1
 inject-beta-reset = []                          # NC-9
@@ -28,6 +29,10 @@ inject-worker-order = []                        # NC-5
 inject-splitk = ["theseus-bits/inject-splitk"]  # NC-6, for NC-2
 inject-physical-cursor = []                     # NC-8
 inject-msg-dedupe = []                          # NC-10
+inject-early-side-effect = []                   # NC-12
+inject-no-objects-fsync = []                    # NC-13
+inject-no-manifest-fsync = []                   # NC-13
+inject-reader-no-fsync = []                     # NC-16
 # Test scaffolding (TESTING 4.3).
 inject-msgfuzz = []                             # drop, duplicate and delay `done`
 inject-lock = []                                # --no-lock-unsafe (also disables GC)

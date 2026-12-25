@@ -136,7 +136,7 @@ Nothing else without a recorded reason.
 
 ## M4: Power-loss durability (F-power)
 
-**Objective.** Retire assumption A-FS1, or replace the commit primitive.
+**Objective.** Show the v1 protocol keeps a valid committed history at every power cut under the POSIX persistence model, or replace the commit primitive. This assumes A-FS1 (the filesystem honours file and directory fsync); M4 cannot retire A-FS1 itself, which stays an assumption until tested on real hardware.
 
 **Steps.**
 1. Confirm LazyFS's metadata model: does it drop unsynced link and rename entries? Read its README, then run a direct probe:

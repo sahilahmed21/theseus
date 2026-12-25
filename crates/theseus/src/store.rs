@@ -154,6 +154,7 @@ impl ScratchStore {
 
     /// The protocol read of one commit (SPEC 3.2): fsync commits/, then read.
     pub fn scan_one(&self, t: u64) -> Result<Vec<u8>> {
+        #[cfg(not(feature = "inject-reader-no-fsync"))] // NC-16
         fsync_dir(&self.root.join("commits"))?;
         read(&self.commit_path(t))
     }
@@ -200,6 +201,8 @@ impl Store {
         for dir in ["", "objects", "commits", "tmp", "scratch", "scratch/tmp", "log"] {
             DirBuilder::new().recursive(true).mode(0o700).create(self.root.join(dir))?;
         }
+        // `run` does not recreate directories, so the nested entry must be durable too.
+        fsync_dir(&self.root.join("scratch"))?;
         fsync_dir(&self.root)?;
         match self.root.parent() {
             Some(p) if !p.as_os_str().is_empty() => fsync_dir(p),
@@ -245,9 +248,13 @@ impl Store {
     pub fn commit(&self, _lock: &RunLock, t: u64, manifest: &[u8], state: &[u8]) -> Result<Published> {
         let tmp = self.durable_tmp("commit", state, "commit.state_written", "commit.state_fsync")?;
         publish(&tmp, &self.object_path(&sha256(state)), "commit.state_link", None)?;
+        #[cfg(not(feature = "inject-no-objects-fsync"))] // NC-13
         fsync_dir(&self.root.join("objects"))?;
         fp!("commit.objects_fsync");
+        #[cfg(not(feature = "inject-no-manifest-fsync"))]
         let tmp = self.durable_tmp("commit", manifest, "commit.manifest_written", "commit.manifest_fsync")?;
+        #[cfg(feature = "inject-no-manifest-fsync")] // NC-13
+        let tmp = self.tmp("tmp", "commit", manifest, "commit.manifest_written")?;
         #[cfg(not(feature = "inject-rename"))]
         let linked = publish(&tmp, &self.commit_path(t), "commit.link", Some("commit.tmp_unlink"))?; // COMMIT POINT
         #[cfg(feature = "inject-rename")]
@@ -255,6 +262,11 @@ impl Store {
             fs::rename(&tmp, self.commit_path(t))?; // NC-2: silently overwrites
             Published::Published
         };
+        #[cfg(feature = "inject-early-side-effect")] // NC-12: the side effect precedes durability
+        {
+            let line = format!("{{\"event\":\"committed\",\"t\":{t},\"commit\":\"{}\"}}\n", hex(&sha256(manifest)));
+            open_log(&self.root, "events.jsonl")?.write_all(line.as_bytes())?;
+        }
         fsync_dir(&self.root.join("commits"))?; // DURABLE
         fp!("commit.commits_fsync");
         Ok(linked) // `Identical` means another coordinator committed t first.
@@ -291,6 +303,7 @@ impl Store {
     /// order of t. Names that are not `<10 digits>.json` are never joined.
     pub fn scan(&self) -> Result<Vec<(u64, Vec<u8>)>> {
         let dir = self.root.join("commits");
+        #[cfg(not(feature = "inject-reader-no-fsync"))] // NC-16
         fsync_dir(&dir).map_err(|e| Error::Corrupt(format!("{}: {e}", dir.display())))?;
         fp!("rec.commits_fsynced");
         let mut ts = Vec::new();

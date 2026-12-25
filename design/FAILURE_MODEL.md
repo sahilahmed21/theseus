@@ -10,7 +10,7 @@ Date: 2026-12-25. Defines which faults Theseus tolerates, which it only detects,
 | **F-pause** | A process stops for any duration and then continues: SIGSTOP/SIGCONT, swap, scheduling. It may act on stale beliefs after resuming | Yes | Zombie workers; a paused coordinator keeps its lock, which costs liveness only |
 | **F-msg** | Pipe messages are lost (the process died), delayed, duplicated (by retry) or reordered. A pipe cannot corrupt bytes in transit, but fuzz tests corrupt them anyway | Yes | Messages are hints; the store is the truth |
 | **F-io** | ENOSPC, EIO, EDQUOT, a short write, or a failed fsync | Yes. The operation fails and no commit happens. A failed fsync is treated as fatal for that attempt: the coordinator exits 1 and recovery restarts from disk | fsync errors are not retried in place, because after a failed fsync the page state is unknown |
-| **F-power** | A power cut. Unfsynced data and metadata may be lost or torn. Fsynced data survives on honest local disks | **Assumed** (A-FS1). Validated in `PLAN.md` M4 | LazyFS or a crash-state enumerator |
+| **F-power** | A power cut. Unfsynced data and metadata may be lost or torn. Fsynced data survives on honest local disks | **Assumed** (A-FS1). Protocol checked against a POSIX model in `PLAN.md` M4 | `tools/power.py` (crash-state enumerator) |
 | **F-value** | A process produces wrong bytes while following the protocol: a bug, an SDC, or a malicious actor | **Detected, not contained** (SPEC N8) | The online publish byte-compare catches it only when the work was duplicated |
 | **F-config** | An operator resumes with a different config, binary or dataset | Rejected (G9) | - |
 | **Out of scope** | Byzantine coordinator; NFS or FUSE filesystems; disks that ignore flush; kernel bugs; tampering by another user; multi-host partitions | - | SPEC N8, N9 |
@@ -58,7 +58,7 @@ Reading the columns:
 | 19 | NaN or Inf in a loss, G or the update | N5 | None | Finite check before publish | Exit 3, the same t in every execution | - | Model problem |
 | 20 | FTZ/DAZ or the rounding mode changed by a library or a signal handler | I9 | - | MXCSR assert | Abort the process (treated as a crash) | Normal recovery | None |
 | 21 | Dataset file modified in place | G2 | - | Startup hash in `init`, coordinator and workers; checker re-hash | Exit 2 at startup; a mid-run change is caught by the checker | - | Mid-run modification goes undetected online (A-D1) |
-| 22 | Power loss | G3, G6, G7 | Unfsynced data or metadata lost | Recovery validation | Same as #5 to #7 | - | **A-FS1 unverified** |
+| 22 | Power loss | G3, G6, G7 | Unfsynced data or metadata lost | Recovery validation | Same as #5 to #7 | - | Protocol enumerated (M4); **A-FS1 itself unverified** |
 | 23 | Worker spawn failure or OOM kill | liveness | - | spawn error or exit status | Backoff; with 0 workers for 60 s, exit 1 | - | - |
 | 24 | Every process killed at once | G6 | Any | Recovery | Same as #5 to #7 | - | None |
 | 25 | Wall-clock jump | N13 | - | - | No effect: timeouts use the monotonic clock and no bit uses time | - | - |

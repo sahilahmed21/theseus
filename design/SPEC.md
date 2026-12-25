@@ -84,7 +84,7 @@ With the coordinator alive and holding the lock, at least one live worker, and t
 - Writer order: data `fsync` of the object, then `fsync(objects/)`, then the manifest file `fsync`, then `link`, then `fsync(commits/)`, then side effects.
 - Reader rule: `fsync(commits/)`, then list.
   - Under F-crash the two rules collapse visibility into durability: whatever a protocol reader sees cannot later disappear.
-  - Under F-power, a link that no protocol reader has seen may vanish. Nobody acted on it, so nothing breaks. This depends on [Assumed A-FS1]: `fsync` on a directory fd by any process persists that directory's entries on ext4. M4 validates it.
+  - Under F-power, a link that no protocol reader has seen may vanish. Nobody acted on it, so nothing breaks. This depends on [Assumed A-FS1]: `fsync` on a directory fd by any process persists that directory's entries on ext4. M4 (`tools/power.py`) checks the protocol given this assumption; it cannot test ext4 or the disk.
 
 ### 3.3 Gradient identity
 
@@ -186,7 +186,7 @@ These fill gaps that §4–§5 left open. Golden hashes depend on every one of t
   commits/<t:010>.json        durable commit records
   tmp/                        durable-side temp files (O_EXCL, name <role>-<pid>-<n>)
   scratch/<commit>/<s:04>.grad   ephemeral shard gradients, never fsynced
-  scratch/tmp/
+  scratch/tmp/                 init fsyncs scratch/: `run` never recreates this
   control.json                physical: target workers, kernels, threads (optional)
   log/events.jsonl            physical diagnostics, coordinator-only writer, untrusted
 ```
