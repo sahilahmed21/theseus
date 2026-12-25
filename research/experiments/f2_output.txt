@@ -1,0 +1,7 @@
+tokens per sequence: [55, 41, 33, 18, 20, 3, 5, 2, 12, 53, 42, 59, 33, 39, 63, 47]  (total 525)
+spec      float32 vs W=1 -> W=2: bitwise, W=3: bitwise, W=4: bitwise, W=8: bitwise
+spec      float64 vs W=1 -> W=2: bitwise, W=3: bitwise, W=4: bitwise, W=8: bitwise
+order_bug float32 vs W=1 -> W=2: 9.2e-08, W=3: 9.2e-08, W=4: 9.2e-08, W=8: bitwise
+order_bug float64 vs W=1 -> W=2: 1.7e-16, W=3: 1.7e-16, W=4: 1.7e-16, W=8: bitwise
+mean_bug  float32 vs W=1 -> W=2: 5.0e-01, W=3: 3.3e-02, W=4: 1.7e+00, W=8: 3.1e+00
+mean_bug  float64 vs W=1 -> W=2: 5.0e-01, W=3: 3.3e-02, W=4: 1.7e+00, W=8: 3.1e+00

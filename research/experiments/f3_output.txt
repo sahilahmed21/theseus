@@ -1,0 +1,6 @@
+H1 os.link   : rounds with != 1 winner: 0/200
+H1 os.replace: rounds with != 1 winner: 200/200
+H2/H3 v0 protocol: 100 kill -9 -> checks with violations: 0; kills after which the head advanced: 25; final head t=179; first violation: None
+H2/H3 in-place   : 100 kill -9 -> checks with violations: 3; kills after which the head advanced: 9; final head t=289; first violation: 00000206.json: object 369f635a missing or torn
+H4 v0 protocol: 26 enumerated crash points in step 3 -> torn/partial step visible: 0; bad after recovery: 0; first: None
+H4 in-place   : 20 enumerated crash points in step 3 -> torn/partial step visible: 19; bad after recovery: 0; first: k=1: 00000003.json: torn manifest (0 B)

@@ -1,0 +1,4 @@
+all 2^32 inputs: scalar vs AVX2 bit mismatches (exp + log): 0
+exp on [-87,88] (2237530114 inputs): max 0.939 ulp, correctly rounded 99.5447%
+system libm expf same range: max 0.502 ulp, correctly rounded 99.9924%; differs from spec exp on 10197725 inputs (0.456%)
+log on positive normals (2130706431 inputs): max 2.845 ulp, correctly rounded 99.0337%
