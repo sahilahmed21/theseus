@@ -170,6 +170,7 @@ Nothing else without a recorded reason.
 **Acceptance:**
 1. L-bits differential for every new op: 0 mismatches.
 2. A gradcheck per op, and O3 against a PyTorch f64 forward/backward of the same S_t and batch, within the calibrated tolerance.
+   - M5a: PyTorch is not installed. O3 is `tools/oracle_gpt.py`, an independent NumPy f64 forward/backward with a finite-difference gradcheck; read "PyTorch f64" here and in item 5 as that.
 3. A tiny GPT (1–5M params, a byte-level or tiny-BPE pre-tokenized dataset, T_ctx = 128) trains:
    - loss decreases;
    - the M3 matrix passes on a reduced grid (W ∈ {1, 3, 8}, both kernels);

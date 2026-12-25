@@ -175,6 +175,22 @@ These fill gaps that §4–§5 left open. Golden hashes depend on every one of t
 8. **Empty sums:** SUM8 of length 0 is +0.0. PAIR requires length ≥ 1.
 9. **Step loss (adopted at M2):** `step.loss_sum` = PAIR over the shard `loss_sum` values in shard order. `step.tokens` = Σ shard tokens.
 
+### 5.2 Readings adopted at M5a (GPT ops; golden hashes depend on every one)
+
+Reference code: `crates/theseus-bits/src/gpt.rs`. "DOT" is the §4 chain `c = fma(a_k, b_k, c)` from +0.0.
+
+1. **Model:** pre-norm blocks `x + attn(norm(x))`, `x + ffn(norm(x))`, a final norm and a head tied to the token embedding. RMSNorm, GELU-tanh, a learned position table (no RoPE, N12), no biases.
+2. **Canonical tensor order:** `wte [V,d]`, `wpe [T_ctx,d]`; per layer `ln1 [d]`, `wq, wk, wv, wo [d,d]`, `ln2 [d]`, `w1 [d,d_ff]`, `w2 [d_ff,d]`; then `lnf [d]`. Matrices are in x out. Head `h` of d_h = d/H uses columns `[h·d_h, (h+1)·d_h)`.
+3. **Embedding:** `x = wte[tok] + wpe[pos]`. Its gradient is scatter-added into zeroed tensors, a CHAIN over tokens in (sample, position) order.
+4. **Tied head:** `logits = h·wteᵀ`. The head's part of `dwte` is a DOT over all shard tokens in order; then `dwte = head_part + embedding_part` (one add).
+5. **Linear layers:** `dW = xᵀ·dy` is a DOT over all shard tokens, samples in order.
+6. **RMSNorm:** `q = SUM8(x⊙x)`, `s = sqrt(q / f32(d) + ε)`, ε = `0x3727c5ac` (1e-5), `h = x / s`, `y = g⊙h`. Backward: `u = dy⊙g`, `k = SUM8(u⊙h) / f32(d)`, `dx = (u − h·k) / s`, `dg` = DOT over tokens of `(dy, h)`.
+7. **Attention forward:** `score_ij = DOT(q_i, k_j) / sqrt(f32(d_h))` for j = 0..=i only; softmax as softmax-CE (§4, §5.1 item 7); `o_i` = DOT over j = 0..=i of `(p_ij, v_j)`.
+8. **Attention backward:** `dp_ij = DOT(do_i, v_j)`; `c_i = DOT(p_i, dp_i)` over j ascending; `ds_ij = (p_ij·(dp_ij − c_i)) / sqrt(f32(d_h))`; `dq_i` = DOT over j ≤ i of `(ds_ij, k_j)`; `dk_j` = DOT over i ≥ j, ascending, of `(ds_ij, q_i)`; `dv_j` = DOT over i ≥ j of `(p_ij, do_i)`.
+9. **Residuals:** backward is `dx = d_out + d_norm` (one add). Into the first norm's output: `(dh_q + dh_k) + dh_v`.
+10. **GELU:** `u = K·(x + C·((x·x)·x))`, `t = tanh(u)` (§4), `y = (0.5·x)·(1 + t)`. Backward: `dy·(0.5·(1 + t) + ((0.5·x)·(1 − t·t))·(K·(1 + C3·(x·x))))`. K = `0x3f4c422a`, C = `0x3d372713`, C3 = `0x3e095d4f`. No fma in either line.
+11. **Loss:** one softmax-CE per token over the vocabulary, `dz` un-normalized; the shard loss is a CHAIN over tokens in (sample, position) order; the token count is n·T.
+
 ## 6. Persistence specification (format `theseus.store/1`)
 
 ### 6.1 Layout

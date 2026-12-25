@@ -120,3 +120,24 @@ unsafe fn log_v(x: __m256) -> __m256 {
     let res = _mm256_blendv_ps(res, _mm256_castsi256_ps(_mm256_set1_epi32(QNAN as i32)), neg);
     _mm256_blendv_ps(res, x, nan)
 }
+
+/// `acc[j] = fma(a, b[j], acc[j])`: one step of `acc.len()` DOT chains. Scalar tail.
+pub fn fma_row(a: f32, b: &[f32], acc: &mut [f32]) {
+    assert_eq!(b.len(), acc.len());
+    // SAFETY: both slices have the same length, which bounds every load and store.
+    unsafe { fma_row_v(a, b.as_ptr(), acc.as_mut_ptr(), acc.len()) }
+}
+
+#[target_feature(enable = "avx2,fma")]
+unsafe fn fma_row_v(a: f32, b: *const f32, acc: *mut f32, n: usize) {
+    let av = _mm256_set1_ps(a);
+    let mut j = 0;
+    while j + 8 <= n {
+        _mm256_storeu_ps(acc.add(j), _mm256_fmadd_ps(av, _mm256_loadu_ps(b.add(j)), _mm256_loadu_ps(acc.add(j))));
+        j += 8;
+    }
+    while j < n {
+        *acc.add(j) = a.mul_add(*b.add(j), *acc.add(j));
+        j += 1;
+    }
+}

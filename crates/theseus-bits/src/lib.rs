@@ -9,6 +9,7 @@ compile_error!("theseus-bits needs x86-64 with AVX2 and FMA (-C target-cpu=x86-6
 
 mod avx2;
 pub mod data;
+pub mod gpt;
 pub mod kernels;
 pub mod math;
 pub mod model;

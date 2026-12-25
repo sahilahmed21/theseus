@@ -18,6 +18,8 @@ Tolerance for O3:
 
 These tolerances are [Assumed]. M2 calibrates them on the golden run and records the observed maxima; the final tolerance is 10× the observed maximum.
 
+GPT ops (`tools/oracle_gpt.py`, M5a): per output tensor `max|a − b| / max|b| ≤ 1.4e-5`, 10× the observed 1.35e-6 over 20 cases (every op, one block, two 2-layer GPTs). It is relative to the tensor's largest element because per-op gradients differ in scale by orders of magnitude. The causal-mask control misses it by 6e-1 or more.
+
 ## 2. Test layers
 
 | Layer | Contents | Runs in |
