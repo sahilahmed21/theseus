@@ -108,8 +108,8 @@ Acceptance: 100% of points pass. Coverage report: every failpoint name in `FAILU
 | ID | Injected bug | Expected detector | Expected class | Notes |
 |---|---|---|---|---|
 | NC-1 | In-place commit: manifest written to its final name, then the state written | §4.1 enumerated crash → checker: torn or missing object | commit | F3 analog: 19 of 20 points |
-| NC-2 | `rename` instead of `link` for commits, two coordinators, one with NC-6 active | With link: exit 4 online. With rename: silent; only the O1 offline diff catches it | value / order | Shows why publish-once compares |
-| NC-3 | Grad address `(t, s)` instead of `(h_t, s)`, and two runs with different seeds share one scratch directory | O1 + checker grad mismatch | semantic | Under G1, `(t, s)` is unique within one run, so fencing by commit hash is defense in depth against shared-scratch misconfiguration and determinism failures |
+| NC-2 | `rename` instead of `link` for commits, two coordinators, one with NC-6 active | With link: exit 4 online. With rename: silent; only the O1 offline diff catches it, at a shard grad | unclassified from the store alone; order with grad replay | Shows why publish-once compares |
+| NC-3 | Grad address `(t, s)` instead of `(h_t, s)`, and two runs with different seeds share one scratch directory | O1 + checker grad mismatch | unclassified without replay (grad not retained); provenance with replay (replay reproduces golden, so the committed grad is not this step's computation) | Under G1, `(t, s)` is unique within one run, so fencing by commit hash is defense in depth against shared-scratch misconfiguration and determinism failures |
 | NC-4 | Per-worker mean: each worker normalizes by its own tokens; the reducer averages workers | O1 at W ≥ 2 | semantic (δ ≥ 1e-3) | F2 `mean_bug` |
 | NC-5 | Worker-order reduction: each worker pre-sums its shards; the reducer sums workers sequentially | O1 at W ∈ {2, 3, 4, 5} | order (δ ≤ 1e-5) | F2 `order_bug`; may hide at some W, which is why the matrix has many W |
 | NC-6 | Split-K GEMM when threads > 1 | L-bits differential + O1 thread axis | order | M2 negative control |

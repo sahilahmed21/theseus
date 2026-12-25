@@ -5,6 +5,8 @@ Stdlib only, written from the SPEC, never from the Rust code.
 
     check.py RUN [--data FILE]            validate the store
     check.py RUN --golden GOLDEN          first divergent t, field and class
+        [--replay-bin SUSPECT --golden-bin REF --data FILE [--replay-kernel K] [--replay-threads N]]
+                                          materialize a divergent shard grad with `theseus trace`
     check.py RUN --data FILE --selftest   the 7 mutations on copies of RUN
 """
 import argparse
@@ -14,6 +16,7 @@ import os
 import re
 import shutil
 import struct
+import subprocess
 import sys
 import tempfile
 
@@ -165,14 +168,60 @@ def check(run, data=None):
 
 
 def max_rel(a, b):
-    out = 0.0
-    for x, y in zip(a, b):
-        if x != y:
-            out = max(out, abs(x - y) / max(abs(x), abs(y)))
+    """SPEC 7.3: max|a-b| over the largest magnitude in one tensor, the measure F2 set the thresholds on.
+
+    Not element by element: a near-zero element makes any reordering look large.
+    """
+    scale = max(max(map(abs, a)), max(map(abs, b)))
+    return max(abs(x - y) for x, y in zip(a, b)) / scale if scale else 0.0
+
+
+def split(values):
+    """{name: values} of the tensors in one flat N_PARAMS vector."""
+    out, at = {}, 0
+    for name, shape in TENSORS:
+        n = shape[0] * (shape[1] if len(shape) > 1 else 1)
+        out[name], at = values[at:at + n], at + n
     return out
 
 
-def classify(run, golden, t, field, c, g):
+def by_delta(delta):
+    if delta > 1e-3:
+        return "semantic (delta=%.1e)" % delta
+    if delta <= 1e-5:
+        return "order, suspected (delta=%.1e)" % delta
+    return "unclassified (delta=%.1e)" % delta
+
+
+def replay_grad(golden, t, s, c, g, r):
+    """SPEC 7.3 for a shard grad: recompute it from S_t with the reference and the suspect binary.
+
+    Only the CLI is used. A delta counts only if both replays reproduce the committed hashes.
+    """
+    grads = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for who, binary, kernel, threads in (("reference", r.golden_bin, "scalar", 1),
+                                             ("suspect", r.replay_bin, r.replay_kernel, r.replay_threads)):
+            out = os.path.join(tmp, who)
+            # S_t is read from the golden run: the runs agree on every commit before t.
+            p = subprocess.run([binary, "trace", golden, "--data", r.data, "--t", str(t - 1), "--shard", str(s),
+                                "--kernel", kernel, "--threads", str(threads), "--dump", out],
+                               capture_output=True, text=True)
+            if p.returncode:
+                return "unclassified (%s replay failed: %s)" % (who, p.stderr.strip())
+            grads.append(read(out))
+    want_run, want_golden = c["step"]["shards"][s]["grad"], g["step"]["shards"][s]["grad"]
+    if sha(grads[0]) != want_golden:
+        return "unclassified (reference replay does not reproduce golden)"
+    if sha(grads[1]) == want_golden:
+        return "provenance (replay reproduces golden: the committed grad is not this step's computation)"
+    if sha(grads[1]) != want_run:
+        return "unclassified (suspect replay does not reproduce the run)"
+    a, b = (split(struct.unpack("<%df" % N_PARAMS, x)) for x in grads)
+    return by_delta(max(max_rel(a[name], b[name]) for name, _ in TENSORS))
+
+
+def classify(run, golden, t, field, c, g, replay=None):
     """SPEC 7.3 plus the identity and data classes of TESTING 6."""
     if field == "run":
         return "identity"
@@ -185,26 +234,25 @@ def classify(run, golden, t, field, c, g):
         restarts = re.findall(rb'"event":"recovered","head":([0-9]+)', read(log))[1:]
         if str(t - 1).encode() in restarts:
             return "commit/recovery"
+    # SPEC 7.3: delta is measured on the divergent tensor and on nothing downstream of it.
+    m = re.match(r"step\.shards\[(\d+)\]\.grad$", field)
+    if m and replay:
+        return replay_grad(golden, t, int(m.group(1)), c, g, replay)
+    # scalars whose values the commit itself holds
+    m = re.match(r"step\.(?:shards\[(\d+)\]\.)?(loss_sum|gnorm|kappa|lr)$", field)
+    if m:
+        x, y = (d["step"] if m.group(1) is None else d["step"]["shards"][int(m.group(1))] for d in (c, g))
+        return by_delta(max_rel([f32(x[m.group(2)])], [f32(y[m.group(2)])]))
+    m = re.match(r"state\.tensors\[(\w+)\]\.(param|m|v)$", field)
+    if not m:
+        return "unclassified (divergent tensor not retained)"
     objs = [os.path.join(d, "objects", x["state"]["object"]) for d, x in ((run, c), (golden, g))]
     if not all(os.path.exists(p) for p in objs):
         return "unclassified (state object pruned)"
     a, b = [struct.unpack("<%df" % (3 * N_PARAMS), read(p)) for p in objs]
-    # SPEC 7.3: delta of the divergent tensor, where the divergence names one.
-    m = re.match(r"state\.tensors\[(\w+)\]\.(param|m|v)$", field)
-    if m:
-        at = ("param", "m", "v").index(m.group(2)) * N_PARAMS
-        for name, shape in TENSORS:
-            n = shape[0] * (shape[1] if len(shape) > 1 else 1)
-            if name == m.group(1):
-                break
-            at += n
-        a, b = a[at:at + n], b[at:at + n]
-    delta = max_rel(a, b)
-    if delta > 1e-3:
-        return "semantic (delta=%.1e)" % delta
-    if delta <= 1e-5:
-        return "order, suspected (delta=%.1e)" % delta
-    return "unclassified (delta=%.1e)" % delta
+    at = ("param", "m", "v").index(m.group(2)) * N_PARAMS
+    a, b = (split(x[at:at + N_PARAMS])[m.group(1)] for x in (a, b))
+    return by_delta(max_rel(a, b))
 
 
 def first_field(c, g):
@@ -230,7 +278,7 @@ def first_field(c, g):
     return "bytes"
 
 
-def diff(run, golden):
+def diff(run, golden, replay=None):
     a, b = load_commits(run), load_commits(golden)
     for t in sorted(b):
         if t not in a:
@@ -241,7 +289,7 @@ def diff(run, golden):
                 field = first_field(c, g)
             except (ValueError, KeyError, TypeError):
                 return (t, "unparsable", "commit/recovery")
-            return (t, field, classify(run, golden, t, field, c, g))
+            return (t, field, classify(run, golden, t, field, c, g, replay))
     extra = sorted(set(a) - set(b))
     return (extra[0], "extra commit", "commit/recovery") if extra else None
 
@@ -319,11 +367,17 @@ def main():
     ap.add_argument("--data")
     ap.add_argument("--golden")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--replay-bin", help="suspect theseus binary; needs --golden, --golden-bin and --data")
+    ap.add_argument("--golden-bin", help="reference theseus binary")
+    ap.add_argument("--replay-kernel", default="avx2", choices=("scalar", "avx2"), help="of the suspect run")
+    ap.add_argument("--replay-threads", type=int, default=1, help="of the suspect run")
     a = ap.parse_args()
+    if a.replay_bin and not (a.golden and a.golden_bin and a.data):
+        ap.error("--replay-bin needs --golden, --golden-bin and --data")
     if a.selftest:
         return 0 if selftest(a.run, a.data) else 1
     if a.golden:
-        d = diff(a.run, a.golden)
+        d = diff(a.run, a.golden, a if a.replay_bin else None)
         head = max(load_commits(a.run), default=-1)
         print("DIVERGENCE t=%d field=%s class=%s" % d if d else "identical to golden up to t=%d" % head)
         return 1 if d else 0

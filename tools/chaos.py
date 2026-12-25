@@ -2,7 +2,7 @@
 """Fault and conformance harness (TESTING 3, 4 and 6). M3 extends it.
 
     chaos.py [--work DIR] golden|matrix|corrupt|g9|strace|writes|oracle|selftest|failpoints|nc|quick|all
-    chaos.py [--work DIR] g1|dup|demo|targeted|campaign|ncm3|cost [--runs N] [--seed S]
+    chaos.py [--work DIR] g1|dup|demo|targeted|campaign|ncm3|nc23|cost [--runs N] [--seed S]
 
 quick also runs writes, demo, enospc and fulllog.
 
@@ -1059,6 +1059,22 @@ def ncm3(lab):
             assert out.startswith("identical"), out
             print("NC-8 positive (same crash and W change): %s" % out)
 
+    nc23(lab, golden)
+
+
+def replay(lab, golden, run, binary, threads=1):
+    """The checker's class when it may recompute a divergent grad with `theseus trace`."""
+    return lab.check(run, "--golden", golden, "--replay-bin", binary, "--golden-bin", BIN, "--data", lab.data,
+                     "--replay-threads", str(threads)).stdout.strip()
+
+
+NOT_RETAINED = "field=step.shards[0].grad class=unclassified (divergent tensor not retained)"
+
+
+def nc23(lab, golden=None):
+    keep = ["--keep-all-objects"]
+    golden = golden or keep_golden(lab, "nc-golden")
+
     # NC-3: the grad address forgets the state; two seeds share one scratch.
     other = lab.config("seed43.json", seed=43)
     golden43 = keep_golden(lab, "nc3-golden43", other)
@@ -1073,9 +1089,13 @@ def ncm3(lab):
         ok(lab.run(b, cfg=other, binary=binary, workers=4, extra=keep))
         out = diff(lab, b, golden43)
         if label == "NC-3":
-            assert "field=step.shards[0].grad class=semantic" in out, out
+            assert out.endswith(NOT_RETAINED), out
             print("NC-3 (t, s) address, shared scratch: %s (%d grads taken from the other run)"
                   % (out, events(b).count('"grad_reused"')))
+            # The fault is in addressing: the suspect binary computes golden grads from S_t.
+            out = replay(lab, golden43, b, binary)
+            assert out.endswith("class=provenance (replay reproduces golden: the committed grad is not this step's computation)"), out
+            print("NC-3 with replay: %s" % out)
         else:
             assert out.startswith("identical"), out
             print("NC-3 positive (address (h_t, s), same shared scratch): %s" % out)
@@ -1110,14 +1130,16 @@ def ncm3(lab):
                 print("NC-2 with link: the stale committer exits 4 (alarm logged), store %s" % out)
             else:
                 assert code == 0 and '"alarm"' not in events(run) and out.startswith("DIVERGENCE t=1 "), (code, out)
-                # A value difference, not a recovery one. See the report: SPEC 7.3's delta is
-                # measured on the state for a grad field, so split-K can read "semantic".
-                assert "field=step.shards[0].grad" in out and re.search("class=(order|semantic)", out), out
+                # A value difference, not a recovery one; its delta needs the grad itself (SPEC 7.3).
+                assert out.endswith(NOT_RETAINED), out
                 print("NC-2 with rename: silent (exit 0, no alarm); only the offline diff sees it: %s" % out)
+                out = replay(lab, golden, run, second, threads=4)
+                assert "field=step.shards[0].grad class=order, suspected" in out, out
+                print("NC-2 with rename, replay: %s" % out)
 
 
 COMMANDS = {f.__name__: f for f in (golden, matrix, corrupt, g9, strace, writes, oracle, selftest, failpoints, nc,
-                                    g1, dup, demo, targeted, campaign, ncm3, cost,
+                                    g1, dup, demo, targeted, campaign, ncm3, nc23, cost,
                                     exclusivity, paused, zombie, two, enospc, fulllog, fuzz)}
 QUICK = ["golden", "matrix", "selftest", "oracle", "corrupt", "g9", "strace", "writes", "demo", "enospc", "fulllog"]
 

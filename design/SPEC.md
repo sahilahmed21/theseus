@@ -276,9 +276,17 @@ Compare commit t of a run against golden commit t for t = 0, 1, …. The first t
 
 ### 7.3 Class rule
 
-At the divergent step the input S_t is identical by construction. Let δ be the maximum relative difference of the divergent tensor.
+At the divergent step the input S_t is identical by construction. Let δ be the relative difference of the divergent tensor in the max norm: max|a−b| / max(max|a|, max|b|), the measure F2 used to set the thresholds below. It is not the largest element-by-element relative difference, which cancellation and near-zero elements make large for any reordering.
+
+δ is measured **only on the divergent tensor**, never on anything computed from it (Adam state turns a tiny gradient difference into a large relative one):
+- a state tensor: from the two retained state objects; `unclassified` if one was pruned;
+- a scalar held by the commit (`loss_sum`, `gnorm`, `kappa`, `lr`): on that value;
+- a shard grad: the commit holds only its hash, so the class is `unclassified (divergent tensor not retained)`, unless the grad is materialized by trace replay from S_t with the reference and the suspect binary (`check.py --replay-bin`). δ counts only if the reference replay matches the golden hash and the suspect replay matches the run's hash; over the grad, δ is the largest per-tensor value. If the suspect replay gives the golden grad instead, the committed grad was not produced by this step's shard computation (for example a wrongly addressed scratch file), and the class is `provenance`;
+- anything else (`parent`, `opt`): `unclassified`.
+
 - **order** (suspected): δ ≤ 1e-5 and the differing inputs are a reordering. Confirmed by trace replay showing a differing op whose inputs are equal as multisets.
 - **semantic**: δ > 1e-3, or differing sample hashes, or a trace op whose inputs are equal but whose output differs by more than order-level error.
+- **provenance**: replay of the suspect binary from S_t reproduces the golden value, so the committed value did not come from this step's computation (addressing, fencing or storage fault, not arithmetic).
 - **unclassified**: anything in between. It is reported as such; a guess is never forced.
 - [Verified F2]: order bugs sat at 9.2e-8 and semantic bugs at ≥ 3.3e-2. An f64 re-run classifier is optional (`PLAN.md` M5).
 

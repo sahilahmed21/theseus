@@ -203,7 +203,7 @@ Recovery cost is O(n) manifests plus one state hash. That is acceptable to about
 | `theseus run <run> --config cfg.json --data <file> [--workers N] [--kernel scalar\|avx2] [--threads n] [--no-lock-unsafe]` | Recover, then train to T | 0 done; 2 refused (lock, R mismatch); 3 non-finite halt; 4 determinism alarm; 5 store integrity; 1 other |
 | `theseus worker` | Internal. Speaks the pipe protocol on stdin/stdout | - |
 | `theseus status <run>` | Protocol read: head, run_id, last loss | 0, 5 |
-| `theseus trace <run> --data <file> --t T --shard s --kernel k --threads n` | Re-executes one shard and prints the SHA-256 of every op output in program order | 0, 5 |
+| `theseus trace <run> --data <file> --t T --shard s --kernel k --threads n [--dump <file>]` | Re-executes one shard and prints the SHA-256 of every op output in program order; `--dump` writes the grad (little-endian f32) | 0, 5 |
 
 `--no-lock-unsafe` exists only in builds with `--features inject` and also disables GC. It is used by the two-coordinator test.
 

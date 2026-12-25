@@ -15,7 +15,7 @@ const USAGE: &str = "usage:
   theseus run <run> --config cfg.json --data <file> [--workers N | --inprocess] [--kernel scalar|avx2] [--threads n] [--keep-all-objects]
   theseus worker <run> --data <file> [--kernel scalar|avx2] [--threads n]   (internal)
   theseus status <run>
-  theseus trace <run> --data <file> --t T --shard s [--kernel scalar|avx2] [--threads n]";
+  theseus trace <run> --data <file> --t T --shard s [--kernel scalar|avx2] [--threads n] [--dump <file>]";
 
 struct Args(BTreeMap<String, String>);
 
@@ -111,8 +111,9 @@ fn command() -> Result<()> {
             let data = args.take("data")?;
             let (t, s) = (args.number("t", None)?, args.number("shard", None)?);
             let (kernel, threads) = (args.kernel()?, args.number("threads", Some(1))?);
+            let dump = args.0.remove("dump").map(PathBuf::from);
             unknown(&args)?;
-            coordinator::trace(&path, data.as_ref(), t, s, kernel, threads)?;
+            coordinator::trace(&path, data.as_ref(), t, s, kernel, threads, dump.as_deref())?;
         }
         _ => return Err(Error::Other(USAGE.into())),
     }

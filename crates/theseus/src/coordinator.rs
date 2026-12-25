@@ -14,7 +14,7 @@ use crate::error::{Error, Result};
 use crate::format::{build_genesis, state_ref, Bits, Commit, Dataset, Genesis, ShardRef, Step, COMMIT_FORMAT};
 use crate::pool::{Collected, Pool, Spec};
 use crate::shard::Grad;
-use crate::store::{open_log, Published, RunLock, ScratchStore, Store};
+use crate::store::{open_log, write_output, Published, RunLock, ScratchStore, Store};
 use crate::worker::kernel_name;
 use crate::{f32_bytes, f32_from_bytes, fp, hex, is_hash, sample_hash, sha256, shard, Hash};
 
@@ -559,7 +559,16 @@ pub fn status(run_dir: &Path) -> Result<String> {
 }
 
 /// Re-executes shard `s` of step `t` and prints the hash of every op output.
-pub fn trace(run_dir: &Path, data: &Path, t: u64, s: u64, kernel: Kernel, threads: usize) -> Result<()> {
+/// `dump` receives the grad itself (little-endian f32, the bytes a commit hashes).
+pub fn trace(
+    run_dir: &Path,
+    data: &Path,
+    t: u64,
+    s: u64,
+    kernel: Kernel,
+    threads: usize,
+    dump: Option<&Path>,
+) -> Result<()> {
     let store = Store::new(run_dir);
     let chain = read_chain(&store)?;
     let data = Dataset::load(data)?;
@@ -575,6 +584,9 @@ pub fn trace(run_dir: &Path, data: &Path, t: u64, s: u64, kernel: Kernel, thread
         println!("{name} {}", hex(&sha256(&f32_bytes(out))));
     });
     println!("grad {}", hex(&sha256(&f32_bytes(&grad))));
+    if let Some(file) = dump {
+        write_output(file, &f32_bytes(&grad))?;
+    }
     Ok(())
 }
 
