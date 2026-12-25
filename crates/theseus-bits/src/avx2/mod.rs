@@ -13,6 +13,14 @@ pub fn mxcsr() -> u32 {
     csr
 }
 
+/// NC-14: turns flush-to-zero on for this thread.
+#[cfg(feature = "inject-ftz")]
+pub fn set_ftz() {
+    let csr = mxcsr() | 0x8000;
+    // SAFETY: ldmxcsr reads 4 bytes from the given address, which is a live u32.
+    unsafe { std::arch::asm!("ldmxcsr [{}]", in(reg) &csr, options(nostack)) };
+}
+
 /// Extends the DOT chains of a 4x16 tile of `c` (rows of length `n`) over all k.
 /// A[r][p] is `a[a0 + r * a_rs + p * a_ks]`; B is k x n, row-major.
 #[allow(clippy::too_many_arguments)]

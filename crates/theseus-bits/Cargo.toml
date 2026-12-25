@@ -8,7 +8,8 @@ doctest = false # rustdoc does not get the x86-64-v3 rustflags
 
 [features]
 # Negative controls (TESTING section 6). Never enable in a real build.
-inject = ["inject-splitk", "inject-microbatch", "inject-libm-exp"]
+inject = ["inject-splitk", "inject-microbatch", "inject-libm-exp", "inject-ftz"]
 inject-splitk = []      # NC-6
 inject-microbatch = []  # NC-15
 inject-libm-exp = []    # NC-7
+inject-ftz = []         # NC-14 (lets the theseus crate set the FTZ bit)

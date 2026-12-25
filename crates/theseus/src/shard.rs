@@ -1,0 +1,83 @@
+//! Shard gradients: compute, publish to scratch and read back (SPEC 3.3, 6.5).
+//! Self-contained so that M3 can move it into a worker process.
+
+use theseus_bits::model::{shard_grad, N_PARAMS};
+use theseus_bits::optim::all_finite;
+use theseus_bits::Kernel;
+
+use crate::error::{Error, Result};
+use crate::format::Dataset;
+use crate::store::{Published, Store};
+use crate::{f32_bytes, f32_from_bytes, fp, sample_hash, sha256, Hash};
+
+pub const HEADER: usize = 132;
+const MAGIC: &[u8; 4] = b"THSG";
+
+pub struct Grad {
+    pub g: Vec<f32>,
+    pub loss_sum: f32,
+    /// SHA-256 of the payload.
+    pub hash: Hash,
+}
+
+/// Computes shard `s` of the step that starts at `commit` and publishes it.
+#[allow(clippy::too_many_arguments)]
+pub fn compute_and_publish(
+    store: &Store,
+    commit: &Hash,
+    s: u64,
+    ids: &[u64],
+    params: &[f32],
+    data: &Dataset,
+    kernel: Kernel,
+    threads: usize,
+) -> Result<Published> {
+    let (x, y) = data.batch(ids);
+    let (g, loss_sum, tokens) = shard_grad(params, &x, &y, kernel, threads);
+    fp!("w.shard_computed");
+    let payload = f32_bytes(&g);
+    let flags = u32::from(!(all_finite(&g) && loss_sum.is_finite()));
+    let mut file = Vec::with_capacity(HEADER + payload.len());
+    file.extend(MAGIC);
+    file.extend(1u32.to_le_bytes());
+    file.extend(commit);
+    file.extend((s as u32).to_le_bytes());
+    file.extend((g.len() as u64).to_le_bytes());
+    file.extend(tokens.to_le_bytes());
+    file.extend(loss_sum.to_bits().to_le_bytes());
+    file.extend(sample_hash(ids));
+    file.extend(flags.to_le_bytes());
+    file.extend(0u32.to_le_bytes());
+    file.extend(sha256(&payload));
+    assert_eq!(file.len(), HEADER);
+    file.extend(payload);
+    store.publish_scratch(commit, s, &file)
+}
+
+/// `Missing` or `Corrupt` mean the shard has to be (re)computed.
+pub fn read_grad(store: &Store, commit: &Hash, s: u64, ids: &[u64]) -> Result<Grad> {
+    let path = store.grad_path(commit, s);
+    let file = crate::store::read(&path)?;
+    let reject = |what: &str| Err(Error::Corrupt(format!("{}: {what}", path.display())));
+    if file.len() != HEADER + 4 * N_PARAMS {
+        return reject("wrong length");
+    }
+    let u32_at = |at: usize| u32::from_le_bytes(file[at..at + 4].try_into().expect("4 bytes"));
+    if &file[..4] != MAGIC || u32_at(4) != 1 {
+        return reject("magic or version");
+    }
+    if file[8..40] != *commit || u64::from(u32_at(40)) != s {
+        return reject("header does not match the path");
+    }
+    if file[44..52] != (N_PARAMS as u64).to_le_bytes() || u64::from(u32_at(52)) != ids.len() as u64 || u32_at(96) != 0 {
+        return reject("float count, token count or reserved word");
+    }
+    if file[60..92] != sample_hash(ids) {
+        return reject("samples hash");
+    }
+    let hash = sha256(&file[HEADER..]);
+    if file[100..HEADER] != hash {
+        return reject("payload hash");
+    }
+    Ok(Grad { g: f32_from_bytes(&file[HEADER..]), loss_sum: f32::from_bits(u32_at(56)), hash })
+}

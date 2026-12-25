@@ -173,6 +173,7 @@ These fill gaps that §4–§5 left open. Golden hashes depend on every one of t
 6. **Epoch counter:** the epoch counter word is u32. `plan` refuses an epoch ≥ 2³².
 7. **max:** μ starts at z₀ and is replaced only on strict `>`. For ±0 the result depends on order; it is deterministic because the scan is fixed and ascending.
 8. **Empty sums:** SUM8 of length 0 is +0.0. PAIR requires length ≥ 1.
+9. **Step loss (adopted at M2):** `step.loss_sum` = PAIR over the shard `loss_sum` values in shard order. `step.tokens` = Σ shard tokens.
 
 ## 6. Persistence specification (format `theseus.store/1`)
 

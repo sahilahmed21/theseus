@@ -1,1 +1,114 @@
-fn main() {}
+//! The `theseus` command (ARCHITECTURE 4.1).
+
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+use std::process::ExitCode;
+
+use theseus::coordinator::{self, Options};
+use theseus::error::{Error, Result};
+use theseus::{format, fp, hex};
+use theseus_bits::Kernel;
+
+const USAGE: &str = "usage:
+  theseus gen-data <out> --records N --seed S
+  theseus init <run> --config cfg.json --data <file>
+  theseus run <run> --config cfg.json --data <file> --inprocess [--kernel scalar|avx2] [--threads n] [--keep-all-objects]
+  theseus status <run>
+  theseus trace <run> --data <file> --t T --shard s [--kernel scalar|avx2] [--threads n]";
+
+struct Args(BTreeMap<String, String>);
+
+impl Args {
+    fn take(&mut self, name: &str) -> Result<String> {
+        self.0.remove(name).ok_or_else(|| Error::Other(format!("missing --{name}\n{USAGE}")))
+    }
+
+    fn number<T: std::str::FromStr>(&mut self, name: &str, default: Option<T>) -> Result<T> {
+        match (self.take(name), default) {
+            (Ok(v), _) => v.parse().map_err(|_| Error::Other(format!("--{name}: bad number {v}"))),
+            (Err(_), Some(d)) => Ok(d),
+            (Err(e), None) => Err(e),
+        }
+    }
+
+    fn kernel(&mut self) -> Result<Kernel> {
+        match self.take("kernel").as_deref() {
+            Ok("scalar") => Ok(Kernel::Scalar),
+            Ok("avx2") | Err(_) => Ok(Kernel::Avx2),
+            Ok(k) => Err(Error::Other(format!("unknown kernel {k}"))),
+        }
+    }
+}
+
+fn command() -> Result<()> {
+    let mut argv = std::env::args().skip(1);
+    let (Some(command), Some(path)) = (argv.next(), argv.next()) else {
+        return Err(Error::Other(USAGE.into()));
+    };
+    let path = PathBuf::from(path);
+    let mut args = Args(BTreeMap::new());
+    while let Some(flag) = argv.next() {
+        let name = flag.strip_prefix("--").ok_or_else(|| Error::Other(USAGE.into()))?.to_owned();
+        let value = match name.as_str() {
+            "inprocess" | "keep-all-objects" => String::new(),
+            _ => argv.next().ok_or_else(|| Error::Other(USAGE.into()))?,
+        };
+        args.0.insert(name, value);
+    }
+    let unknown = |args: &Args| match args.0.keys().next() {
+        Some(k) => Err(Error::Other(format!("unknown flag --{k}\n{USAGE}"))),
+        None => Ok(()),
+    };
+
+    match command.as_str() {
+        "gen-data" => {
+            let (records, seed) = (args.number("records", None)?, args.number("seed", None)?);
+            unknown(&args)?;
+            std::fs::write(&path, format::gen_data(records, seed))?;
+        }
+        "init" => {
+            let (config, data) = (args.take("config")?, args.take("data")?);
+            unknown(&args)?;
+            fp::set_role("init");
+            let run_id = coordinator::init(&path, config.as_ref(), data.as_ref())?;
+            println!("run_id={}", hex(&run_id));
+        }
+        "run" => {
+            let (config, data) = (args.take("config")?, args.take("data")?);
+            args.take("inprocess").map_err(|_| Error::Other("workers arrive in M3: pass --inprocess".into()))?;
+            let options = Options {
+                kernel: args.kernel()?,
+                threads: args.number("threads", Some(1))?,
+                keep_all_objects: args.0.remove("keep-all-objects").is_some(),
+            };
+            unknown(&args)?;
+            fp::set_role("coordinator");
+            let head = coordinator::run(&path, config.as_ref(), data.as_ref(), options)?;
+            println!("head={}", hex(&head));
+        }
+        "status" => {
+            unknown(&args)?;
+            println!("{}", coordinator::status(&path)?);
+        }
+        "trace" => {
+            let data = args.take("data")?;
+            let (t, s) = (args.number("t", None)?, args.number("shard", None)?);
+            let (kernel, threads) = (args.kernel()?, args.number("threads", Some(1))?);
+            unknown(&args)?;
+            coordinator::trace(&path, data.as_ref(), t, s, kernel, threads)?;
+        }
+        _ => return Err(Error::Other(USAGE.into())),
+    }
+    Ok(())
+}
+
+fn main() -> ExitCode {
+    theseus_bits::assert_mxcsr();
+    match command() {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("theseus: {e}");
+            ExitCode::from(e.code())
+        }
+    }
+}

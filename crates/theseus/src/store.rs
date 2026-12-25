@@ -1,0 +1,313 @@
+//! The only code that creates or deletes names in the store (SPEC section 6).
+//! Every durable file is written to a fresh temp file and published with `link`.
+
+use std::collections::BTreeSet;
+use std::fs::{self, DirBuilder, File, OpenOptions};
+use std::io::{ErrorKind, Write};
+use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+
+use crate::error::{Error, Result};
+use crate::{fp, hex, is_hash, sha256, Hash};
+
+const CHUNK: usize = 64 * 1024;
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Published {
+    Published,
+    /// The name already held these exact bytes.
+    Identical,
+}
+
+/// The exclusive flock on genesis.json; deleting anything requires it (I6).
+pub struct RunLock(#[allow(dead_code)] File);
+
+pub struct Store {
+    root: PathBuf,
+}
+
+/// Writes a new file (O_EXCL), one failpoint per 64 KiB write(2).
+fn write_new(path: &Path, data: &[u8], written: &str) -> std::io::Result<()> {
+    let mut file = OpenOptions::new().write(true).create_new(true).mode(0o600).open(path)?;
+    for chunk in data.chunks(CHUNK) {
+        file.write_all(chunk)?;
+        fp!(written);
+    }
+    Ok(())
+}
+
+pub fn fsync_dir(dir: &Path) -> Result<()> {
+    File::open(dir)?.sync_all()?;
+    Ok(())
+}
+
+pub fn read(path: &Path) -> Result<Vec<u8>> {
+    fs::read(path).map_err(|e| match e.kind() {
+        ErrorKind::NotFound => Error::Missing(path.display().to_string()),
+        _ => Error::Other(format!("{}: {e}", path.display())),
+    })
+}
+
+/// `publish(tmp, final)`: link, then unlink the temp file. An existing name must
+/// hold the same bytes; otherwise both files are kept and the run halts.
+pub fn publish(tmp: &Path, dst: &Path, linked: &str, unlinked: Option<&str>) -> Result<Published> {
+    let outcome = match fs::hard_link(tmp, dst) {
+        Ok(()) => Published::Published,
+        Err(e) if e.kind() == ErrorKind::AlreadyExists => {
+            let (ours, theirs) = (read(tmp)?, read(dst)?);
+            if ours != theirs {
+                let mut kept = dst.as_os_str().to_owned();
+                kept.push(format!(".conflict.{}", std::process::id()));
+                fs::rename(tmp, &kept)?;
+                return Err(Error::Alarm(format!(
+                    "{}: existing sha256 {}, ours {}",
+                    dst.display(),
+                    hex(&sha256(&theirs)),
+                    hex(&sha256(&ours))
+                )));
+            }
+            Published::Identical
+        }
+        Err(e) => return Err(Error::Other(format!("link {}: {e}", dst.display()))),
+    };
+    fp!(linked);
+    fs::remove_file(tmp)?;
+    if let Some(name) = unlinked {
+        fp!(name);
+    }
+    Ok(outcome)
+}
+
+impl Store {
+    pub fn new(root: &Path) -> Store {
+        Store { root: root.to_owned() }
+    }
+
+    pub fn root(&self) -> &Path {
+        &self.root
+    }
+
+    pub fn genesis_path(&self) -> PathBuf {
+        self.root.join("genesis.json")
+    }
+
+    fn object_path(&self, hash: &Hash) -> PathBuf {
+        self.root.join("objects").join(hex(hash))
+    }
+
+    pub fn commit_path(&self, t: u64) -> PathBuf {
+        self.root.join("commits").join(format!("{t:010}.json"))
+    }
+
+    pub fn grad_path(&self, commit: &Hash, shard: u64) -> PathBuf {
+        self.root.join("scratch").join(hex(commit)).join(format!("{shard:04}.grad"))
+    }
+
+    pub fn create_dirs(&self) -> Result<()> {
+        for dir in ["", "objects", "commits", "tmp", "scratch", "scratch/tmp", "log"] {
+            DirBuilder::new().recursive(true).mode(0o700).create(self.root.join(dir))?;
+        }
+        fsync_dir(&self.root)?;
+        match self.root.parent() {
+            Some(p) if !p.as_os_str().is_empty() => fsync_dir(p),
+            _ => fsync_dir(Path::new(".")),
+        }
+    }
+
+    pub fn lock(&self) -> Result<RunLock> {
+        let file = File::open(self.genesis_path())
+            .map_err(|e| Error::Refused(format!("{}: {e} (run `init` first)", self.genesis_path().display())))?;
+        file.try_lock().map_err(|e| Error::Refused(format!("cannot take the run lock: {e}")))?;
+        Ok(RunLock(file))
+    }
+
+    /// A fresh O_EXCL temp file `<role>-<pid>-<n>` holding `data`.
+    fn tmp(&self, dir: &str, role: &str, data: &[u8], written: &str) -> Result<PathBuf> {
+        static N: AtomicU64 = AtomicU64::new(0);
+        loop {
+            let n = N.fetch_add(1, Ordering::Relaxed);
+            let path = self.root.join(dir).join(format!("{role}-{}-{n}", std::process::id()));
+            match write_new(&path, data, written) {
+                Ok(()) => return Ok(path),
+                Err(e) if e.kind() == ErrorKind::AlreadyExists => {}
+                Err(e) => return Err(Error::Other(format!("{}: {e}", path.display()))),
+            }
+        }
+    }
+
+    fn durable_tmp(&self, role: &str, data: &[u8], written: &str, synced: &str) -> Result<PathBuf> {
+        let tmp = self.tmp("tmp", role, data, written)?;
+        File::open(&tmp)?.sync_all()?;
+        fp!(synced);
+        Ok(tmp)
+    }
+
+    /// The publish-once half of `init`: S0 object, genesis, C0, in that order.
+    pub fn publish_init(&self, state: &[u8], genesis: &[u8], c0: &[u8]) -> Result<()> {
+        let tmp = self.durable_tmp("init", state, "init.s0_written", "init.s0_fsync")?;
+        publish(&tmp, &self.object_path(&sha256(state)), "init.s0_link", None)?;
+        fsync_dir(&self.root.join("objects"))?;
+        fp!("init.objects_fsync");
+        let tmp = self.durable_tmp("init", genesis, "init.genesis_written", "init.genesis_fsync")?;
+        publish(&tmp, &self.genesis_path(), "init.genesis_link", None).map_err(|e| match e {
+            Error::Alarm(m) => Error::Refused(format!("genesis exists and differs: {m}")),
+            e => e,
+        })?;
+        fsync_dir(&self.root)?;
+        let tmp = self.durable_tmp("init", c0, "init.c0_written", "init.c0_fsync")?;
+        publish(&tmp, &self.commit_path(0), "init.c0_link", None)?;
+        fsync_dir(&self.root.join("commits"))?;
+        fp!("init.commits_fsync");
+        Ok(())
+    }
+
+    /// Commit t, in the order of I1. Returns only once the commit is durable.
+    #[cfg(not(feature = "inject-inplace-commit"))]
+    pub fn commit(&self, _lock: &RunLock, t: u64, manifest: &[u8], state: &[u8]) -> Result<()> {
+        let tmp = self.durable_tmp("commit", state, "commit.state_written", "commit.state_fsync")?;
+        publish(&tmp, &self.object_path(&sha256(state)), "commit.state_link", None)?;
+        fsync_dir(&self.root.join("objects"))?;
+        fp!("commit.objects_fsync");
+        let tmp = self.durable_tmp("commit", manifest, "commit.manifest_written", "commit.manifest_fsync")?;
+        publish(&tmp, &self.commit_path(t), "commit.link", Some("commit.tmp_unlink"))?; // COMMIT POINT
+        fsync_dir(&self.root.join("commits"))?; // DURABLE
+        fp!("commit.commits_fsync");
+        Ok(())
+    }
+
+    /// NC-1: the manifest gets its final name before the state exists.
+    #[cfg(feature = "inject-inplace-commit")]
+    pub fn commit(&self, _lock: &RunLock, t: u64, manifest: &[u8], state: &[u8]) -> Result<()> {
+        write_new(&self.commit_path(t), manifest, "commit.manifest_written")?;
+        fp!("commit.link");
+        let object = self.object_path(&sha256(state));
+        write_new(&object, state, "commit.state_written")?;
+        File::open(&object)?.sync_all()?;
+        fp!("commit.state_fsync");
+        fsync_dir(&self.root.join("objects"))?;
+        File::open(self.commit_path(t))?.sync_all()?;
+        fsync_dir(&self.root.join("commits"))?;
+        fp!("commit.commits_fsync");
+        Ok(())
+    }
+
+    /// The one read path for state objects (I3).
+    pub fn read_object(&self, expect: &Hash) -> Result<Vec<u8>> {
+        let bytes = read(&self.object_path(expect))?;
+        if sha256(&bytes) != *expect {
+            return Err(Error::Corrupt(format!("object {} does not hash to its name", hex(expect))));
+        }
+        Ok(bytes)
+    }
+
+    /// Publishes a scratch file. Ephemeral: never fsynced.
+    pub fn publish_scratch(&self, commit: &Hash, shard: u64, data: &[u8]) -> Result<Published> {
+        let dst = self.grad_path(commit, shard);
+        DirBuilder::new().recursive(true).mode(0o700).create(dst.parent().expect("grad path has a parent"))?;
+        let tmp = self.tmp("scratch/tmp", "grad", data, "w.grad_written")?;
+        publish(&tmp, &dst, "w.grad_link", None)
+    }
+
+    pub fn remove_grad(&self, commit: &Hash, shard: u64) -> Result<()> {
+        fs::remove_file(self.grad_path(commit, shard))?;
+        Ok(())
+    }
+
+    /// The protocol reader (SPEC 3.2): fsync commits/, then list and read, in
+    /// order of t. Names that are not `<10 digits>.json` are never joined.
+    pub fn scan(&self) -> Result<Vec<(u64, Vec<u8>)>> {
+        let dir = self.root.join("commits");
+        fsync_dir(&dir).map_err(|e| Error::Corrupt(format!("{}: {e}", dir.display())))?;
+        fp!("rec.commits_fsynced");
+        let mut ts = Vec::new();
+        for entry in fs::read_dir(&dir)? {
+            let name = entry?.file_name();
+            let t = name
+                .to_str()
+                .and_then(|n| n.strip_suffix(".json"))
+                .filter(|d| d.len() == 10 && d.bytes().all(|b| b.is_ascii_digit()));
+            if let Some(t) = t {
+                ts.push(t.parse::<u64>().expect("ten digits"));
+            }
+        }
+        ts.sort_unstable();
+        ts.into_iter().map(|t| Ok((t, read(&self.commit_path(t))?))).collect()
+    }
+
+    fn remove_files(dir: &Path, failpoint: Option<&str>, keep: impl Fn(&str) -> bool) -> Result<()> {
+        for entry in fs::read_dir(dir)? {
+            let entry = entry?;
+            if !entry.file_name().to_str().is_some_and(&keep) {
+                fs::remove_file(entry.path())?;
+                if let Some(name) = failpoint {
+                    fp!(name);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    pub fn clean_tmp(&self, _lock: &RunLock) -> Result<()> {
+        for dir in ["tmp", "scratch/tmp"] {
+            for entry in fs::read_dir(self.root.join(dir))? {
+                fs::remove_file(entry?.path())?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Deletes every scratch directory except the head's.
+    pub fn gc_scratch(&self, _lock: &RunLock, head: &Hash, failpoint: Option<&str>) -> Result<()> {
+        let head = hex(head);
+        for entry in fs::read_dir(self.root.join("scratch"))? {
+            let entry = entry?;
+            let name = entry.file_name();
+            if name.to_str().is_some_and(|n| is_hash(n) && n != head) {
+                Self::remove_files(&entry.path(), failpoint, |_| false)?;
+                fs::remove_dir(entry.path())?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Retention (ARCHITECTURE 4.5). `objects[t]` is the state of commit t;
+    /// the last 4 and every 50th are kept, every other object file is deleted.
+    pub fn gc_objects(&self, _lock: &RunLock, objects: &[Hash], failpoint: Option<&str>) -> Result<()> {
+        let head = objects.len().saturating_sub(1);
+        let keep: BTreeSet<String> =
+            objects.iter().enumerate().filter(|(t, _)| t + 4 > head || t % 50 == 0).map(|(_, h)| hex(h)).collect();
+        let dir = self.root.join("objects");
+        for entry in fs::read_dir(&dir)? {
+            let entry = entry?;
+            if entry.file_name().to_str().is_some_and(|n| is_hash(n) && !keep.contains(n)) {
+                fs::remove_file(entry.path())?;
+                if let Some(name) = failpoint {
+                    fp!(name);
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn publish_once_compares_bytes_and_keeps_the_loser() {
+        let dir = std::env::temp_dir().join(format!("theseus-publish-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let store = Store::new(&dir);
+        store.create_dirs().unwrap();
+        let commit = sha256(b"c");
+        assert_eq!(store.publish_scratch(&commit, 3, b"one").unwrap(), Published::Published);
+        assert_eq!(store.publish_scratch(&commit, 3, b"one").unwrap(), Published::Identical);
+        assert_eq!(store.publish_scratch(&commit, 3, b"two").unwrap_err().code(), 4);
+        assert_eq!(fs::read(store.grad_path(&commit, 3)).unwrap(), b"one");
+        let kept = format!("0003.grad.conflict.{}", std::process::id());
+        assert_eq!(fs::read(store.grad_path(&commit, 3).with_file_name(kept)).unwrap(), b"two");
+        fs::remove_dir_all(&dir).unwrap();
+    }
+}

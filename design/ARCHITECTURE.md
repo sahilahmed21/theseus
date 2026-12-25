@@ -167,6 +167,8 @@ R3  fsync(commits/); list names; validate each name; sort by t
 R4  for t = 0..n: parse canonical; t == index; run == run_id; parent == sha256(prev bytes)
     any failure ⇒ exit 5 with "commit t invalid: <reason>"    (fail closed; never truncate)
 R5  head = C_n; read_verified(objects/<head.state.object>); verify per-tensor hashes
+    head record has no child hash binding it: if C_{n-1}'s state is retained, re-execute step n-1
+    and byte-compare the result with C_n (added after M2; exit 5 on mismatch)
     head object missing/corrupt ⇒ exit 5 ("head state unavailable"; repair is M6 optional)
 R6  delete tmp/* and scratch/tmp/*; delete scratch/<c> for c != hash(C_n); GC objects (§4.5)
 R7  emit side effects for head (idempotent, keyed by t)
@@ -201,7 +203,7 @@ Recovery cost is O(n) manifests plus one state hash. That is acceptable to about
 | `theseus run <run> --config cfg.json --data <file> [--workers N] [--kernel scalar\|avx2] [--threads n] [--no-lock-unsafe]` | Recover, then train to T | 0 done; 2 refused (lock, R mismatch); 3 non-finite halt; 4 determinism alarm; 5 store integrity; 1 other |
 | `theseus worker` | Internal. Speaks the pipe protocol on stdin/stdout | - |
 | `theseus status <run>` | Protocol read: head, run_id, last loss | 0, 5 |
-| `theseus trace <run> --t T --shard s --kernel k --threads n` | Re-executes one shard and prints the SHA-256 of every op output in program order | 0, 5 |
+| `theseus trace <run> --data <file> --t T --shard s --kernel k --threads n` | Re-executes one shard and prints the SHA-256 of every op output in program order | 0, 5 |
 
 `--no-lock-unsafe` exists only in builds with `--features inject` and also disables GC. It is used by the two-coordinator test.
 

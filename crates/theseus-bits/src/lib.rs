@@ -15,6 +15,8 @@ pub mod model;
 pub mod optim;
 
 pub use avx2::mxcsr;
+#[cfg(feature = "inject-ftz")]
+pub use avx2::set_ftz;
 
 /// Which implementation computes a primitive. All three give identical bits.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

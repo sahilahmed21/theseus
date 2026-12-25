@@ -69,7 +69,7 @@ Reading the columns:
 |---|---|---|---|
 | Before any shard grad is published | Nothing | t | None |
 | After some grads are published | Scratch grads for h_t | t | The valid grads; the rest are recomputed (possibly by a different kernel or W, which is the strongest G1 test) |
-| After the state object is published, before `commit.link` | Object S_{t+1} | t | The object (publish returns `Identical`) |
+| After the state object is published, before `commit.link` | Object S_{t+1} | t | None. Recovery GC deletes the unreferenced object and the step recomputes it (identical bytes) |
 | After `commit.link` | C_{t+1} | t+1 | - |
 
 ## 5. Security boundaries

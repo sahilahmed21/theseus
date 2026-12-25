@@ -4,5 +4,16 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-theseus-bits = { path = "../theseus-bits" }
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
 sha2 = "0.10"
+theseus-bits = { path = "../theseus-bits" }
+
+[features]
+# Negative controls (TESTING section 6). Never enable in a real build.
+inject = ["inject-inplace-commit", "inject-beta-reset", "inject-no-g9", "inject-ftz"]
+inject-inplace-commit = []                      # NC-1
+inject-beta-reset = []                          # NC-9
+inject-no-g9 = []                               # NC-11
+inject-ftz = ["theseus-bits/inject-ftz"]        # NC-14

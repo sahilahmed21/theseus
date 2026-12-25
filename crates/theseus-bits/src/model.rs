@@ -63,6 +63,18 @@ pub fn softmax_ce(z: &[f32], y: usize, dz: &mut [f32], kernel: Kernel) -> f32 {
 /// Gradient, loss sum and token count of one shard, samples taken in order.
 /// `x` holds n rows of `D_IN` features; `y` holds n labels.
 pub fn shard_grad(params: &[f32], x: &[f32], y: &[u32], kernel: Kernel, threads: usize) -> (Vec<f32>, f32, u32) {
+    shard_grad_traced(params, x, y, kernel, threads, &mut |_, _| {})
+}
+
+/// `shard_grad`, reporting every op output to `op` in program order.
+pub fn shard_grad_traced(
+    params: &[f32],
+    x: &[f32],
+    y: &[u32],
+    kernel: Kernel,
+    threads: usize,
+    op: &mut dyn FnMut(&str, &[f32]),
+) -> (Vec<f32>, f32, u32) {
     assert_mxcsr();
     assert_eq!(x.len(), y.len() * D_IN);
 
@@ -82,25 +94,41 @@ pub fn shard_grad(params: &[f32], x: &[f32], y: &[u32], kernel: Kernel, threads:
     let add_bias = |m: &mut [f32], b: &[f32]| m.chunks_mut(b.len()).for_each(|row| row.iter_mut().zip(b).for_each(|(v, b)| *v += b));
 
     let mut h_pre = mul(Layout::Nn, x, w1, n, D_IN, D_HIDDEN);
+    op("fwd.x_w1", &h_pre);
     add_bias(&mut h_pre, b1);
+    op("fwd.add_b1", &h_pre);
     let mut h = vec![0.0; h_pre.len()];
     tanh_slice(&h_pre, &mut h, kernel);
+    op("fwd.tanh", &h);
     let mut z = mul(Layout::Nn, &h, w2, n, D_HIDDEN, D_OUT);
+    op("fwd.h_w2", &z);
     add_bias(&mut z, b2);
+    op("fwd.add_b2", &z);
 
     let mut dz = vec![0.0; z.len()];
     let losses: Vec<f32> = (0..n)
         .map(|i| softmax_ce(&z[i * D_OUT..][..D_OUT], y[i] as usize, &mut dz[i * D_OUT..][..D_OUT], kernel))
         .collect();
+    op("fwd.loss", &losses);
+    op("bwd.dz", &dz);
 
     let dw2 = mul(Layout::Tn, &h, &dz, D_HIDDEN, n, D_OUT);
+    op("bwd.dw2", &dw2);
     let dh = mul(Layout::Nt, &dz, w2, n, D_OUT, D_HIDDEN);
+    op("bwd.dh", &dh);
     let dh_pre = tanh_bwd(&h, &dh);
+    op("bwd.tanh", &dh_pre);
     let dw1 = mul(Layout::Tn, x, &dh_pre, D_IN, n, D_HIDDEN);
+    op("bwd.dw1", &dw1);
     let columns = |m: &[f32], width: usize| (0..width).map(|j| chain(m.iter().skip(j).step_by(width).copied())).collect::<Vec<_>>();
+    let db1 = columns(&dh_pre, D_HIDDEN);
+    op("bwd.db1", &db1);
+    let db2 = columns(&dz, D_OUT);
+    op("bwd.db2", &db2);
+    let loss_sum = chain(losses);
+    op("loss_sum", &[loss_sum]);
 
-    let grad = [dw1, columns(&dh_pre, D_HIDDEN), dw2, columns(&dz, D_OUT)].concat();
-    (grad, chain(losses), n as u32)
+    ([dw1, db1, dw2, db2].concat(), loss_sum, n as u32)
 }
 
 #[cfg(test)]
