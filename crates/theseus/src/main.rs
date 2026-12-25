@@ -6,13 +6,14 @@ use std::process::ExitCode;
 
 use theseus::coordinator::{self, Options};
 use theseus::error::{Error, Result};
-use theseus::{format, fp, hex};
+use theseus::{format, fp, hex, store, worker};
 use theseus_bits::Kernel;
 
 const USAGE: &str = "usage:
   theseus gen-data <out> --records N --seed S
   theseus init <run> --config cfg.json --data <file>
-  theseus run <run> --config cfg.json --data <file> --inprocess [--kernel scalar|avx2] [--threads n] [--keep-all-objects]
+  theseus run <run> --config cfg.json --data <file> [--workers N | --inprocess] [--kernel scalar|avx2] [--threads n] [--keep-all-objects]
+  theseus worker <run> --data <file> [--kernel scalar|avx2] [--threads n]   (internal)
   theseus status <run>
   theseus trace <run> --data <file> --t T --shard s [--kernel scalar|avx2] [--threads n]";
 
@@ -51,6 +52,7 @@ fn command() -> Result<()> {
         let name = flag.strip_prefix("--").ok_or_else(|| Error::Other(USAGE.into()))?.to_owned();
         let value = match name.as_str() {
             "inprocess" | "keep-all-objects" => String::new(),
+            "no-lock-unsafe" if cfg!(feature = "inject-lock") => String::new(),
             _ => argv.next().ok_or_else(|| Error::Other(USAGE.into()))?,
         };
         args.0.insert(name, value);
@@ -64,7 +66,7 @@ fn command() -> Result<()> {
         "gen-data" => {
             let (records, seed) = (args.number("records", None)?, args.number("seed", None)?);
             unknown(&args)?;
-            std::fs::write(&path, format::gen_data(records, seed))?;
+            store::write_output(&path, &format::gen_data(records, seed))?;
         }
         "init" => {
             let (config, data) = (args.take("config")?, args.take("data")?);
@@ -75,16 +77,31 @@ fn command() -> Result<()> {
         }
         "run" => {
             let (config, data) = (args.take("config")?, args.take("data")?);
-            args.take("inprocess").map_err(|_| Error::Other("workers arrive in M3: pass --inprocess".into()))?;
+            let workers = match args.0.remove("inprocess") {
+                Some(_) => None,
+                None => Some(args.number("workers", Some(4))?),
+            };
+            if workers.is_some_and(|w| !(1..=64).contains(&w)) {
+                return Err(Error::Other("--workers must be 1..=64".into()));
+            }
             let options = Options {
                 kernel: args.kernel()?,
                 threads: args.number("threads", Some(1))?,
                 keep_all_objects: args.0.remove("keep-all-objects").is_some(),
+                workers,
+                unsafe_lock: args.0.remove("no-lock-unsafe").is_some(),
             };
             unknown(&args)?;
             fp::set_role("coordinator");
             let head = coordinator::run(&path, config.as_ref(), data.as_ref(), options)?;
             println!("head={}", hex(&head));
+        }
+        "worker" => {
+            let data = args.take("data")?;
+            let (kernel, threads) = (args.kernel()?, args.number("threads", Some(1))?);
+            unknown(&args)?;
+            fp::set_role("worker");
+            worker::run(&path, data.as_ref(), kernel, threads)?;
         }
         "status" => {
             unknown(&args)?;

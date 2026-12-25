@@ -23,8 +23,22 @@ pub enum Published {
 /// The exclusive flock on genesis.json; deleting anything requires it (I6).
 pub struct RunLock(#[allow(dead_code)] File);
 
-pub struct Store {
+/// What a worker may do (I10): read, and publish scratch gradients. It has no
+/// way to write objects/ or commits/.
+pub struct ScratchStore {
     root: PathBuf,
+}
+
+/// The coordinator's store: everything a `ScratchStore` can do, plus commit and GC.
+pub struct Store {
+    scratch: ScratchStore,
+}
+
+impl std::ops::Deref for Store {
+    type Target = ScratchStore;
+    fn deref(&self) -> &ScratchStore {
+        &self.scratch
+    }
 }
 
 /// Writes a new file (O_EXCL), one failpoint per 64 KiB write(2).
@@ -37,8 +51,36 @@ fn write_new(path: &Path, data: &[u8], written: &str) -> std::io::Result<()> {
     Ok(())
 }
 
+fn ignore_missing(r: std::io::Result<()>) -> Result<()> {
+    match r {
+        Err(e) if e.kind() != ErrorKind::NotFound => Err(e.into()),
+        _ => Ok(()),
+    }
+}
+
 pub fn fsync_dir(dir: &Path) -> Result<()> {
     File::open(dir)?.sync_all()?;
+    Ok(())
+}
+
+/// A failed create, write or link. No space and media errors are retryable
+/// (FAILURE_MODEL row 10); a failed fsync is not, and is never mapped here.
+fn write_error(path: &Path, e: std::io::Error) -> Error {
+    let msg = format!("{}: {e}", path.display());
+    match e.raw_os_error() {
+        Some(libc::ENOSPC | libc::EIO | libc::EDQUOT | libc::EFBIG) => Error::Io(msg),
+        _ => Error::Other(msg),
+    }
+}
+
+/// An append-only diagnostic log under log/. Physical; not part of the store.
+pub fn open_log(root: &Path, name: &str) -> Result<File> {
+    Ok(OpenOptions::new().create(true).append(true).open(root.join("log").join(name))?)
+}
+
+/// A plain output file outside any run directory (`gen-data`).
+pub fn write_output(path: &Path, data: &[u8]) -> Result<()> {
+    fs::write(path, data)?;
     Ok(())
 }
 
@@ -69,7 +111,7 @@ pub fn publish(tmp: &Path, dst: &Path, linked: &str, unlinked: Option<&str>) -> 
             }
             Published::Identical
         }
-        Err(e) => return Err(Error::Other(format!("link {}: {e}", dst.display()))),
+        Err(e) => return Err(write_error(dst, e)),
     };
     fp!(linked);
     fs::remove_file(tmp)?;
@@ -79,9 +121,9 @@ pub fn publish(tmp: &Path, dst: &Path, linked: &str, unlinked: Option<&str>) -> 
     Ok(outcome)
 }
 
-impl Store {
-    pub fn new(root: &Path) -> Store {
-        Store { root: root.to_owned() }
+impl ScratchStore {
+    pub fn new(root: &Path) -> ScratchStore {
+        ScratchStore { root: root.to_owned() }
     }
 
     pub fn root(&self) -> &Path {
@@ -101,7 +143,57 @@ impl Store {
     }
 
     pub fn grad_path(&self, commit: &Hash, shard: u64) -> PathBuf {
+        #[cfg(feature = "inject-addr-t")]
+        {
+            let _ = commit; // NC-3: the address forgets which state it was computed from.
+            self.root.join("scratch").join(format!("t{}", fp::step())).join(format!("{shard:04}.grad"))
+        }
+        #[cfg(not(feature = "inject-addr-t"))]
         self.root.join("scratch").join(hex(commit)).join(format!("{shard:04}.grad"))
+    }
+
+    /// The protocol read of one commit (SPEC 3.2): fsync commits/, then read.
+    pub fn scan_one(&self, t: u64) -> Result<Vec<u8>> {
+        fsync_dir(&self.root.join("commits"))?;
+        read(&self.commit_path(t))
+    }
+
+    /// The one read path for state objects (I3).
+    pub fn read_object(&self, expect: &Hash) -> Result<Vec<u8>> {
+        let bytes = read(&self.object_path(expect))?;
+        if sha256(&bytes) != *expect {
+            return Err(Error::Corrupt(format!("object {} does not hash to its name", hex(expect))));
+        }
+        Ok(bytes)
+    }
+
+    /// Publishes a scratch file. Ephemeral: never fsynced.
+    pub fn publish_scratch(&self, commit: &Hash, shard: u64, data: &[u8]) -> Result<Published> {
+        let dst = self.grad_path(commit, shard);
+        let dir = dst.parent().expect("grad path has a parent");
+        DirBuilder::new().recursive(true).mode(0o700).create(dir).map_err(|e| write_error(dir, e))?;
+        let tmp = self.tmp("scratch/tmp", "grad", data, "w.grad_written")?;
+        publish(&tmp, &dst, "w.grad_link", None)
+    }
+
+    /// A fresh O_EXCL temp file `<role>-<pid>-<n>` holding `data`.
+    fn tmp(&self, dir: &str, role: &str, data: &[u8], written: &str) -> Result<PathBuf> {
+        static N: AtomicU64 = AtomicU64::new(0);
+        loop {
+            let n = N.fetch_add(1, Ordering::Relaxed);
+            let path = self.root.join(dir).join(format!("{role}-{}-{n}", std::process::id()));
+            match write_new(&path, data, written) {
+                Ok(()) => return Ok(path),
+                Err(e) if e.kind() == ErrorKind::AlreadyExists => {}
+                Err(e) => return Err(write_error(&path, e)),
+            }
+        }
+    }
+}
+
+impl Store {
+    pub fn new(root: &Path) -> Store {
+        Store { scratch: ScratchStore::new(root) }
     }
 
     pub fn create_dirs(&self) -> Result<()> {
@@ -120,20 +212,6 @@ impl Store {
             .map_err(|e| Error::Refused(format!("{}: {e} (run `init` first)", self.genesis_path().display())))?;
         file.try_lock().map_err(|e| Error::Refused(format!("cannot take the run lock: {e}")))?;
         Ok(RunLock(file))
-    }
-
-    /// A fresh O_EXCL temp file `<role>-<pid>-<n>` holding `data`.
-    fn tmp(&self, dir: &str, role: &str, data: &[u8], written: &str) -> Result<PathBuf> {
-        static N: AtomicU64 = AtomicU64::new(0);
-        loop {
-            let n = N.fetch_add(1, Ordering::Relaxed);
-            let path = self.root.join(dir).join(format!("{role}-{}-{n}", std::process::id()));
-            match write_new(&path, data, written) {
-                Ok(()) => return Ok(path),
-                Err(e) if e.kind() == ErrorKind::AlreadyExists => {}
-                Err(e) => return Err(Error::Other(format!("{}: {e}", path.display()))),
-            }
-        }
     }
 
     fn durable_tmp(&self, role: &str, data: &[u8], written: &str, synced: &str) -> Result<PathBuf> {
@@ -164,21 +242,27 @@ impl Store {
 
     /// Commit t, in the order of I1. Returns only once the commit is durable.
     #[cfg(not(feature = "inject-inplace-commit"))]
-    pub fn commit(&self, _lock: &RunLock, t: u64, manifest: &[u8], state: &[u8]) -> Result<()> {
+    pub fn commit(&self, _lock: &RunLock, t: u64, manifest: &[u8], state: &[u8]) -> Result<Published> {
         let tmp = self.durable_tmp("commit", state, "commit.state_written", "commit.state_fsync")?;
         publish(&tmp, &self.object_path(&sha256(state)), "commit.state_link", None)?;
         fsync_dir(&self.root.join("objects"))?;
         fp!("commit.objects_fsync");
         let tmp = self.durable_tmp("commit", manifest, "commit.manifest_written", "commit.manifest_fsync")?;
-        publish(&tmp, &self.commit_path(t), "commit.link", Some("commit.tmp_unlink"))?; // COMMIT POINT
+        #[cfg(not(feature = "inject-rename"))]
+        let linked = publish(&tmp, &self.commit_path(t), "commit.link", Some("commit.tmp_unlink"))?; // COMMIT POINT
+        #[cfg(feature = "inject-rename")]
+        let linked = {
+            fs::rename(&tmp, self.commit_path(t))?; // NC-2: silently overwrites
+            Published::Published
+        };
         fsync_dir(&self.root.join("commits"))?; // DURABLE
         fp!("commit.commits_fsync");
-        Ok(())
+        Ok(linked) // `Identical` means another coordinator committed t first.
     }
 
     /// NC-1: the manifest gets its final name before the state exists.
     #[cfg(feature = "inject-inplace-commit")]
-    pub fn commit(&self, _lock: &RunLock, t: u64, manifest: &[u8], state: &[u8]) -> Result<()> {
+    pub fn commit(&self, _lock: &RunLock, t: u64, manifest: &[u8], state: &[u8]) -> Result<Published> {
         write_new(&self.commit_path(t), manifest, "commit.manifest_written")?;
         fp!("commit.link");
         let object = self.object_path(&sha256(state));
@@ -189,29 +273,18 @@ impl Store {
         File::open(self.commit_path(t))?.sync_all()?;
         fsync_dir(&self.root.join("commits"))?;
         fp!("commit.commits_fsync");
-        Ok(())
+        Ok(Published::Published)
     }
 
-    /// The one read path for state objects (I3).
-    pub fn read_object(&self, expect: &Hash) -> Result<Vec<u8>> {
-        let bytes = read(&self.object_path(expect))?;
-        if sha256(&bytes) != *expect {
-            return Err(Error::Corrupt(format!("object {} does not hash to its name", hex(expect))));
-        }
-        Ok(bytes)
-    }
-
-    /// Publishes a scratch file. Ephemeral: never fsynced.
-    pub fn publish_scratch(&self, commit: &Hash, shard: u64, data: &[u8]) -> Result<Published> {
-        let dst = self.grad_path(commit, shard);
-        DirBuilder::new().recursive(true).mode(0o700).create(dst.parent().expect("grad path has a parent"))?;
-        let tmp = self.tmp("scratch/tmp", "grad", data, "w.grad_written")?;
-        publish(&tmp, &dst, "w.grad_link", None)
-    }
-
+    /// Deletes one rejected scratch grad before it is recomputed.
     pub fn remove_grad(&self, commit: &Hash, shard: u64) -> Result<()> {
-        fs::remove_file(self.grad_path(commit, shard))?;
-        Ok(())
+        ignore_missing(fs::remove_file(self.grad_path(commit, shard)))
+    }
+
+    /// Bypasses the flock (two-coordinator tests). The caller must not GC.
+    #[cfg(feature = "inject-lock")]
+    pub fn lock_unsafe(&self) -> Result<RunLock> {
+        Ok(RunLock(File::open(self.genesis_path())?))
     }
 
     /// The protocol reader (SPEC 3.2): fsync commits/, then list and read, in
@@ -251,7 +324,7 @@ impl Store {
     pub fn clean_tmp(&self, _lock: &RunLock) -> Result<()> {
         for dir in ["tmp", "scratch/tmp"] {
             for entry in fs::read_dir(self.root.join(dir))? {
-                fs::remove_file(entry?.path())?;
+                ignore_missing(fs::remove_file(entry?.path()))?;
             }
         }
         Ok(())
@@ -265,7 +338,11 @@ impl Store {
             let name = entry.file_name();
             if name.to_str().is_some_and(|n| is_hash(n) && n != head) {
                 Self::remove_files(&entry.path(), failpoint, |_| false)?;
-                fs::remove_dir(entry.path())?;
+                // A late worker can publish into it meanwhile: the next GC gets it.
+                match fs::remove_dir(entry.path()) {
+                    Err(e) if !matches!(e.kind(), ErrorKind::NotFound | ErrorKind::DirectoryNotEmpty) => return Err(e.into()),
+                    _ => {}
+                }
             }
         }
         Ok(())

@@ -4,8 +4,10 @@ pub mod coordinator;
 pub mod error;
 pub mod format;
 pub mod fp;
+pub mod pool;
 pub mod shard;
 pub mod store;
+pub mod worker;
 
 use sha2::{Digest, Sha256};
 

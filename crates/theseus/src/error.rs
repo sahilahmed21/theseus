@@ -10,6 +10,8 @@ pub enum Error {
     Missing(String),
     Corrupt(String),
     Other(String),
+    /// ENOSPC, EIO and friends on a write: the step is aborted and retried.
+    Io(String),
 }
 
 impl Error {
@@ -19,7 +21,7 @@ impl Error {
             Error::NonFinite(_) => 3,
             Error::Alarm(_) => 4,
             Error::Missing(_) | Error::Corrupt(_) => 5,
-            Error::Other(_) => 1,
+            Error::Other(_) | Error::Io(_) => 1,
         }
     }
 }
@@ -33,6 +35,7 @@ impl std::fmt::Display for Error {
             Error::Missing(m) => ("store integrity: missing", m),
             Error::Corrupt(m) => ("store integrity: corrupt", m),
             Error::Other(m) => ("error", m),
+            Error::Io(m) => ("i/o", m),
         };
         write!(f, "{kind}: {msg}")
     }

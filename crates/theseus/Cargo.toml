@@ -12,8 +12,23 @@ theseus-bits = { path = "../theseus-bits" }
 
 [features]
 # Negative controls (TESTING section 6). Never enable in a real build.
-inject = ["inject-inplace-commit", "inject-beta-reset", "inject-no-g9", "inject-ftz"]
+inject = [
+    "inject-inplace-commit", "inject-beta-reset", "inject-no-g9", "inject-ftz", "inject-rename", "inject-addr-t",
+    "inject-worker-mean", "inject-worker-order", "inject-physical-cursor", "inject-msg-dedupe", "inject-msgfuzz",
+    "inject-lock", "inject-dup", "inject-splitk",
+]
 inject-inplace-commit = []                      # NC-1
 inject-beta-reset = []                          # NC-9
 inject-no-g9 = []                               # NC-11
 inject-ftz = ["theseus-bits/inject-ftz"]        # NC-14
+inject-rename = []                              # NC-2
+inject-addr-t = []                              # NC-3
+inject-worker-mean = []                         # NC-4
+inject-worker-order = []                        # NC-5
+inject-splitk = ["theseus-bits/inject-splitk"]  # NC-6, for NC-2
+inject-physical-cursor = []                     # NC-8
+inject-msg-dedupe = []                          # NC-10
+# Test scaffolding (TESTING 4.3).
+inject-msgfuzz = []                             # drop, duplicate and delay `done`
+inject-lock = []                                # --no-lock-unsafe (also disables GC)
+inject-dup = []                                 # shard_timeout = 0

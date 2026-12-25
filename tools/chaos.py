@@ -1,21 +1,31 @@
 #!/usr/bin/env python3
 """Fault and conformance harness (TESTING 3, 4 and 6). M3 extends it.
 
-    chaos.py [--work DIR] golden|matrix|corrupt|g9|strace|oracle|selftest|failpoints|nc|quick|all
+    chaos.py [--work DIR] golden|matrix|corrupt|g9|strace|writes|oracle|selftest|failpoints|nc|quick|all
+    chaos.py [--work DIR] g1|dup|demo|targeted|campaign|ncm3|cost [--runs N] [--seed S]
 
-`quick` is everything except `failpoints` and `nc`. The binary under test is
+quick also runs writes, demo, enospc and fulllog.
+
+`quick` is everything in the first line except `failpoints` and `nc`. The second
+line runs real worker processes (TESTING 3, 4.2, 4.3, 6). The binary under test is
 target/release/theseus; build it first.
 """
 import argparse
 import collections
 import concurrent.futures as cf
+import hashlib
 import json
 import os
+import random
 import re
+import resource
 import shutil
+import signal
+import statistics
 import subprocess
 import sys
 import tempfile
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BIN = os.path.join(ROOT, "target/release/theseus")
@@ -23,18 +33,18 @@ CHECK = os.path.join(ROOT, "tools/check.py")
 SLICE = json.load(open(os.path.join(ROOT, "tools/slice.json")))
 STEPS = (0, 1, 62, 63, SLICE["steps"] - 1)
 JOBS = 32  # runs are fsync-bound; the journal batches concurrent fsyncs
+PJOBS = 6  # runs with worker processes are CPU-bound
 
-# FAILURE_MODEL section 2: init, recovery and step roles, plus the three worker
-# points that in-process shard compute also passes through.
+# FAILURE_MODEL section 2: every role.
 CATALOGUE = """init.s0_written init.s0_fsync init.s0_link init.objects_fsync init.genesis_written
 init.genesis_fsync init.genesis_link init.c0_written init.c0_fsync init.c0_link init.commits_fsync
 rec.locked rec.commits_fsynced rec.validated rec.tmp_cleaned rec.scratch_gc rec.objects_gc rec.side_effects
 step.dispatched step.grads_read step.reduced commit.state_written commit.state_fsync commit.state_link
 commit.objects_fsync commit.manifest_written commit.manifest_fsync commit.link commit.tmp_unlink
 commit.commits_fsync step.side_effects step.scratch_gc step.control_applied
-w.shard_computed w.grad_written w.grad_link""".split()
+w.hello w.state_loaded w.shard_computed w.grad_written w.grad_link w.done_sent""".split()
 
-Hit = collections.namedtuple("Hit", "k name t")
+Hit = collections.namedtuple("Hit", "k name t pid")
 
 
 class Lab:
@@ -71,9 +81,19 @@ class Lab:
     def init(self, run, cfg=None, data=None, binary=BIN, env=None):
         return sh([binary, "init", run, "--config", cfg or self.cfg, "--data", data or self.data], env)
 
-    def run(self, run, cfg=None, data=None, binary=BIN, env=None, kernel="avx2", threads=1, extra=()):
-        return sh([binary, "run", run, "--config", cfg or self.cfg, "--data", data or self.data, "--inprocess",
-                   "--kernel", kernel, "--threads", str(threads), *extra], env)
+    def argv(self, run, cfg=None, data=None, binary=BIN, kernel="avx2", threads=1, extra=(), workers=None):
+        mode = ["--inprocess"] if workers is None else ["--workers", str(workers)]
+        return [binary, "run", run, "--config", cfg or self.cfg, "--data", data or self.data, *mode,
+                "--kernel", kernel, "--threads", str(threads), *extra]
+
+    def run(self, run, env=None, **kw):
+        return sh(self.argv(run, **kw), env)
+
+    def start(self, run, env=None, **kw):
+        """A coordinator in its own process group, stderr in <run>.stderr."""
+        with open(run + ".stderr", "a") as err:
+            return subprocess.Popen(self.argv(run, **kw), env={**os.environ, **(env or {})},
+                                    stdout=subprocess.DEVNULL, stderr=err, process_group=0)
 
     def copy(self, run, name):
         dst = self.path(name)
@@ -88,7 +108,7 @@ class Lab:
         log = self.path(name)
         ok(command({"THESEUS_FP_COUNT": "1", "THESEUS_FP_LOG": log}))
         with open(log) as f:
-            return [Hit(int(k), n, int(t)) for k, n, t in (line.split() for line in f)]
+            return [Hit(int(k), n, int(t), int(p)) for k, n, t, p in (line.split() for line in f)]
 
     def verify_golden(self, run):
         """The run finished golden, passes the checker and emitted every t."""
@@ -209,6 +229,18 @@ def corrupt(lab):
     assert p.returncode == 5, p
     print("corrupt 3/3: flipped commit record -> exit 5 (%s)" % p.stderr.strip()[:60])
 
+    # R5: the head has no child hash, so only re-execution can see this one.
+    run = lab.copy(lab.golden, "c-head")
+    path = os.path.join(run, "commits", "%010d.json" % SLICE["steps"])
+    c = json.loads(lab.commits[SLICE["steps"]])
+    c["step"]["loss_sum"] = "0x%08x" % (int(c["step"]["loss_sum"], 16) ^ 1)
+    with open(path, "wb") as f:
+        f.write(json.dumps(c, separators=(",", ":")).encode())
+    p = lab.run(run)
+    assert p.returncode == 5 and "re-execution" in p.stderr, p
+    assert '"event":"alarm","code":5' in events(run)
+    print("corrupt head step record (canonical): exit 5 by re-execution, alarm event logged")
+
 
 def prepared(lab, name):
     run = lab.path(name)
@@ -294,6 +326,30 @@ def strace(lab):
     assert events == [("fsync", "commits")] + ONE_COMMIT * 2, events
     assert opens and all(d == "tmp/*" and "O_EXCL" in flags for d, flags in opens), opens
     print("strace: 2 commits match the I1 order exactly (%d events); every write-mode open is tmp/ with O_EXCL" % len(events))
+
+
+def writes(lab):
+    """`init` and a run with workers create, change or delete nothing outside the run."""
+    run, trace = lab.path("writes"), lab.path("writes.strace")
+    mutating = "openat,open,creat,mkdir,mkdirat,link,linkat,symlink,symlinkat,rename,renameat,renameat2,unlink,unlinkat,rmdir,truncate"
+    seen = 0
+    for i, argv in enumerate(([BIN, "init", run, "--config", lab.cfg, "--data", lab.data], lab.argv(run, workers=4))):
+        ok(sh(["strace", "-f", "-y", "-o", trace + str(i), "-e", "trace=" + mutating, *argv]))
+        for line in open(trace + str(i)):
+            call = re.search(r"^\d+\s+(\w+)\((.*)", line)
+            if not call:
+                continue
+            kind, rest = call.groups()
+            if kind.startswith("open") and not re.search(r"O_WRONLY|O_RDWR|O_CREAT|O_TRUNC", rest):
+                continue
+            paths = re.findall(r'"([^"]*)"', rest)
+            assert paths, line
+            for path in paths:
+                seen += 1
+                # The parent fsync in create_dirs opens read-only, so it is not listed here.
+                assert path == run or path.startswith(run + "/"), "outside the run directory: " + line
+    assert seen > 1000, seen
+    print("writes: %d created/written/linked/deleted paths in init + a 4-worker run, all under the run directory" % seen)
 
 
 def oracle(lab):
@@ -389,9 +445,477 @@ def failpoints(lab):
     missing = [n for n in CATALOGUE if n not in hit]
     print("failpoints: %d crash points recovered to golden %s; %d failed; steps %s"
           % (sum(done.values()), dict(done), len(failures), list(STEPS)))
+    workers, names = worker_failpoints(lab)
+    hit.update(names)
+    missing = [n for n in CATALOGUE if n not in hit]
     print("coverage: %d/%d catalogue names killed at; missing: %s" % (len(CATALOGUE) - len(missing), len(CATALOGUE), missing or "none"))
-    print("not reachable without workers (M3): w.hello w.state_loaded w.done_sent")
-    assert not failures and not missing
+    assert not failures and not missing and not workers
+
+
+def events(run):
+    with open(os.path.join(run, "log/events.jsonl")) as f:
+        return f.read()
+
+
+def logs(run, prefix):
+    d = os.path.join(run, "log")
+    return "".join(open(os.path.join(d, n)).read() for n in sorted(os.listdir(d)) if n.startswith(prefix))
+
+
+def control(run, workers, coordinator):
+    """Atomically writes control.json; workers is [(kernel, threads)]."""
+    value = {"workers": [{"kernel": k, "threads": n} for k, n in workers], "coordinator_kernel": coordinator}
+    with open(run + ".control", "w") as f:
+        json.dump(value, f)
+    os.replace(run + ".control", os.path.join(run, "control.json"))
+
+
+def children(pid):
+    out = []
+    try:
+        for tid in os.listdir("/proc/%d/task" % pid):
+            with open("/proc/%d/task/%s/children" % (pid, tid)) as f:
+                out += map(int, f.read().split())
+    except OSError:
+        pass
+    return out
+
+
+def state(pid):
+    try:
+        with open("/proc/%d/stat" % pid) as f:
+            return f.read().rsplit(")", 1)[1].split()[0]
+    except OSError:
+        return None
+
+
+def send(pid, sig):
+    try:
+        os.kill(pid, sig)
+    except ProcessLookupError:
+        pass
+
+
+def until(what, timeout=60):
+    deadline = time.monotonic() + timeout
+    while True:
+        got = what()
+        if got:
+            return got
+        assert time.monotonic() < deadline, "timed out"
+        time.sleep(0.001)
+
+
+def stopped(p):
+    """Waits for the coordinator to SIGSTOP itself at a failpoint."""
+    def look():
+        pid, status = os.waitpid(p.pid, os.WNOHANG | os.WUNTRACED)
+        if pid:
+            assert os.WIFSTOPPED(status), "exited %d instead of stopping" % os.waitstatus_to_exitcode(status)
+        return pid
+    until(look, 120)
+
+
+def finish(p, run, code=0):
+    assert p.wait(timeout=900) == code, "exit %d: %s" % (p.returncode, open(run + ".stderr").read()[-600:])
+
+
+def head_t(run):
+    return max((int(n[:10]) for n in os.listdir(os.path.join(run, "commits")) if n.endswith(".json")), default=0)
+
+
+def parallel(jobs, width):
+    """Runs every job; raises with all failures."""
+    failures, results = [], []
+    with cf.ThreadPoolExecutor(width) as pool:
+        running = {pool.submit(f, *a): a for f, *a in jobs}
+        for job in cf.as_completed(running):
+            try:
+                results.append(job.result())
+            except Exception as e:
+                failures.append("%s: %s" % (running[job], str(e)[:600]))
+    for f in failures[:5]:
+        print("FAIL", f)
+    return results, failures
+
+
+def worker_case(lab, name, k, width):
+    run = prepared(lab, name)
+    ok(lab.run(run, env={"THESEUS_FP": "worker:%d" % k}, workers=width))
+    assert '"status":"signal: 9' in events(run), "no worker died at hit %d" % k
+    lab.verify_golden(run)
+    shutil.rmtree(run)
+
+
+def worker_failpoints(lab):
+    """TESTING 4.1 for the worker role: kill the worker, the run must finish golden."""
+    hits = lab.count(lambda e: lab.run(prepared(lab, "count-w1"), env=e, workers=1), "hits-w1")
+    hits = [h for h in hits if h.name.startswith("w.") and h.t in (-1, *STEPS)]
+    jobs = [(worker_case, lab, "w-%d" % h.k, h.k, 1) for h in hits]
+    # A sample with a pool: the first of four workers dies, three carry on.
+    jobs += [(worker_case, lab, "w4-%d" % k, k, 4) for k in (1, 2, 3, 4, 5, 6)]
+    _, failures = parallel(jobs, PJOBS)
+    names = collections.Counter(h.name for h in hits)
+    print("worker failpoints: %d crash points (W=1) + 6 (W=4), %d failed; %s" % (len(hits), len(failures), dict(names)))
+    return failures, set(names)
+
+
+MIXES = {"scalar": lambda w: ["scalar"] * w, "avx2": lambda w: ["avx2"] * w,
+         "alternating": lambda w: [("scalar", "avx2")[i % 2] for i in range(w)]}
+
+
+def cell(lab, binary, i, w, mix, threads, label):
+    run = lab.path("%s-%d" % (label, i))
+    ok(lab.init(run))
+    coordinator = ("scalar", "avx2")[i % 2]
+    kernels = MIXES[mix](w)
+    control(run, [(k, threads) for k in kernels], coordinator)
+    ok(lab.run(run, binary=binary, workers=w, kernel=coordinator, threads=threads))
+    lab.verify_golden(run)
+    want = '"workers":%d,"kernels":"%s","coordinator":"%s"' % (w, ",".join(kernels), coordinator)
+    assert want in events(run) and events(run).count('"event":"spawn"') == w
+    counted = (logs(run, "workers-") + events(run)).count('"publish_identical"')
+    shutil.rmtree(run)
+    return counted
+
+
+def schedule(lab, binary, name, hits, start, changes, coordinator):
+    """Applies control.json exactly at the given steps: the coordinator stops
+    itself after the previous step's GC, just before it reads the file."""
+    run = prepared(lab, name)
+    control(run, start, coordinator)
+    at = {h.t + 1: h.k for h in hits if h.name == "step.scratch_gc"}
+    spec = "coordinator:%s:stop" % ",".join(str(at[t]) for t in sorted(changes))
+    p = lab.start(run, binary=binary, env={"THESEUS_FP": spec}, workers=len(start), kernel=coordinator)
+    for t in sorted(changes):
+        stopped(p)
+        assert head_t(run) == t
+        control(run, *changes[t])
+        send(p.pid, signal.SIGCONT)
+    finish(p, run)
+    lab.verify_golden(run)
+    applied = [(int(t), int(w), k, c) for t, w, k, c in re.findall(
+        r'"event":"control","t":(\d+),"workers":(\d+),"kernels":"([a-z0-9,]+)","coordinator":"(\w+)"', events(run))]
+    assert [a[0] for a in applied] == [0, *sorted(changes)], applied
+    counted = (logs(run, "workers-") + events(run)).count('"publish_identical"')
+    print("  %s: coordinator %s, golden; applied (t, W, coordinator) %s"
+          % (name, coordinator, [(t, w, c) for t, w, _, c in applied]))
+    shutil.rmtree(run)
+    return counted
+
+
+def g1(lab, binary=BIN, label="g1"):
+    """TESTING section 3. Returns the number of publish_identical events."""
+    started = time.monotonic()
+    cells = [(w, mix, n) for w in (1, 2, 3, 4, 5, 8, 12) for mix in MIXES for n in (1, 2, 4)]
+    counted, failures = parallel([(cell, lab, binary, i, *c, label) for i, c in enumerate(cells)], PJOBS)
+    print("%s: %d/%d cells golden (W 1,2,3,4,5,8,12 x 3 kernel mixes x threads 1,2,4; coordinator kernel alternates)"
+          % (label, len(counted), len(cells)))
+    hits = lab.count(lambda e: lab.run(prepared(lab, label + "-count"), env=e, workers=4), label + "-hits")
+    total = sum(counted)
+    for c in ("scalar", "avx2"):
+        other = {"scalar": "avx2", "avx2": "scalar"}[c]
+        w = lambda n, k="scalar": [(k, 1)] * n
+        total += schedule(lab, binary, "%s-wsched-%s" % (label, c), hits, w(4),
+                          {50: (w(2), c), 120: (w(8), c), 200: (w(3), c)}, c)
+        total += schedule(lab, binary, "%s-switch-%s" % (label, c), hits, w(4),
+                          {150: (w(4, "avx2"), other)}, c)
+    assert not failures
+    print("%s: schedules 4/4 golden; publish_identical total %d; %.0f s" % (label, total, time.monotonic() - started))
+    return total
+
+
+def dup(lab):
+    """PLAN M3 item 6: the matrix with shard_timeout = 0."""
+    total = g1(lab, build_nc("inject-dup"), "dup")
+    assert total > 0
+    print("dup: publish_identical=%d > 0, no exit 4" % total)
+
+
+def demo(lab, seed=1):
+    """PLAN M3 item 2, in one run."""
+    rng = random.Random(seed)
+    run = prepared(lab, "demo")
+    w = lambda n, k: [(k, 1)] * n
+    changes = [(50, w(2, "scalar"), "scalar"), (120, w(8, "scalar"), "scalar"), (150, w(8, "avx2"), "scalar"),
+               (200, w(3, "avx2"), "avx2")]
+    control(run, w(4, "scalar"), "scalar")
+    p = lab.start(run, workers=4, kernel="scalar")
+    killed_workers = killed_coordinators = 0
+    started = time.monotonic()
+    next_kill = started + rng.uniform(0.3, 0.7)
+    while p.poll() != 0:
+        if p.returncode is not None:
+            assert p.returncode == -9, open(run + ".stderr").read()[-600:]
+            p = lab.start(run, workers=4, kernel="scalar")
+        if changes and head_t(run) >= changes[0][0]:
+            control(run, *changes.pop(0)[1:])
+        if time.monotonic() >= next_kill:
+            next_kill += rng.uniform(0.3, 0.7)
+            victim = rng.choice([p.pid, *children(p.pid)])
+            if victim == p.pid:
+                p.kill()
+                p.wait()
+                killed_coordinators += 1
+            else:
+                send(victim, signal.SIGKILL)
+                killed_workers += 1
+        time.sleep(0.001)
+    took = time.monotonic() - started
+    lab.verify_golden(run)
+    applied = re.findall(r'"event":"control","t":(\d+),"workers":(\d+),"kernels":"(\w+)[a-z0-9,]*","coordinator":"(\w+)"', events(run))
+    seen = list(dict.fromkeys((int(n), k, c) for _, n, k, c in applied))
+    assert [(4, "scalar", "scalar"), (2, "scalar", "scalar"), (8, "scalar", "scalar"), (8, "avx2", "scalar"),
+            (3, "avx2", "avx2")] == seen, seen
+    first = {}
+    for t, n, k, c in applied:
+        first.setdefault((int(n), k, c), int(t))
+    assert not changes and killed_workers + killed_coordinators >= 3
+    print("demo: head=%s = golden in %.1f s; kill -9: %d coordinator, %d worker" % (head(run), took, killed_coordinators, killed_workers))
+    print("demo: (W, worker kernel, coordinator kernel) first applied at t: %s" % first)
+
+
+WINDOW = {"commit.state_written", "commit.state_fsync", "commit.state_link", "commit.objects_fsync",
+          "commit.manifest_written", "commit.manifest_fsync", "commit.link", "commit.tmp_unlink"}
+
+
+def campaign_run(lab, name, rng, duration, scheduled):
+    """One random-fault run (TESTING 4.2). Returns the events delivered."""
+    run = prepared(lab, name)
+    log = run + ".hits"
+    env = {"THESEUS_FP_COUNT": "1", "THESEUS_FP_LOG": log}
+    w = lambda n, k: [(k, 1)] * n
+    changes = []
+    if scheduled:
+        control(run, w(4, "scalar"), "scalar")
+        changes = [(50, w(2, "scalar"), "scalar"), (120, w(8, "scalar"), "scalar"), (150, w(8, "avx2"), "avx2"),
+                   (200, w(3, "avx2"), "avx2")]
+    todo = sorted((rng.uniform(0, duration), rng.choices(("worker", "coordinator", "all", "stop"), (40, 30, 10, 20))[0])
+                  for _ in range(rng.randint(1, 5))) if duration else []
+    seen, wake = collections.Counter(), []
+    p = lab.start(run, env=env, workers=4)
+    started = time.monotonic()
+    while p.poll() != 0:
+        if p.returncode is not None:
+            assert p.returncode == -9, "exit %d: %s" % (p.returncode, open(run + ".stderr").read()[-600:])
+            p = lab.start(run, env=env, workers=4)
+        now = time.monotonic() - started
+        assert now < duration + 120, "hang"
+        if changes and head_t(run) >= changes[0][0]:
+            control(run, *changes.pop(0)[1:])
+        for at, pid in [x for x in wake if x[0] <= now]:
+            wake.remove((at, pid))
+            send(pid, signal.SIGCONT)
+        if todo and todo[0][0] <= now:
+            kind = todo.pop(0)[1]
+            workers = children(p.pid)
+            if kind in ("coordinator", "all"):
+                p.kill()
+                for pid in workers if kind == "all" else []:
+                    send(pid, signal.SIGKILL)
+                p.wait()
+                last = None
+                with open(log) as f:
+                    for line in f:
+                        part = line.split()
+                        if int(part[3]) == p.pid:
+                            last = part[1]
+                seen["coordinator_kills"] += 1
+                seen["in_window"] += last in WINDOW
+            elif not workers:
+                continue
+            elif kind == "worker":
+                send(rng.choice(workers), signal.SIGKILL)
+            else:
+                pid = rng.choice(workers)
+                send(pid, signal.SIGSTOP)
+                wake.append((now + rng.uniform(0.1, 3), pid))
+            seen[kind] += 1
+        time.sleep(0.001)
+    took = time.monotonic() - started
+    for _, pid in wake:
+        send(pid, signal.SIGCONT)
+    lab.verify_golden(run)
+    shutil.rmtree(run)
+    os.remove(log)
+    os.remove(run + ".stderr")
+    seen["ms"] = int(1000 * took)
+    return seen
+
+
+def campaign(lab, runs=300, seed=1):
+    started = time.monotonic()
+    base, failures = parallel([(campaign_run, lab, "base-%d" % i, random.Random(i), 0, False) for i in range(PJOBS)], PJOBS)
+    assert not failures
+    duration = statistics.median(s["ms"] for s in base) / 1000
+    print("campaign: %d runs, seed %d, event times uniform in [0, %.2f s] (median clean run at this load)" % (runs, seed, duration))
+    jobs = [(campaign_run, lab, "k-%d" % i, random.Random(seed * 100000 + i), duration, i % 2 == 1) for i in range(runs)]
+    results, failures = parallel(jobs, PJOBS)
+    total = sum(results, collections.Counter())
+    fraction = total["in_window"] / max(total["coordinator_kills"], 1)
+    print("campaign: %d/%d golden (%d with the W schedule and kernel switch); events delivered: worker kill %d, "
+          "coordinator kill %d, kill all %d, stop/cont %d" % (len(results), runs, runs // 2, total["worker"],
+                                                              total["coordinator"], total["all"], total["stop"]))
+    print("campaign: %d of %d coordinator kills inside commit.state_written..commit.commits_fsync = %.1f%% (need >= 10%%); %.0f s"
+          % (total["in_window"], total["coordinator_kills"], 100 * fraction, time.monotonic() - started))
+    assert not failures and len(results) == runs and fraction >= 0.10
+
+
+def zombie(lab):
+    run = prepared(lab, "zombie")
+    hits = lab.count(lambda e: lab.run(prepared(lab, "zombie-count"), env=e, workers=2), "zombie-hits")
+    worker = next(h.pid for h in hits if h.name == "w.hello")
+    k = next(h.k for h in hits if h.pid == worker and h.name == "w.shard_computed" and h.t == 20)
+    a = lab.start(run, env={"THESEUS_FP": "worker:%d:stop" % k}, workers=2)
+    z = until(lambda: next((c for c in children(a.pid) if state(c) == "T"), None))
+    # Keeps A's process group from being orphaned (which would SIGHUP the zombie).
+    anchor = subprocess.Popen(["sleep", "600"], process_group=a.pid)
+    a.kill()
+    a.wait()
+    stuck = head_t(run)
+    old = hashlib.sha256(commits(run)[stuck]).hexdigest()
+    # Recovery hits depend on what is on disk, so B's indices come from a copy.
+    probe = lab.copy(run, "zombie-probe")
+    later = lab.count(lambda e: lab.run(probe, env=e, workers=2), "zombie-probe-hits")
+    at = next(h.k for h in later if h.name == "step.scratch_gc" and h.t == stuck + 2)
+    b = lab.start(run, env={"THESEUS_FP": "coordinator:%d:stop" % at}, workers=2)
+    stopped(b)  # it got the lock while the zombie lives
+    assert head_t(run) == stuck + 3 and state(z) == "T"
+    send(z, signal.SIGCONT)
+    until(lambda: state(z) in (None, "Z"))
+    path = os.path.join(run, "scratch", old)
+    published = [l for l in logs(run, "workers-%d" % a.pid).splitlines() if '"pid":%d,' % z in l and old in l]
+    assert published and os.path.isdir(path), "the zombie did not publish"
+    send(b.pid, signal.SIGCONT)
+    finish(b, run)
+    anchor.kill()
+    anchor.wait()
+    lab.verify_golden(run)
+    print("zombie: stopped pid %d at t=%d, coordinator killed and restarted, resumed at head t=%d" % (z, stuck, stuck + 3))
+    print("zombie: late publish %s; head=golden" % published[-1])
+
+
+def fuzz(lab):
+    binary = build_nc("inject-msgfuzz")
+    clean = lab.path("fuzz-clean")
+    ok(lab.init(clean))
+    started = time.monotonic()
+    ok(lab.run(clean, workers=4))
+    base = time.monotonic() - started
+    run = prepared(lab, "fuzz")
+    p = lab.start(run, binary=binary, workers=4)
+    started = time.monotonic()
+    finish(p, run)
+    took = time.monotonic() - started
+    lab.verify_golden(run)
+    # A lost `done` must cost a store poll, not the 1 s shard timeout (300 steps).
+    assert took < 60, took
+    print("fuzz: drop/duplicate/delay 20%% each + 5%% wrong s: golden, no deadlock; %.1f s vs %.1f s clean "
+          "(%.0fx step-time inflation), %d duplicate dispatches"
+          % (took, base, took / base, events(run).count('"dup_dispatch"')))
+
+
+def two(lab):
+    binary = build_nc("inject-lock")
+    run = prepared(lab, "two")
+    a, b = [lab.start(run, binary=binary, workers=2, kernel=k, extra=["--no-lock-unsafe"]) for k in ("avx2", "scalar")]
+    finish(a, run)
+    finish(b, run)
+    lab.verify_golden(run)
+    out = events(run)
+    assert '"alarm"' not in out
+    counts = [logs(run, "workers-%d" % p.pid).count('"publish_identical"')
+              + out.count('"commit":true,"pid":%d}' % p.pid) for p in (a, b)]
+    assert min(counts) > 0, counts
+    print("two coordinators (no lock, no GC): both exit 0, golden, publish_identical A=%d B=%d, no exit 4" % tuple(counts))
+
+
+def refused(lab, run):
+    started = time.monotonic()
+    p = lab.run(run, workers=2)
+    took = time.monotonic() - started
+    assert p.returncode == 2 and took < 1, (took, p)
+    return took
+
+
+def exclusivity(lab):
+    run = prepared(lab, "excl")
+    a = lab.start(run, workers=4)
+    until(lambda: head_t(run) >= 5)
+    took = refused(lab, run)
+    assert a.poll() is None, "A had already finished"
+    finish(a, run)
+    lab.verify_golden(run)
+    print("lock exclusivity: B exit 2 in %.3f s while A runs; A golden" % took)
+
+
+def paused(lab):
+    hits = lab.count(lambda e: lab.run(prepared(lab, "paused-count"), env=e, workers=2), "paused-hits")
+    at = next(h.k for h in hits if h.name == "step.reduced" and h.t == 100)
+    run = prepared(lab, "paused")
+    a = lab.start(run, env={"THESEUS_FP": "coordinator:%d:stop" % at}, workers=2)
+    stopped(a)
+    took = refused(lab, run)
+    a.kill()  # its workers are alive and hold no lock fd
+    a.wait()
+    ok(lab.run(run, workers=2))
+    lab.verify_golden(run)
+    print("paused holder: B exit 2 in %.3f s; after SIGKILL of A, B takes the lock and finishes golden" % took)
+
+
+def enospc(lab):
+    """FAILURE_MODEL rows 10 and 11, with RLIMIT_FSIZE (EFBIG) instead of a full disk."""
+    for limit, what, width in ((20000, "state object (31584 B)", 2), (8000, "scratch grad (10660 B)", 2), (20000, "state object, in-process", None)):
+        run = prepared(lab, "enospc-%d-%s" % (limit, width))
+
+        def cap():
+            signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+            resource.setrlimit(resource.RLIMIT_FSIZE, (limit, limit))
+
+        p = subprocess.run(lab.argv(run, workers=width), capture_output=True, text=True, preexec_fn=cap)
+        assert p.returncode == 1 and "retry 3 of 3" in p.stderr, p
+        assert max(commits(run)) == 0 and events(run).count('"io_retry"') == 3
+        ok(lab.run(run, workers=width))
+        lab.verify_golden(run)
+        print("enospc: %s over RLIMIT_FSIZE=%d -> 3 retries, exit 1, no commit; resume golden" % (what, limit))
+
+
+def fulllog(lab):
+    """Rows 10-11 when the log cannot be written either: still 3 retries, no panic."""
+    run = prepared(lab, "fulllog")
+
+    def cap():
+        signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+        resource.setrlimit(resource.RLIMIT_FSIZE, (20000, 20000))
+
+    # The 1st and 2nd log writes (recovered, committed t=0) succeed; every later one is ENOSPC.
+    argv = ["strace", "-f", "-o", "/dev/null", "-P", os.path.join(run, "log/events.jsonl"),
+            "-e", "trace=write", "-e", "inject=write:error=ENOSPC:when=3+", *lab.argv(run, workers=2)]
+    p = subprocess.run(argv, capture_output=True, text=True, preexec_fn=cap)
+    assert p.returncode == 1 and "retry 3 of 3" in p.stderr, p
+    assert max(commits(run)) == 0
+    ok(lab.run(run, workers=2))
+    lab.verify_golden(run)
+    print("enospc: log writes ENOSPC too (strace inject) -> still 3 retries, exit 1, no commit; resume golden")
+
+
+def targeted(lab):
+    for f in (exclusivity, paused, zombie, two, enospc, fulllog, fuzz):
+        f(lab)
+        sys.stdout.flush()
+
+
+def cost(lab):
+    run = prepared(lab, "cost")
+    ok(lab.run(run, workers=4))
+    ok(lab.run(run, workers=4))  # recovery of a full chain
+    out = events(run)
+    steps = [(float(s), float(c)) for s, c in re.findall(r'"step_ms":([0-9.]+),"commit_ms":([0-9.]+)', out)]
+    recovery = [float(x) for x in re.findall(r'"recovery_ms":([0-9.]+)', out)]
+    step, commit = [statistics.median(x) for x in zip(*steps)]
+    print("cost (4 workers, avx2, medians of %d steps): step_ms=%.2f commit_ms=%.2f commit_ms/step_ms=%.2f"
+          % (len(steps), step, commit, commit / step))
+    print("cost: recovery_ms fresh=%.1f, over %d commits=%.1f" % (recovery[0], SLICE["steps"] + 1, recovery[1]))
 
 
 def build_nc(feature):
@@ -465,22 +989,152 @@ def nc(lab):
     ok(lab.run(run))
     lab.verify_golden(run)
     print("NC-14 FTZ: exit %d ('%s') at t=3, nothing committed past C3; normal restart reaches golden" % (p.returncode, message))
+    ncm3(lab)
 
 
-COMMANDS = {f.__name__: f for f in (golden, matrix, corrupt, g9, strace, oracle, selftest, failpoints, nc)}
-QUICK = ["golden", "matrix", "selftest", "oracle", "corrupt", "g9", "strace"]
+def diff(lab, run, golden):
+    return lab.check(run, "--golden", golden).stdout.strip()
+
+
+def keep_golden(lab, name, cfg=None):
+    """A golden run that keeps every state object, so the checker can classify."""
+    run = lab.path(name)
+    ok(lab.init(run, cfg=cfg))
+    ok(lab.run(run, cfg=cfg, extra=["--keep-all-objects"]))
+    return run
+
+
+def ncm3(lab):
+    keep = ["--keep-all-objects"]
+    golden = keep_golden(lab, "nc-golden")
+
+    # NC-4 and NC-5: the reducer depends on which worker had which shard.
+    for nc_id, feature, widths, want in (("NC-4", "inject-worker-mean", (3,), "semantic"),
+                                         ("NC-5", "inject-worker-order", (2, 3, 4, 5), "order")):
+        binary = build_nc(feature)
+        found = []
+        for w in widths:
+            for label, b in ((nc_id, binary), ("normal", BIN)):
+                run = prepared(lab, "%s-%s-%d" % (nc_id, label, w))
+                ok(lab.run(run, binary=b, workers=w, extra=keep))
+                out = diff(lab, run, golden)
+                if label == "normal":
+                    assert out.startswith("identical"), out
+                elif not out.startswith("identical"):
+                    found.append("W=%d '%s'" % (w, out))
+                    assert "class=" + want in out, out
+                shutil.rmtree(run)
+        assert found
+        print("%s %s: detected at %d of %d W: %s; positive build identical" % (nc_id, feature, len(found), len(widths), "; ".join(found)))
+
+    # NC-10: a gradient per `done` message instead of per shard.
+    cfg = lab.config("short.json", steps=12, warmup=2)
+    short = keep_golden(lab, "nc10-golden", cfg)
+    for label, feature in (("NC-10", "inject-msg-dedupe,inject-msgfuzz"), ("normal", "inject-msgfuzz")):
+        run = lab.path("nc10-" + label)
+        ok(lab.init(run, cfg=cfg))
+        ok(lab.run(run, cfg=cfg, binary=build_nc(feature), workers=4, extra=keep))
+        out = diff(lab, run, short)
+        assert ("class=semantic" in out) if label == "NC-10" else out.startswith("identical"), out
+        print("%s (message fuzz): %s" % ("NC-10 dedupe by message" if label == "NC-10" else "NC-10 positive", out))
+
+    # NC-8: the data position comes from what today's workers have done.
+    binary = build_nc("inject-physical-cursor")
+    for label, b in (("NC-8", binary), ("normal", BIN)):
+        # The NC build computes in-process, so its hit indices differ from the normal one's.
+        hits = lab.count(lambda e: lab.run(prepared(lab, "nc8-count-" + label), env=e, binary=b, workers=4),
+                         "nc8-hits-" + label)
+        at = next(h.k for h in hits if h.name == "step.reduced" and h.t == 62)
+        run = prepared(lab, "nc8-" + label)
+        control(run, [("avx2", 1)] * 4, "avx2")
+        killed(lab.run(run, binary=b, workers=4, extra=keep, env={"THESEUS_FP": "coordinator:%d" % at}))
+        control(run, [("avx2", 1)] * 2, "avx2")
+        ok(lab.run(run, binary=b, workers=4, extra=keep))
+        out = diff(lab, run, golden)
+        if label == "NC-8":
+            checker = next(l for l in lab.check(run).stdout.splitlines() if "G2 violation" in l)
+            assert "t=63 " in out and "class=data" in out, out
+            print("NC-8 physical cursor, W 4->2 across a crash: %s; checker: '%s'" % (out, checker))
+        else:
+            assert out.startswith("identical"), out
+            print("NC-8 positive (same crash and W change): %s" % out)
+
+    # NC-3: the grad address forgets the state; two seeds share one scratch.
+    other = lab.config("seed43.json", seed=43)
+    golden43 = keep_golden(lab, "nc3-golden43", other)
+    for label, binary in (("NC-3", build_nc("inject-addr-t")), ("normal", BIN)):
+        a, b = lab.path("nc3a-" + label), lab.path("nc3b-" + label)
+        ok(lab.init(a, binary=binary))
+        ok(lab.init(b, cfg=other, binary=binary))
+        os.rmdir(os.path.join(b, "scratch", "tmp"))
+        os.rmdir(os.path.join(b, "scratch"))
+        os.symlink(os.path.join(a, "scratch"), os.path.join(b, "scratch"))
+        ok(lab.run(a, binary=binary, workers=4))
+        ok(lab.run(b, cfg=other, binary=binary, workers=4, extra=keep))
+        out = diff(lab, b, golden43)
+        if label == "NC-3":
+            assert "field=step.shards[0].grad class=semantic" in out, out
+            print("NC-3 (t, s) address, shared scratch: %s (%d grads taken from the other run)"
+                  % (out, events(b).count('"grad_reused"')))
+        else:
+            assert out.startswith("identical"), out
+            print("NC-3 positive (address (h_t, s), same shared scratch): %s" % out)
+
+    # NC-2: rename instead of link for commits. B has NC-6 (split-K) active and
+    # pauses before committing t=1; A runs ahead; B then commits.
+    for label, extra in (("link", ""), ("rename", ",inject-rename")):
+        a_bin, b_bin = build_nc("inject-lock" + extra), build_nc("inject-lock,inject-splitk" + extra)
+        for who, second in (("NC-6 active", b_bin), ("positive", a_bin)):
+            if who == "positive" and label == "rename":
+                continue
+            kw = dict(binary=second, threads=4, extra=["--no-lock-unsafe", "--keep-all-objects"])
+            hits = lab.count(lambda e: lab.run(prepared(lab, "nc2-count-%s-%s" % (label, who)), env=e, **kw),
+                             "nc2-hits-%s-%s" % (label, who))
+            at = next(h.k for h in hits if h.name == "step.reduced" and h.t == 0)
+            run = prepared(lab, "nc2-%s-%s" % (label, who))
+            b = lab.start(run, env={"THESEUS_FP": "coordinator:%d:stop" % at}, **kw)
+            stopped(b)
+            # B's grads are ephemeral files: losing them makes A compute its own.
+            for d in os.listdir(os.path.join(run, "scratch")):
+                if d != "tmp":
+                    shutil.rmtree(os.path.join(run, "scratch", d))
+            ok(lab.run(run, binary=a_bin, extra=["--no-lock-unsafe", "--keep-all-objects"]))
+            send(b.pid, signal.SIGCONT)
+            code = b.wait(timeout=300)
+            out = diff(lab, run, golden)
+            if who == "positive":
+                assert code == 0 and out.startswith("identical"), (code, out)
+                print("NC-2 positive (two normal coordinators, link): exit 0, %s" % out)
+            elif label == "link":
+                assert code == 4 and '"event":"alarm","code":4' in events(run) and out.startswith("identical"), (code, out)
+                print("NC-2 with link: the stale committer exits 4 (alarm logged), store %s" % out)
+            else:
+                assert code == 0 and '"alarm"' not in events(run) and out.startswith("DIVERGENCE t=1 "), (code, out)
+                # A value difference, not a recovery one. See the report: SPEC 7.3's delta is
+                # measured on the state for a grad field, so split-K can read "semantic".
+                assert "field=step.shards[0].grad" in out and re.search("class=(order|semantic)", out), out
+                print("NC-2 with rename: silent (exit 0, no alarm); only the offline diff sees it: %s" % out)
+
+
+COMMANDS = {f.__name__: f for f in (golden, matrix, corrupt, g9, strace, writes, oracle, selftest, failpoints, nc,
+                                    g1, dup, demo, targeted, campaign, ncm3, cost,
+                                    exclusivity, paused, zombie, two, enospc, fulllog, fuzz)}
+QUICK = ["golden", "matrix", "selftest", "oracle", "corrupt", "g9", "strace", "writes", "demo", "enospc", "fulllog"]
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("command", choices=[*COMMANDS, "quick", "all"])
+    ap.add_argument("--runs", type=int, default=300, help="campaign size")
+    ap.add_argument("--seed", type=int, default=1, help="demo and campaign")
     ap.add_argument("--work", default=os.path.join(ROOT, "target/chaos"), help="on ext4; never deleted as a whole")
     a = ap.parse_args()
     lab = Lab(a.work)
     print("work dir: %s" % lab.work)
     for name in {"quick": QUICK, "all": QUICK + ["failpoints", "nc"]}.get(a.command, [a.command]):
         sys.stdout.flush()
-        COMMANDS[name](lab)
+        kw = {"campaign": dict(runs=a.runs, seed=a.seed), "demo": dict(seed=a.seed)}.get(name, {})
+        COMMANDS[name](lab, **kw)
     return 0
 
 

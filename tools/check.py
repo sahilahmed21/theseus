@@ -179,7 +179,8 @@ def classify(run, golden, t, field, c, g):
     if field.endswith("samples"):
         return "data"
     log = os.path.join(run, "log", "events.jsonl")
-    if os.path.exists(log):
+    # SPEC 7.2: only a parent, state or optimizer difference can be a recovery bug.
+    if field.split(".")[0] in ("parent", "state", "opt") and os.path.exists(log):
         # every "recovered" after the first one is a restart
         restarts = re.findall(rb'"event":"recovered","head":([0-9]+)', read(log))[1:]
         if str(t - 1).encode() in restarts:
@@ -188,6 +189,16 @@ def classify(run, golden, t, field, c, g):
     if not all(os.path.exists(p) for p in objs):
         return "unclassified (state object pruned)"
     a, b = [struct.unpack("<%df" % (3 * N_PARAMS), read(p)) for p in objs]
+    # SPEC 7.3: delta of the divergent tensor, where the divergence names one.
+    m = re.match(r"state\.tensors\[(\w+)\]\.(param|m|v)$", field)
+    if m:
+        at = ("param", "m", "v").index(m.group(2)) * N_PARAMS
+        for name, shape in TENSORS:
+            n = shape[0] * (shape[1] if len(shape) > 1 else 1)
+            if name == m.group(1):
+                break
+            at += n
+        a, b = a[at:at + n], b[at:at + n]
     delta = max_rel(a, b)
     if delta > 1e-3:
         return "semantic (delta=%.1e)" % delta

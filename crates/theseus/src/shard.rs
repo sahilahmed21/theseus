@@ -1,5 +1,5 @@
 //! Shard gradients: compute, publish to scratch and read back (SPEC 3.3, 6.5).
-//! Self-contained so that M3 can move it into a worker process.
+//! Used by the workers, the in-process coordinator and the R5 head check.
 
 use theseus_bits::model::{shard_grad, N_PARAMS};
 use theseus_bits::optim::all_finite;
@@ -7,7 +7,7 @@ use theseus_bits::Kernel;
 
 use crate::error::{Error, Result};
 use crate::format::Dataset;
-use crate::store::{Published, Store};
+use crate::store::{Published, ScratchStore};
 use crate::{f32_bytes, f32_from_bytes, fp, sample_hash, sha256, Hash};
 
 pub const HEADER: usize = 132;
@@ -21,9 +21,10 @@ pub struct Grad {
 }
 
 /// Computes shard `s` of the step that starts at `commit` and publishes it.
+/// Also says whether every value was finite.
 #[allow(clippy::too_many_arguments)]
 pub fn compute_and_publish(
-    store: &Store,
+    store: &ScratchStore,
     commit: &Hash,
     s: u64,
     ids: &[u64],
@@ -31,7 +32,7 @@ pub fn compute_and_publish(
     data: &Dataset,
     kernel: Kernel,
     threads: usize,
-) -> Result<Published> {
+) -> Result<(Published, bool)> {
     let (x, y) = data.batch(ids);
     let (g, loss_sum, tokens) = shard_grad(params, &x, &y, kernel, threads);
     fp!("w.shard_computed");
@@ -51,11 +52,11 @@ pub fn compute_and_publish(
     file.extend(sha256(&payload));
     assert_eq!(file.len(), HEADER);
     file.extend(payload);
-    store.publish_scratch(commit, s, &file)
+    Ok((store.publish_scratch(commit, s, &file)?, flags == 0))
 }
 
 /// `Missing` or `Corrupt` mean the shard has to be (re)computed.
-pub fn read_grad(store: &Store, commit: &Hash, s: u64, ids: &[u64]) -> Result<Grad> {
+pub fn read_grad(store: &ScratchStore, commit: &Hash, s: u64, ids: &[u64]) -> Result<Grad> {
     let path = store.grad_path(commit, s);
     let file = crate::store::read(&path)?;
     let reject = |what: &str| Err(Error::Corrupt(format!("{}: {what}", path.display())));
@@ -66,13 +67,13 @@ pub fn read_grad(store: &Store, commit: &Hash, s: u64, ids: &[u64]) -> Result<Gr
     if &file[..4] != MAGIC || u32_at(4) != 1 {
         return reject("magic or version");
     }
-    if file[8..40] != *commit || u64::from(u32_at(40)) != s {
+    if (!cfg!(feature = "inject-addr-t") && file[8..40] != *commit) || u64::from(u32_at(40)) != s {
         return reject("header does not match the path");
     }
     if file[44..52] != (N_PARAMS as u64).to_le_bytes() || u64::from(u32_at(52)) != ids.len() as u64 || u32_at(96) != 0 {
         return reject("float count, token count or reserved word");
     }
-    if file[60..92] != sample_hash(ids) {
+    if !cfg!(feature = "inject-addr-t") && file[60..92] != sample_hash(ids) {
         return reject("samples hash");
     }
     let hash = sha256(&file[HEADER..]);
