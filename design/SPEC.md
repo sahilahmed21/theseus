@@ -153,6 +153,27 @@ The MXCSR is asserted (`csr & 0xFFC0 == 0x1F80`) at process start and at the sta
 - **Token count.** `N_R(t) = B · tokens_per_sample`. The slice has 1 token per sample; the GPT configuration has T_ctx per sample.
 - **Sample hash.** The per-shard `samples` field is SHA-256 over the shard's record indices, each as u64 little-endian, in order.
 
+### 5.1 Clarifications adopted at M1 (normative; confirmed 2026-12-25)
+
+These fill gaps that §4–§5 left open. Golden hashes depend on every one of them.
+
+1. **Canonical tensor order (MLP):** `w1, b1, w2, b2`.
+2. **Weight layout:** row-major, `[d_in, d_out]` (in × out).
+3. **Bias add:** a single add after the DOT chain (`y = dot + b`).
+4. **S₀:**
+   - weights uniform in ±1/√fan_in, drawn from Philox with counter word 3 = 1, so the stream is disjoint from the Feistel rounds;
+   - zero biases;
+   - m = v = 0 and p₁ = p₂ = 1.
+
+   S₀ is still an input: its hash is in R.
+5. **Feistel halves:**
+   - left = high k/2 bits;
+   - round `(L, R) → (R, L ⊕ F(R))`;
+   - output `L << (k/2) | R`.
+6. **Epoch counter:** the epoch counter word is u32. `plan` refuses an epoch ≥ 2³².
+7. **max:** μ starts at z₀ and is replaced only on strict `>`. For ±0 the result depends on order; it is deterministic because the scan is fixed and ascending.
+8. **Empty sums:** SUM8 of length 0 is +0.0. PAIR requires length ≥ 1.
+
 ## 6. Persistence specification (format `theseus.store/1`)
 
 ### 6.1 Layout

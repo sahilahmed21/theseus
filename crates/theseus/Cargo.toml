@@ -1,0 +1,8 @@
+[package]
+name = "theseus"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+theseus-bits = { path = "../theseus-bits" }
+sha2 = "0.10"
