@@ -64,6 +64,19 @@ Honest positioning: Theseus does the fault side that the bitwise-reproducibility
 - **Narrow the claim** if H-F fails and SQLite cannot rescue it: then "process-crash consistent" is the honest claim.
 - **H-E is reported, never hidden.** A slow result is still a result.
 
+## Results (2026-12-26)
+
+| ID | Outcome | Evidence and limits |
+|---|---|---|
+| H-A | Supported | M6: 1000/1000 golden under 6117 `kill -9` (per-run failure < 0.0030 at 95%, for that fault mix). M2: 432/432 enumerated crash points |
+| H-B | Supported | M3 and M5 matrices golden; M6: 1000/1000 with W 4 → 2 → 8 and scalar → AVX2 |
+| H-C | Supported | `chaos.py targeted` re-run at M6 (zombie, paused holder, fuzz, two coordinators); 614 worker SIGSTOP/CONT in the campaign |
+| H-D | Supported | `chaos.py nc` re-run at M6: NC-1 to 5, 8 to 11 and 14 detected. NC-6, 7, 12, 13, 15, 16 not re-run since their milestones |
+| H-E | **Refuted for commit overhead; supported for GEMM** | Commit 8% to 40% of a GPT step, above the 5% limit, on one laptop disk; the same configuration ranged 43 to over 400 ms per commit and the cause is not found, so the size of the gap is uncertain (M5b measured 47 ms, about 7%). GEMM 0.94 × OpenBLAS (limit 0.7). No whole-step comparison |
+| H-F | Supported within the M4 model | 0 violations at steps 0, 1, 62 (M4; `ci.sh` re-ran the quick set at M6); `tmp/` and `scratch/` contents are sampled |
+
+No kill criterion is triggered. H-E is reported, as the criteria require.
+
 ## Not the goal
 
 Theseus is not:

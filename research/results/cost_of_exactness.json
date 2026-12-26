@@ -1,0 +1,266 @@
+{
+ "date": "2026-12-26",
+ "cpu": "Intel(R) Core(TM) Ultra 7 255U",
+ "pinned_cpus": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "reps": 5,
+ "load_before": [
+  9.07177734375,
+  8.58154296875,
+  8.68603515625
+ ],
+ "load_after": [
+  5.3642578125,
+  6.34375,
+  7.90087890625
+ ],
+ "blas": [
+  "target/m6/venv/lib/python3.12/site-packages/numpy.libs/libopenblas64_p-r0-0cf96a72.3.23.dev.so"
+ ],
+ "golden": "093a2e45742848f91420108b5a42d8532f44b1b116daa69bf67bab5f65ab676a",
+ "steps": {
+  "scalar, 1 thread": [
+   {
+    "step_ms": 1118.4965,
+    "commit_ms": 218.01999999999998,
+    "commit_share": 0.19741593277251052,
+    "recovery_ms": 987.854,
+    "load1": 9.61474609375
+   },
+   {
+    "step_ms": 1112.6765,
+    "commit_ms": 193.09949999999998,
+    "commit_share": 0.16667016304164295,
+    "recovery_ms": 1032.549,
+    "load1": 10.30029296875
+   },
+   {
+    "step_ms": 992.6105,
+    "commit_ms": 40.7065,
+    "commit_share": 0.044697522610568086,
+    "recovery_ms": 1064.385,
+    "load1": 9.20654296875
+   },
+   {
+    "step_ms": 929.6825,
+    "commit_ms": 70.974,
+    "commit_share": 0.07743615436796306,
+    "recovery_ms": 974.636,
+    "load1": 5.63916015625
+   },
+   {
+    "step_ms": 1006.5174999999999,
+    "commit_ms": 74.717,
+    "commit_share": 0.08092676406145864,
+    "recovery_ms": 957.018,
+    "load1": 4.9091796875
+   }
+  ],
+  "scalar, 4 threads": [
+   {
+    "step_ms": 1170.0955,
+    "commit_ms": 270.1605,
+    "commit_share": 0.22855630657802237,
+    "recovery_ms": 1036.908,
+    "load1": 8.673828125
+   },
+   {
+    "step_ms": 1169.3235,
+    "commit_ms": 276.0345,
+    "commit_share": 0.23007308479705119,
+    "recovery_ms": 988.346,
+    "load1": 8.0107421875
+   },
+   {
+    "step_ms": 1273.9615,
+    "commit_ms": 361.079,
+    "commit_share": 0.28467679465828777,
+    "recovery_ms": 1015.2,
+    "load1": 10.98828125
+   },
+   {
+    "step_ms": 1173.1435000000001,
+    "commit_ms": 275.1545,
+    "commit_share": 0.23074950910737277,
+    "recovery_ms": 1053.956,
+    "load1": 8.42724609375
+   },
+   {
+    "step_ms": 912.898,
+    "commit_ms": 43.0565,
+    "commit_share": 0.04782851031332583,
+    "recovery_ms": 868.847,
+    "load1": 4.4814453125
+   }
+  ],
+  "AVX2, 1 thread": [
+   {
+    "step_ms": 860.9545,
+    "commit_ms": 280.427,
+    "commit_share": 0.3244421033984301,
+    "recovery_ms": 732.558,
+    "load1": 8.45263671875
+   },
+   {
+    "step_ms": 792.9635000000001,
+    "commit_ms": 244.96699999999998,
+    "commit_share": 0.2918346950912678,
+    "recovery_ms": 687.178,
+    "load1": 10.5771484375
+   },
+   {
+    "step_ms": 842.8335,
+    "commit_ms": 280.049,
+    "commit_share": 0.3185008739790992,
+    "recovery_ms": 635.941,
+    "load1": 9.25390625
+   },
+   {
+    "step_ms": 570.201,
+    "commit_ms": 58.7215,
+    "commit_share": 0.10361137418220587,
+    "recovery_ms": 623.616,
+    "load1": 6.77001953125
+   },
+   {
+    "step_ms": 758.542,
+    "commit_ms": 231.48399999999998,
+    "commit_share": 0.3011301003914346,
+    "recovery_ms": 622.338,
+    "load1": 5.8857421875
+   }
+  ],
+  "AVX2, 4 threads": [
+   {
+    "step_ms": 937.7245,
+    "commit_ms": 254.3435,
+    "commit_share": 0.26744526922561485,
+    "recovery_ms": 813.276,
+    "load1": 8.83984375
+   },
+   {
+    "step_ms": 934.6289999999999,
+    "commit_ms": 228.4265,
+    "commit_share": 0.24783642617437981,
+    "recovery_ms": 825.475,
+    "load1": 9.50244140625
+   },
+   {
+    "step_ms": 1010.2819999999999,
+    "commit_ms": 294.91700000000003,
+    "commit_share": 0.29123802918084785,
+    "recovery_ms": 800.759,
+    "load1": 9.7685546875
+   },
+   {
+    "step_ms": 890.859,
+    "commit_ms": 168.86700000000002,
+    "commit_share": 0.17976404907599997,
+    "recovery_ms": 841.392,
+    "load1": 7.52392578125
+   },
+   {
+    "step_ms": 808.7185,
+    "commit_ms": 69.112,
+    "commit_share": 0.08652696806149779,
+    "recovery_ms": 783.679,
+    "load1": 3.671875
+   }
+  ],
+  "AVX2, 1 worker process": [
+   {
+    "step_ms": 825.7245,
+    "commit_ms": 249.2345,
+    "commit_share": 0.3033155727367527,
+    "recovery_ms": 675.689,
+    "load1": 8.0888671875
+   },
+   {
+    "step_ms": 893.0355,
+    "commit_ms": 311.429,
+    "commit_share": 0.34177293329310976,
+    "recovery_ms": 653.82,
+    "load1": 9.9912109375
+   },
+   {
+    "step_ms": 905.588,
+    "commit_ms": 313.23800000000006,
+    "commit_share": 0.34316801293610627,
+    "recovery_ms": 662.985,
+    "load1": 11.6181640625
+   },
+   {
+    "step_ms": 805.1320000000001,
+    "commit_ms": 246.91750000000002,
+    "commit_share": 0.28501314123212684,
+    "recovery_ms": 673.256,
+    "load1": 9.49658203125
+   },
+   {
+    "step_ms": 579.5965,
+    "commit_ms": 44.4955,
+    "commit_share": 0.07832362684021592,
+    "recovery_ms": 648.509,
+    "load1": 4.29736328125
+   }
+  ],
+  "AVX2, 4 worker processes": [
+   {
+    "step_ms": 689.4649999999999,
+    "commit_ms": 294.48900000000003,
+    "commit_share": 0.4365072644331957,
+    "recovery_ms": 705.637,
+    "load1": 8.37939453125
+   },
+   {
+    "step_ms": 630.915,
+    "commit_ms": 249.504,
+    "commit_share": 0.3966141872271102,
+    "recovery_ms": 645.494,
+    "load1": 9.95654296875
+   },
+   {
+    "step_ms": 767.0875,
+    "commit_ms": 380.7835,
+    "commit_share": 0.48009906100216687,
+    "recovery_ms": 708.364,
+    "load1": 8.59521484375
+   },
+   {
+    "step_ms": 612.1410000000001,
+    "commit_ms": 221.69650000000001,
+    "commit_share": 0.371067553009778,
+    "recovery_ms": 620.798,
+    "load1": 8.25634765625
+   },
+   {
+    "step_ms": 494.889,
+    "commit_ms": 126.9215,
+    "commit_share": 0.2549189758762404,
+    "recovery_ms": 624.043,
+    "load1": 4.12158203125
+   }
+  ]
+ },
+ "gemm_gflops": {
+  "theseus packed AVX2": [
+   50.345532353844455,
+   50.631883598452696,
+   52.28191411546228,
+   51.01538730820622,
+   50.336899947646884
+  ],
+  "OpenBLAS (AVX2)": [
+   53.91550964885327,
+   54.00430844460286,
+   52.61950073436001,
+   53.67524239843364,
+   53.696383343940376
+  ]
+ },
+ "gemm_load": 4.81494140625
+}

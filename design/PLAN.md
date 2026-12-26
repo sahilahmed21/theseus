@@ -197,6 +197,21 @@ Nothing else without a recorded reason.
 - commit cadence k > 1;
 - a musl cross-libm run for NC-7.
 
+**Results (2026-12-26; required items only).**
+
+1. **Demo campaign, `python3 tools/m6.py` (resumable; records in `target/m6/results.jsonl`): 1000/1000 golden.**
+   - Each run: 4 worker processes, W 4 → 2 → 8 after steps 7 and 16, scalar → AVX2 after step 20, 3 runs at a time. Golden head `9935e521…`, `check.py` OK.
+   - 95% upper bound on the per-run failure probability, under this fault mix: **0.002991** (Clopper-Pearson one-sided, `1 - 0.05^(1/1000)`; rule of three 0.0030).
+   - `kill -9` delivered: 3890 worker, 2227 coordinator (306 of them together with all workers); 614 SIGSTOP/CONT. 495 of 2227 coordinator kills (22.2%) landed in the commit window.
+   - 999 runs had both a worker and a coordinator kill; seed 457 had worker kills only. 23 planned events were not delivered (the run finished first).
+   - Fault mix: the M5b campaign's 1 to 5 events, plus one worker and one coordinator kill. Events are placed by step, not by wall time, and every run takes the schedule (M5b: half).
+   - 4 h 42 min on a shared laptop (median 1-minute load 15.6).
+2. **Cost of exactness: `design/cost_of_exactness.html`, `tools/cost.py`, raw numbers in `research/results/cost_of_exactness.json`.**
+   - Commit is 8% to 40% of step time (median per variant), 75 to 275 ms. It is disk-bound and varies by several times between sessions.
+   - Packed GEMM: 50.6 GFLOP/s against 53.7 for OpenBLAS 0.3.23 on one thread (0.94). OpenBLAS was forced to its AVX2 kernels; its auto-detection picks SSE ones on this CPU. The M5b ratio was against netlib reference BLAS and is superseded.
+   - `cost_of_exactness_fixed_order.json` is a first pass in a fixed config order; its commit times disagree with the second pass and are not used.
+   - Missing from TESTING §8: PyTorch CPU (not installed); a whole training step on OpenBLAS or PyTorch. Not built: commit every k > 1, relaxed kernels.
+
 ---
 
 ## Readiness checklist before M1 starts
