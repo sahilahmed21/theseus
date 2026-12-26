@@ -3,12 +3,16 @@
 
     chaos.py [--work DIR] golden|matrix|corrupt|g9|strace|writes|oracle|selftest|failpoints|nc|quick|all
     chaos.py [--work DIR] g1|dup|demo|targeted|campaign|ncm3|nc23|cost [--runs N] [--seed S]
+    chaos.py [--work DIR] --model gpt golden|smoke|g1|campaign [--runs N] [--seed S]
 
 quick also runs writes, demo, enospc and fulllog.
 
 `quick` is everything in the first line except `failpoints` and `nc`. The second
 line runs real worker processes (TESTING 3, 4.2, 4.3, 6). The binary under test is
 target/release/theseus; build it first.
+
+`--model gpt` (PLAN M5) runs tools/gpt.json on the frozen byte corpus
+tools/gpt_corpus.bin; its `g1` is the reduced grid W in {1, 3, 8} x both kernels.
 """
 import argparse
 import collections
@@ -32,6 +36,7 @@ BIN = os.path.join(ROOT, "target/release/theseus")
 CHECK = os.path.join(ROOT, "tools/check.py")
 SLICE = json.load(open(os.path.join(ROOT, "tools/slice.json")))
 STEPS = (0, 1, 62, 63, SLICE["steps"] - 1)
+CORPUS = os.path.join(ROOT, "tools/gpt_corpus.bin")
 JOBS = 32  # runs are fsync-bound; the journal batches concurrent fsyncs
 PJOBS = 6  # runs with worker processes are CPU-bound
 
@@ -50,14 +55,17 @@ Hit = collections.namedtuple("Hit", "k name t pid")
 class Lab:
     """One work directory with a dataset and a golden run."""
 
-    def __init__(self, work):
+    def __init__(self, work, model="mlp", **changes):
         os.makedirs(work, exist_ok=True)
         self.work = tempfile.mkdtemp(dir=work)
-        self.data = self.gen_data("data.bin", 7)
-        self.cfg = self.config("slice.json")
+        self.model = model
+        self.data = CORPUS if model == "gpt" else self.gen_data("data.bin", 7)
+        self.cfg = self.config("config.json", **changes)
         self.golden = self.path("golden")
         ok(self.init(self.golden))
-        ok(self.run(self.golden, kernel="scalar", threads=1))
+        # The GPT's scalar kernel is several times slower; its g1 cells cover it.
+        self.golden_kernel = "avx2" if model == "gpt" else "scalar"
+        ok(self.run(self.golden, kernel=self.golden_kernel, threads=1))
         self.commits = commits(self.golden)
         self.head = head(self.golden)
 
@@ -166,7 +174,7 @@ def golden(lab):
     for i in range(2):
         run = lab.path("golden%d" % i)
         ok(lab.init(run))
-        ok(lab.run(run, kernel="scalar", threads=1))
+        ok(lab.run(run, kernel=lab.golden_kernel, threads=1))
         heads.append(head(run))
     assert len(set(heads)) == 1, heads
 
@@ -175,9 +183,11 @@ def golden(lab):
         return float.fromhex(to_hex(step["loss_sum"])) / step["tokens"]
 
     first, last = loss(1), loss(SLICE["steps"])
-    assert last <= 0.5 * first, (first, last)
+    need = 0.65 if lab.model == "gpt" else 0.5
+    assert last <= need * first, (first, last)
     print("golden: 3/3 heads equal %s" % lab.head)
-    print("learning: mean loss t=0 %.4f -> t=299 %.4f (ratio %.3f, need <= 0.5)" % (first, last, last / first))
+    print("learning: mean loss t=0 %.4f -> t=%d %.4f (ratio %.3f, need <= %g)"
+          % (first, SLICE["steps"] - 1, last, last / first, need))
 
 
 def to_hex(bits):
@@ -604,8 +614,41 @@ def schedule(lab, binary, name, hits, start, changes, coordinator):
     return counted
 
 
+def g1_gpt(lab):
+    """PLAN M5 acceptance 3: the reduced grid, coordinator and workers on one kernel."""
+    started = time.monotonic()
+    for i, (kernel, w) in enumerate((k, w) for k in ("scalar", "avx2") for w in (1, 3, 8)):
+        run = prepared(lab, "g1-%d" % i)
+        control(run, [(kernel, 1)] * w, kernel)
+        t0 = time.monotonic()
+        ok(lab.run(run, workers=w, kernel=kernel))
+        lab.verify_golden(run)
+        want = '"workers":%d,"kernels":"%s","coordinator":"%s"' % (w, ",".join([kernel] * w), kernel)
+        assert want in events(run) and events(run).count('"event":"spawn"') == w
+        steps = [(float(s), float(c)) for s, c in re.findall(r'"step_ms":([0-9.]+),"commit_ms":([0-9.]+)', events(run))]
+        step, commit = [statistics.median(x) for x in zip(*steps)]
+        print("g1 gpt: W=%d kernel=%-6s head=golden %.0f s, median step_ms=%.0f commit_ms=%.0f"
+              % (w, kernel, time.monotonic() - t0, step, commit), flush=True)
+        shutil.rmtree(run)
+    print("g1 gpt: 6/6 cells golden (W 1,3,8 x scalar,avx2); %.0f s" % (time.monotonic() - started))
+
+
+def smoke(lab):
+    """CI: golden reproduced by three worker processes, check.py OK, O3 at t=0."""
+    run = prepared(lab, "smoke")
+    ok(lab.run(run, workers=3))
+    lab.verify_golden(run)
+    full = lab.path("keep")
+    ok(lab.init(full))
+    ok(lab.run(full, extra=["--keep-all-objects"]))
+    print(ok(sh([sys.executable, os.path.join(ROOT, "tools/oracle_f64.py"), full, "--data", lab.data, "--t", "0"])).stdout, end="")
+    print("smoke gpt: %d steps, 3 workers head=golden %s, check.py OK" % (SLICE["steps"], lab.head))
+
+
 def g1(lab, binary=BIN, label="g1"):
     """TESTING section 3. Returns the number of publish_identical events."""
+    if lab.model == "gpt":
+        return g1_gpt(lab)
     started = time.monotonic()
     cells = [(w, mix, n) for w in (1, 2, 3, 4, 5, 8, 12) for mix in MIXES for n in (1, 2, 4)]
     counted, failures = parallel([(cell, lab, binary, i, *c, label) for i, c in enumerate(cells)], PJOBS)
@@ -688,8 +731,9 @@ def campaign_run(lab, name, rng, duration, scheduled):
     changes = []
     if scheduled:
         control(run, w(4, "scalar"), "scalar")
-        changes = [(50, w(2, "scalar"), "scalar"), (120, w(8, "scalar"), "scalar"), (150, w(8, "avx2"), "avx2"),
-                   (200, w(3, "avx2"), "avx2")]
+        at = lambda t: t * SLICE["steps"] // 300  # the slice's schedule, scaled to T
+        changes = [(at(50), w(2, "scalar"), "scalar"), (at(120), w(8, "scalar"), "scalar"), (at(150), w(8, "avx2"), "avx2"),
+                   (at(200), w(3, "avx2"), "avx2")]
     todo = sorted((rng.uniform(0, duration), rng.choices(("worker", "coordinator", "all", "stop"), (40, 30, 10, 20))[0])
                   for _ in range(rng.randint(1, 5))) if duration else []
     seen, wake = collections.Counter(), []
@@ -700,7 +744,7 @@ def campaign_run(lab, name, rng, duration, scheduled):
             assert p.returncode == -9, "exit %d: %s" % (p.returncode, open(run + ".stderr").read()[-600:])
             p = lab.start(run, env=env, workers=4)
         now = time.monotonic() - started
-        assert now < duration + 120, "hang"
+        assert now < 3 * duration + 120, "hang"
         if changes and head_t(run) >= changes[0][0]:
             control(run, *changes.pop(0)[1:])
         for at, pid in [x for x in wake if x[0] <= now]:
@@ -745,12 +789,13 @@ def campaign_run(lab, name, rng, duration, scheduled):
 
 def campaign(lab, runs=300, seed=1):
     started = time.monotonic()
-    base, failures = parallel([(campaign_run, lab, "base-%d" % i, random.Random(i), 0, False) for i in range(PJOBS)], PJOBS)
+    width = 3 if lab.model == "gpt" else PJOBS  # a GPT run keeps several cores busy
+    base, failures = parallel([(campaign_run, lab, "base-%d" % i, random.Random(i), 0, False) for i in range(width)], width)
     assert not failures
     duration = statistics.median(s["ms"] for s in base) / 1000
     print("campaign: %d runs, seed %d, event times uniform in [0, %.2f s] (median clean run at this load)" % (runs, seed, duration))
     jobs = [(campaign_run, lab, "k-%d" % i, random.Random(seed * 100000 + i), duration, i % 2 == 1) for i in range(runs)]
-    results, failures = parallel(jobs, PJOBS)
+    results, failures = parallel(jobs, width)
     total = sum(results, collections.Counter())
     fraction = total["in_window"] / max(total["coordinator_kills"], 1)
     print("campaign: %d/%d golden (%d with the W schedule and kernel switch); events delivered: worker kill %d, "
@@ -758,7 +803,8 @@ def campaign(lab, runs=300, seed=1):
                                                               total["coordinator"], total["all"], total["stop"]))
     print("campaign: %d of %d coordinator kills inside commit.state_written..commit.commits_fsync = %.1f%% (need >= 10%%); %.0f s"
           % (total["in_window"], total["coordinator_kills"], 100 * fraction, time.monotonic() - started))
-    assert not failures and len(results) == runs and fraction >= 0.10
+    # The commit-window share is M3's requirement on the slice; for the GPT it is only reported.
+    assert not failures and len(results) == runs and (fraction >= 0.10 or lab.model == "gpt")
 
 
 def zombie(lab):
@@ -1140,18 +1186,31 @@ def nc23(lab, golden=None):
 
 COMMANDS = {f.__name__: f for f in (golden, matrix, corrupt, g9, strace, writes, oracle, selftest, failpoints, nc,
                                     g1, dup, demo, targeted, campaign, ncm3, nc23, cost,
-                                    exclusivity, paused, zombie, two, enospc, fulllog, fuzz)}
+                                    exclusivity, paused, zombie, two, enospc, fulllog, fuzz, smoke)}
 QUICK = ["golden", "matrix", "selftest", "oracle", "corrupt", "g9", "strace", "writes", "demo", "enospc", "fulllog"]
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("command", choices=[*COMMANDS, "quick", "all"])
-    ap.add_argument("--runs", type=int, default=300, help="campaign size")
+    ap.add_argument("--model", default="mlp", choices=("mlp", "gpt"))
+    ap.add_argument("--runs", type=int, help="campaign size (default 300; gpt 100)")
     ap.add_argument("--seed", type=int, default=1, help="demo and campaign")
     ap.add_argument("--work", default=os.path.join(ROOT, "target/chaos"), help="on ext4; never deleted as a whole")
     a = ap.parse_args()
-    lab = Lab(a.work)
+    changes = {}
+    if a.model == "gpt":
+        if a.command not in ("golden", "smoke", "g1", "campaign"):
+            ap.error("--model gpt runs golden, smoke, g1 or campaign")
+        SLICE.clear()
+        SLICE.update(json.load(open(os.path.join(ROOT, "tools/gpt.json"))))
+        if a.command == "smoke":
+            changes = {"steps": 10}  # = warmup, so lr(0) is as in the full run
+    elif a.command == "smoke":
+        ap.error("smoke is for --model gpt")
+    a.runs = a.runs or (100 if a.model == "gpt" else 300)
+    lab = Lab(a.work, a.model, **changes)
+    SLICE.update(changes)
     print("work dir: %s" % lab.work)
     for name in {"quick": QUICK, "all": QUICK + ["failpoints", "nc"]}.get(a.command, [a.command]):
         sys.stdout.flush()

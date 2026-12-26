@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 
 use theseus_bits::data::{plan, DataSpec};
 use theseus_bits::kernels::pair;
-use theseus_bits::model::{shard_grad, shard_grad_traced, N_PARAMS};
+use theseus_bits::model::Arch;
 use theseus_bits::optim::{adamw_step, all_finite, clip, lr_at, reduce, State};
 use theseus_bits::{assert_mxcsr, Kernel};
 
@@ -32,8 +32,7 @@ pub struct Options {
 
 /// Publishes S0, genesis and C0. Idempotent; a different config is refused.
 pub fn init(run: &Path, config: &Path, data: &Path) -> Result<Hash> {
-    let data = Dataset::load(data)?;
-    let (genesis, state0) = build_genesis(config, &data)?;
+    let (genesis, state0, data) = build_genesis(config, data)?;
     let bytes = genesis.to_bytes();
     let store = Store::new(run);
     // Checked before anything is written, so a refused init changes nothing.
@@ -45,7 +44,7 @@ pub fn init(run: &Path, config: &Path, data: &Path) -> Result<Hash> {
     store.create_dirs()?;
     let run_id = sha256(&bytes);
     let s0 = state_from(&state0, 1.0, 1.0);
-    let (c0, object) = Commit::new(&run_id, 0, None, &s0, None);
+    let (c0, object) = Commit::new(data.arch(), &run_id, 0, None, &s0, None);
     assert_eq!(object, state0);
     store.publish_init(&state0, &bytes, &c0.to_bytes())?;
     Ok(run_id)
@@ -53,8 +52,9 @@ pub fn init(run: &Path, config: &Path, data: &Path) -> Result<Hash> {
 
 fn state_from(object: &[u8], p1: f32, p2: f32) -> State {
     let mut theta = f32_from_bytes(object);
-    let v = theta.split_off(2 * N_PARAMS);
-    let m = theta.split_off(N_PARAMS);
+    let n = theta.len() / 3;
+    let v = theta.split_off(2 * n);
+    let m = theta.split_off(n);
     State { theta, m, v, p1, p2 }
 }
 
@@ -74,6 +74,7 @@ fn read_genesis(store: &Store) -> Result<(Genesis, Vec<u8>)> {
 pub fn read_chain(store: &Store) -> Result<Chain> {
     let (genesis, bytes) = read_genesis(store)?;
     let run_id = sha256(&bytes);
+    let n_params = genesis.model.arch()?.n_params();
     let mut commits: Vec<(Commit, Hash)> = Vec::new();
     for (i, (t, bytes)) in store.scan()?.into_iter().enumerate() {
         let bad = |why: &str| Error::Corrupt(format!("commit {i} invalid: {why}"));
@@ -90,7 +91,7 @@ pub fn read_chain(store: &Store) -> Result<Chain> {
         if c.parent != commits.last().map(|(_, h)| hex(h)) {
             return Err(bad("parent hash"));
         }
-        if !is_hash(&c.state.object) || c.state.bytes != 12 * N_PARAMS || c.step.is_some() != (t > 0) {
+        if !is_hash(&c.state.object) || c.state.bytes != 12 * n_params || c.step.is_some() != (t > 0) {
             return Err(bad("state reference or step record"));
         }
         if c.step.as_ref().is_some_and(|s| s.shards.len() as u64 != genesis.shards || s.shards.iter().zip(0..).any(|(h, s)| h.s != s)) {
@@ -116,9 +117,9 @@ fn object_hash(c: &Commit) -> Hash {
 }
 
 /// R5: the state named by a commit, verified object and segment hashes.
-pub(crate) fn load_state(store: &ScratchStore, c: &Commit) -> Result<State> {
+pub(crate) fn load_state(store: &ScratchStore, arch: Arch, c: &Commit) -> Result<State> {
     let object = store.read_object(&object_hash(c))?;
-    if object.len() != c.state.bytes || state_ref(&object).tensors != c.state.tensors {
+    if object.len() != c.state.bytes || state_ref(arch, &object).is_none_or(|r| r.tensors != c.state.tensors) {
         return Err(Error::Corrupt(format!("state of commit {} does not match its tensor hashes", c.t)));
     }
     Ok(state_from(&object, c.opt.p1.0, c.opt.p2.0))
@@ -295,7 +296,7 @@ impl Run {
         if !(all_finite(&g) && all_finite(&losses) && loss_sum.is_finite()) {
             return Err(halt("loss or gradient"));
         }
-        let (gnorm, kappa) = clip(&mut g, genesis.opt.clip.0, kernel);
+        let (gnorm, kappa) = clip(&mut g, &self.data.arch().lens(), genesis.opt.clip.0, kernel);
         let lr = lr_at(genesis.opt.lr.0, t as u32, genesis.opt.warmup, genesis.steps);
         let mut state = state.clone();
         adamw_step(&mut state, &g, lr, &genesis.adamw());
@@ -303,7 +304,7 @@ impl Run {
             return Err(halt("updated state"));
         }
         let step = Step { lr: Bits(lr), tokens, loss_sum: Bits(loss_sum), gnorm: Bits(gnorm), kappa: Bits(kappa), shards: shard_refs };
-        let (commit, object) = Commit::new(&self.run_id, t + 1, Some(parent), &state, Some(step));
+        let (commit, object) = Commit::new(self.data.arch(), &self.run_id, t + 1, Some(parent), &state, Some(step));
         Ok(Next { state, manifest: commit.to_bytes(), object })
     }
 
@@ -311,7 +312,7 @@ impl Run {
     /// the retained parent state and compare bytes.
     fn check_head(&self, store: &Store, chain: &Chain, opt: Options) -> Result<()> {
         let [.., (prev, prev_hash), (head, head_hash)] = chain.commits.as_slice() else { return Ok(()) };
-        let state = match load_state(store, prev) {
+        let state = match load_state(store, self.data.arch(), prev) {
             Ok(state) => state,
             Err(Error::Missing(_)) => return Ok(()),
             Err(e) => return Err(e),
@@ -320,8 +321,7 @@ impl Run {
         let grads = shards
             .iter()
             .map(|ids| {
-                let (x, y) = self.data.batch(ids);
-                let (g, loss_sum, _) = shard_grad(&state.theta, &x, &y, opt.kernel, opt.threads);
+                let (g, loss_sum, _) = self.data.shard_grad(&state.theta, ids, opt.kernel, opt.threads, &mut |_, _| {});
                 let hash = sha256(&f32_bytes(&g));
                 Grad { g, loss_sum, hash }
             })
@@ -350,7 +350,7 @@ impl Run {
     ) -> Result<Collected> {
         let mut got = Collected { grads: Vec::with_capacity(shards.len()), extra: Vec::new() };
         for (s, ids) in (0u64..).zip(shards) {
-            got.grads.push(match shard::read_grad(store, parent, s, ids) {
+            got.grads.push(match shard::read_grad(store, self.data.arch(), parent, s, ids) {
                 Ok(grad) => {
                     log.event(format!("\"event\":\"grad_reused\",\"t\":{t},\"s\":{s}"));
                     Some(grad)
@@ -368,7 +368,7 @@ impl Run {
         // NC-8 shifts the data plan in the coordinator only, so it computes the
         // shards itself; a worker would derive the correct samples from t.
         if let Some(pool) = pool.filter(|_| !cfg!(feature = "inject-physical-cursor")) {
-            pool.collect(store, log, parent, t, shards, &mut got)?;
+            pool.collect(store, log, self.data.arch(), parent, t, shards, &mut got)?;
             return Ok(got);
         }
         for (s, ids) in (0u64..).zip(shards) {
@@ -384,7 +384,7 @@ impl Run {
             if outcome == Published::Identical {
                 log.event(format!("\"event\":\"publish_identical\",\"t\":{t},\"s\":{s}"));
             }
-            got.grads[s as usize] = Some(shard::read_grad(store, parent, s, ids)?);
+            got.grads[s as usize] = Some(shard::read_grad(store, self.data.arch(), parent, s, ids)?);
         }
         Ok(got)
     }
@@ -427,8 +427,7 @@ fn drive(run_dir: &Path, config: &Path, data_path: &Path, opt: Options) -> Resul
     let lock = store.lock()?; // R0
     fp!("rec.locked");
     let (_, stored) = read_genesis(&store)?; // R1
-    let data = Dataset::load(data_path)?;
-    let (configured, _) = build_genesis(config, &data)?; // R2 (G9)
+    let (configured, _, data) = build_genesis(config, data_path)?; // R2 (G9)
     if configured.to_bytes() != stored && !cfg!(feature = "inject-no-g9") {
         return Err(Error::Refused(
             "configured R differs from genesis.json; changing B, L, lr, T, seed or data is a fork into a new run directory".into(),
@@ -441,7 +440,7 @@ fn drive(run_dir: &Path, config: &Path, data_path: &Path, opt: Options) -> Resul
     let run = Run { genesis, run_id, data, spec };
     let (head, head_hash) = chain.commits.last().expect("read_chain rejects an empty chain");
     let (mut t, mut parent) = (head.t, *head_hash);
-    let mut state = load_state(&store, head)?; // R5
+    let mut state = load_state(&store, run.data.arch(), head)?; // R5
     if !cfg!(feature = "inject-no-g9") {
         run.check_head(&store, &chain, opt)?;
     }
@@ -571,16 +570,15 @@ pub fn trace(
 ) -> Result<()> {
     let store = Store::new(run_dir);
     let chain = read_chain(&store)?;
-    let data = Dataset::load(data)?;
+    let data = Dataset::load(data, chain.genesis.model.arch()?)?;
     if data.sha256 != chain.genesis.data.sha256 {
         return Err(Error::Refused("dataset does not match genesis.json".into()));
     }
     let (commit, _) = chain.commits.get(t as usize).ok_or_else(|| Error::Missing(format!("commit {t}")))?;
-    let state = load_state(&store, commit)?;
+    let state = load_state(&store, data.arch(), commit)?;
     let shards = plan(chain.genesis.data_spec()?, t);
     let ids = shards.get(s as usize).ok_or_else(|| Error::Other(format!("no shard {s}")))?;
-    let (x, y) = data.batch(ids);
-    let (grad, ..) = shard_grad_traced(&state.theta, &x, &y, kernel, threads, &mut |name, out| {
+    let (grad, ..) = data.shard_grad(&state.theta, ids, kernel, threads, &mut |name, out| {
         println!("{name} {}", hex(&sha256(&f32_bytes(out))));
     });
     println!("grad {}", hex(&sha256(&f32_bytes(&grad))));

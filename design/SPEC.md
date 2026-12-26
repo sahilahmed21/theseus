@@ -191,6 +191,14 @@ Reference code: `crates/theseus-bits/src/gpt.rs`. "DOT" is the §4 chain `c = fm
 10. **GELU:** `u = K·(x + C·((x·x)·x))`, `t = tanh(u)` (§4), `y = (0.5·x)·(1 + t)`. Backward: `dy·(0.5·(1 + t) + ((0.5·x)·(1 − t·t))·(K·(1 + C3·(x·x))))`. K = `0x3f4c422a`, C = `0x3d372713`, C3 = `0x3e095d4f`. No fma in either line.
 11. **Loss:** one softmax-CE per token over the vocabulary, `dz` un-normalized; the shard loss is a CHAIN over tokens in (sample, position) order; the token count is n·T.
 
+### 5.3 Readings adopted at M5b (the GPT run; golden hashes depend on every one)
+
+1. **Model config in R:** `"model":{"kind":"gpt","vocab":256,"ctx":C,"d":D,"heads":H,"layers":N,"d_ff":F}`, H dividing D. The M5 run (`tools/gpt.json`) is C = 128, D = 128, H = 4, N = 5, F = 512: 1,033,600 parameters.
+2. **Tensor names** in commits: `wte`, `wpe`, then per layer l `b<l>.ln1`, `b<l>.wq`, `b<l>.wk`, `b<l>.wv`, `b<l>.wo`, `b<l>.ln2`, `b<l>.w1`, `b<l>.w2`, then `lnf`, in the order of §5.2 item 2. Clip (§4) takes one `q_p` per name, in that order.
+3. **S₀:** RMSNorm gains are 1. Every other element is uniform in [−a, a), with a = 1/√rows for a matrix (in x out) and a = 1/√d for `wte` and `wpe`: `u = f32(r >> 8) / 2²⁴`, `x = (u + u − 1)·a`, r = `Philox(key = (seed_lo, seed_hi), ctr = (tensor index, element index, 0, 1))[0]`, the MLP's stream (§5.1 item 4). No layer-dependent scaling.
+4. **Dataset:** a byte-level corpus (the token is the byte, vocabulary 256): the files concatenated in the sorted order of their paths, cut into non-overlapping records of C + 1 bytes, the remainder dropped. Inputs are bytes 0..C of a record and targets are bytes 1..C+1. `record_bytes` = C + 1 and `tokens_per_sample` = C. The M5 file is `tools/gpt_corpus.bin`, made once by `theseus gen-data <out> --text <design/*.md and research/*.md>` and committed, so later edits to those documents do not change R.
+5. **Packed GEMM** (AVX2 kernel): A and B are copied into 6-row and 16-column panels. k runs in ascending blocks of 256 and each tile starts from the values already in C, so every element is still the single chain of §4. No partial sum is started from zero and added: this is not split-K. The scalar kernel adds term p to a whole output row before term p + 1, the same chain per element.
+
 ## 6. Persistence specification (format `theseus.store/1`)
 
 ### 6.1 Layout

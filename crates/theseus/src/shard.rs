@@ -1,7 +1,7 @@
 //! Shard gradients: compute, publish to scratch and read back (SPEC 3.3, 6.5).
 //! Used by the workers, the in-process coordinator and the R5 head check.
 
-use theseus_bits::model::{shard_grad, N_PARAMS};
+use theseus_bits::model::Arch;
 use theseus_bits::optim::all_finite;
 use theseus_bits::Kernel;
 
@@ -33,8 +33,7 @@ pub fn compute_and_publish(
     kernel: Kernel,
     threads: usize,
 ) -> Result<(Published, bool)> {
-    let (x, y) = data.batch(ids);
-    let (g, loss_sum, tokens) = shard_grad(params, &x, &y, kernel, threads);
+    let (g, loss_sum, tokens) = data.shard_grad(params, ids, kernel, threads, &mut |_, _| {});
     fp!("w.shard_computed");
     let payload = f32_bytes(&g);
     let flags = u32::from(!(all_finite(&g) && loss_sum.is_finite()));
@@ -56,11 +55,18 @@ pub fn compute_and_publish(
 }
 
 /// `Missing` or `Corrupt` mean the shard has to be (re)computed.
-pub fn read_grad(store: &ScratchStore, commit: &Hash, s: u64, ids: &[u64]) -> Result<Grad> {
+pub fn read_grad(store: &ScratchStore, arch: Arch, commit: &Hash, s: u64, ids: &[u64]) -> Result<Grad> {
+    let n_params = arch.n_params();
+    // A record is one sample; the token count is per sample times samples.
+    let tokens = ids.len() as u64
+        * match arch {
+            Arch::Mlp => 1,
+            Arch::Gpt(c) => c.ctx as u64,
+        };
     let path = store.grad_path(commit, s);
     let file = crate::store::read(&path)?;
     let reject = |what: &str| Err(Error::Corrupt(format!("{}: {what}", path.display())));
-    if file.len() != HEADER + 4 * N_PARAMS {
+    if file.len() != HEADER + 4 * n_params {
         return reject("wrong length");
     }
     let u32_at = |at: usize| u32::from_le_bytes(file[at..at + 4].try_into().expect("4 bytes"));
@@ -70,7 +76,7 @@ pub fn read_grad(store: &ScratchStore, commit: &Hash, s: u64, ids: &[u64]) -> Re
     if (!cfg!(feature = "inject-addr-t") && file[8..40] != *commit) || u64::from(u32_at(40)) != s {
         return reject("header does not match the path");
     }
-    if file[44..52] != (N_PARAMS as u64).to_le_bytes() || u64::from(u32_at(52)) != ids.len() as u64 || u32_at(96) != 0 {
+    if file[44..52] != (n_params as u64).to_le_bytes() || u64::from(u32_at(52)) != tokens || u32_at(96) != 0 {
         return reject("float count, token count or reserved word");
     }
     if !cfg!(feature = "inject-addr-t") && file[60..92] != sample_hash(ids) {

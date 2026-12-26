@@ -9,6 +9,7 @@ use std::process::{Child, Command, Stdio};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::time::{Duration, Instant};
 
+use theseus_bits::model::Arch;
 use theseus_bits::Kernel;
 
 use crate::coordinator::Log;
@@ -272,6 +273,7 @@ impl Pool {
         &mut self,
         store: &Store,
         log: &mut Log,
+        arch: Arch,
         commit: &Hash,
         t: u64,
         shards: &[Vec<u64>],
@@ -325,7 +327,7 @@ impl Pool {
                 // and not the shard timeout (ARCHITECTURE 3.3).
                 Err(RecvTimeoutError::Timeout) => {
                     for s in need.keys().copied().collect::<Vec<_>>() {
-                        if let Ok(grad) = shard::read_grad(store, commit, s, &shards[s as usize]) {
+                        if let Ok(grad) = shard::read_grad(store, arch, commit, s, &shards[s as usize]) {
                             self.accept(&mut need, got, s, grad);
                             progress = Instant::now();
                         }
@@ -359,7 +361,7 @@ impl Pool {
                     Ok(Message::Done { task, s, ok, err }) if tasks.contains(&task) => {
                         (progress, self.deaths) = (Instant::now(), 0);
                         if need.contains_key(&s) {
-                            match shard::read_grad(store, commit, s, &shards[s as usize]) {
+                            match shard::read_grad(store, arch, commit, s, &shards[s as usize]) {
                                 Ok(grad) => self.accept(&mut need, got, s, grad),
                                 Err(e @ (Error::Missing(_) | Error::Corrupt(_))) => {
                                     if matches!(e, Error::Corrupt(_)) {

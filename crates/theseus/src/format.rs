@@ -8,8 +8,9 @@ use std::path::Path;
 use serde::{Deserialize, Deserializer};
 use serde_json::value::RawValue;
 use theseus_bits::data::{philox4x32, DataSpec};
-use theseus_bits::model::{init_params, tensors, D_HIDDEN, D_IN, D_OUT, N_PARAMS, TENSORS};
+use theseus_bits::model::{shard_grad_traced, Arch, D_HIDDEN, D_IN, D_OUT};
 use theseus_bits::optim::{AdamW, State};
+use theseus_bits::{gpt, Kernel};
 
 use crate::error::{Error, Result};
 use crate::{f32_bytes, f32_from_bytes, hex, sha256, Hash};
@@ -17,7 +18,8 @@ use crate::{f32_bytes, f32_from_bytes, hex, sha256, Hash};
 pub const GENESIS_FORMAT: &str = "theseus.genesis/1";
 pub const COMMIT_FORMAT: &str = "theseus.commit/1";
 pub const SPEC: &str = "theseus-spec/1";
-pub const RECORD_BYTES: usize = D_IN * 4 + 4;
+/// An MLP record: `D_IN` f32 features and a u32 label.
+pub const MLP_RECORD_BYTES: usize = D_IN * 4 + 4;
 
 /// An f32 carried as its bit pattern, `"0x%08x"`.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -41,13 +43,50 @@ impl std::fmt::Display for Bits {
 }
 
 #[derive(Deserialize, Debug, PartialEq)]
-#[serde(deny_unknown_fields)]
-pub struct Model {
-    pub kind: String,
-    pub d_in: usize,
-    pub d_hidden: usize,
-    pub d_out: usize,
-    pub act: String,
+#[serde(tag = "kind", rename_all = "lowercase", deny_unknown_fields)]
+pub enum Model {
+    Mlp { d_in: usize, d_hidden: usize, d_out: usize, act: String },
+    Gpt { vocab: usize, ctx: usize, d: usize, heads: usize, layers: usize, d_ff: usize },
+}
+
+/// Bytes are tokens: the only GPT vocabulary.
+const BYTE_VOCAB: usize = 256;
+
+impl Model {
+    /// The implemented model this names, or why there is none.
+    pub fn arch(&self) -> Result<Arch> {
+        let refuse = |m: &str| Error::Refused(format!("model: {m}"));
+        match *self {
+            Model::Mlp { d_in, d_hidden, d_out, ref act } => {
+                if (d_in, d_hidden, d_out, act.as_str()) != (D_IN, D_HIDDEN, D_OUT, "tanh") {
+                    return Err(refuse(&format!("only the {D_IN}-{D_HIDDEN}-{D_OUT} tanh mlp is implemented")));
+                }
+                Ok(Arch::Mlp)
+            }
+            Model::Gpt { vocab, ctx, d, heads, layers, d_ff } => {
+                let sizes = [ctx, d, heads, layers, d_ff];
+                if vocab != BYTE_VOCAB || sizes.iter().any(|&v| !(1..=4096).contains(&v)) || layers > 64 || !d.is_multiple_of(heads) {
+                    return Err(refuse("gpt needs vocab 256, sizes in 1..=4096, layers <= 64 and heads | d"));
+                }
+                let config = gpt::Config { vocab, ctx, d, heads, layers, d_ff };
+                if config.n_params() > 1 << 26 {
+                    return Err(refuse("more than 2^26 parameters"));
+                }
+                Ok(Arch::Gpt(config))
+            }
+        }
+    }
+
+    fn to_json(&self) -> String {
+        match self {
+            Model::Mlp { d_in, d_hidden, d_out, act } => {
+                format!("{{\"kind\":\"mlp\",\"d_in\":{d_in},\"d_hidden\":{d_hidden},\"d_out\":{d_out},\"act\":\"{act}\"}}")
+            }
+            Model::Gpt { vocab, ctx, d, heads, layers, d_ff } => format!(
+                "{{\"kind\":\"gpt\",\"vocab\":{vocab},\"ctx\":{ctx},\"d\":{d},\"heads\":{heads},\"layers\":{layers},\"d_ff\":{d_ff}}}"
+            ),
+        }
+    }
 }
 
 #[derive(Deserialize, Debug)]
@@ -94,11 +133,11 @@ impl Genesis {
     pub fn to_bytes(&self) -> Vec<u8> {
         let (m, o, d) = (&self.model, &self.opt, &self.data);
         format!(
-            "{{\"format\":\"{}\",\"spec\":\"{}\",\"model\":{{\"kind\":\"{}\",\"d_in\":{},\"d_hidden\":{},\"d_out\":{},\"act\":\"{}\"}},\
+            "{{\"format\":\"{}\",\"spec\":\"{}\",\"model\":{},\
 \"opt\":{{\"lr\":{},\"beta1\":{},\"beta2\":{},\"c1\":{},\"c2\":{},\"eps\":{},\"wd\":{},\"clip\":{},\"warmup\":{}}},\
 \"steps\":{},\"batch\":{},\"shards\":{},\"seed\":\"{}\",\
 \"data\":{{\"sha256\":\"{}\",\"records\":{},\"record_bytes\":{},\"tokens_per_sample\":{}}},\"init\":\"{}\",\"parent\":null}}",
-            self.format, self.spec, m.kind, m.d_in, m.d_hidden, m.d_out, m.act,
+            self.format, self.spec, m.to_json(),
             o.lr, o.beta1, o.beta2, o.c1, o.c2, o.eps, o.wd, o.clip, o.warmup,
             self.steps, self.batch, self.shards, self.seed,
             d.sha256, d.records, d.record_bytes, d.tokens_per_sample, self.init
@@ -154,34 +193,87 @@ struct ConfigOpt {
 }
 
 pub struct Dataset {
-    pub x: Vec<f32>,
-    pub y: Vec<u32>,
+    arch: Arch,
+    bytes: Vec<u8>,
+    pub records: u64,
     pub sha256: String,
 }
 
 impl Dataset {
-    pub fn load(path: &Path) -> Result<Dataset> {
+    /// Reads a file of fixed-size records of the shape `arch` consumes.
+    pub fn load(path: &Path, arch: Arch) -> Result<Dataset> {
         let bytes = crate::store::read(path).map_err(|e| Error::Refused(format!("dataset: {e}")))?;
-        if bytes.is_empty() || bytes.len() % RECORD_BYTES != 0 {
-            return Err(Error::Refused(format!("dataset length {} is not a multiple of {RECORD_BYTES}", bytes.len())));
+        let size = record_bytes(arch);
+        if bytes.is_empty() || bytes.len() % size != 0 {
+            return Err(Error::Refused(format!("dataset length {} is not a multiple of {size}", bytes.len())));
         }
-        let (mut x, mut y) = (Vec::new(), Vec::new());
-        for record in bytes.chunks(RECORD_BYTES) {
-            x.extend(f32_from_bytes(&record[..D_IN * 4]));
-            let label = u32::from_le_bytes(record[D_IN * 4..].try_into().expect("4 bytes"));
-            if label as usize >= D_OUT {
-                return Err(Error::Refused(format!("dataset label {label} is out of range")));
+        if arch == Arch::Mlp {
+            for record in bytes.chunks(size) {
+                let label = label_of(record);
+                if label as usize >= D_OUT {
+                    return Err(Error::Refused(format!("dataset label {label} is out of range")));
+                }
             }
-            y.push(label);
         }
-        Ok(Dataset { x, y, sha256: hex(&sha256(&bytes)) })
+        let records = (bytes.len() / size) as u64;
+        let sha256 = hex(&sha256(&bytes));
+        Ok(Dataset { arch, bytes, records, sha256 })
     }
 
-    /// The samples `ids`, in that order.
-    pub fn batch(&self, ids: &[u64]) -> (Vec<f32>, Vec<u32>) {
-        let x = ids.iter().flat_map(|&i| &self.x[i as usize * D_IN..][..D_IN]).copied().collect();
-        (x, ids.iter().map(|&i| self.y[i as usize]).collect())
+    pub fn arch(&self) -> Arch {
+        self.arch
     }
+
+    /// Gradient, loss sum and token count of the samples `ids`, in that order,
+    /// reporting every op output to `op`.
+    pub fn shard_grad(&self, params: &[f32], ids: &[u64], kernel: Kernel, threads: usize, op: &mut dyn FnMut(&str, &[f32])) -> (Vec<f32>, f32, u32) {
+        let size = record_bytes(self.arch);
+        let records = ids.iter().map(|&i| &self.bytes[i as usize * size..][..size]);
+        match self.arch {
+            Arch::Mlp => {
+                let x: Vec<f32> = records.clone().flat_map(|r| f32_from_bytes(&r[..D_IN * 4])).collect();
+                let y: Vec<u32> = records.map(label_of).collect();
+                shard_grad_traced(params, &x, &y, kernel, threads, op)
+            }
+            Arch::Gpt(c) => {
+                // A record is ctx + 1 bytes: inputs are all but the last, targets all but the first.
+                let tokens = |from: usize| records.clone().flat_map(|r| &r[from..from + c.ctx]).map(|&b| u32::from(b)).collect::<Vec<_>>();
+                let ex = gpt::Exec { threads, kernel };
+                gpt::shard_grad_traced(c, params, &tokens(0), &tokens(1), c.ctx, ex, op)
+            }
+        }
+    }
+}
+
+fn label_of(record: &[u8]) -> u32 {
+    u32::from_le_bytes(record[D_IN * 4..].try_into().expect("4 bytes"))
+}
+
+pub fn record_bytes(arch: Arch) -> usize {
+    match arch {
+        Arch::Mlp => MLP_RECORD_BYTES,
+        Arch::Gpt(c) => c.ctx + 1,
+    }
+}
+
+fn tokens_per_sample(arch: Arch) -> u64 {
+    match arch {
+        Arch::Mlp => 1,
+        Arch::Gpt(c) => c.ctx as u64,
+    }
+}
+
+/// A byte-level corpus: the files concatenated in the sorted order of their
+/// paths as given. `ctx + 1` bytes make a record; the remainder is dropped.
+pub fn gen_corpus(paths: &[&str], ctx: usize) -> Result<Vec<u8>> {
+    let mut paths = paths.to_vec();
+    paths.sort_unstable();
+    let mut out = Vec::new();
+    for path in paths {
+        out.extend(crate::store::read(Path::new(path)).map_err(|e| Error::Other(format!("{path}: {e}")))?);
+    }
+    out.truncate(out.len() / (ctx + 1) * (ctx + 1));
+    Ok(out)
 }
 
 /// Deterministic synthetic data: uniform features in [-1, 1), label = argmax of
@@ -203,8 +295,8 @@ pub fn gen_data(records: u64, seed: u64) -> Vec<u8> {
     out
 }
 
-/// R as configured, plus the S0 object it names.
-pub fn build_genesis(config: &Path, data: &Dataset) -> Result<(Genesis, Vec<u8>)> {
+/// R as configured, the S0 object it names and the dataset it hashes.
+pub fn build_genesis(config: &Path, data_path: &Path) -> Result<(Genesis, Vec<u8>, Dataset)> {
     let refuse = |m: String| Error::Refused(format!("config: {m}"));
     let text = crate::store::read(config).map_err(|e| refuse(e.to_string()))?;
     let c: Config = serde_json::from_slice(&text).map_err(|e| refuse(e.to_string()))?;
@@ -214,24 +306,22 @@ pub fn build_genesis(config: &Path, data: &Dataset) -> Result<(Genesis, Vec<u8>)
     };
     let o = &c.opt;
     let (beta1, beta2) = (num(&o.beta1)?, num(&o.beta2)?);
-    let records = data.y.len() as u64;
-
-    let mlp = Model { kind: "mlp".into(), d_in: D_IN, d_hidden: D_HIDDEN, d_out: D_OUT, act: "tanh".into() };
-    if c.model != mlp {
-        return Err(refuse(format!("only the {D_IN}-{D_HIDDEN}-{D_OUT} tanh mlp is implemented")));
-    }
-    if !(1..=4096).contains(&c.shards) || c.batch == 0 || !c.batch.is_multiple_of(c.shards) || c.batch >= 1 << 24 {
-        return Err(refuse("need 1 <= shards <= 4096, shards | batch and batch < 2^24".into()));
+    let arch = c.model.arch()?;
+    let data = Dataset::load(data_path, arch)?;
+    let (records, per_sample) = (data.records, tokens_per_sample(arch));
+    let tokens = c.batch.saturating_mul(per_sample);
+    if !(1..=4096).contains(&c.shards) || c.batch == 0 || !c.batch.is_multiple_of(c.shards) || tokens >= 1 << 24 {
+        return Err(refuse("need 1 <= shards <= 4096, shards | batch and fewer than 2^24 tokens per step".into()));
     }
     if c.opt.warmup > c.steps || (c.steps as u64 * c.batch) / records >= 1 << 32 {
         return Err(refuse("need warmup <= steps and fewer than 2^32 epochs".into()));
     }
 
-    let state0 = state_bytes(&State::new(init_params(c.seed)));
+    let state0 = state_bytes(&State::new(arch.init(c.seed)));
     let genesis = Genesis {
         format: GENESIS_FORMAT.into(),
         spec: SPEC.into(),
-        model: mlp,
+        model: c.model,
         opt: Opt {
             lr: num(&o.lr)?,
             beta1,
@@ -247,11 +337,11 @@ pub fn build_genesis(config: &Path, data: &Dataset) -> Result<(Genesis, Vec<u8>)
         batch: c.batch,
         shards: c.shards,
         seed: c.seed.to_string(),
-        data: Data { sha256: data.sha256.clone(), records, record_bytes: RECORD_BYTES as u64, tokens_per_sample: 1 },
+        data: Data { sha256: data.sha256.clone(), records, record_bytes: record_bytes(arch) as u64, tokens_per_sample: per_sample },
         init: hex(&sha256(&state0)),
         parent: None,
     };
-    Ok((genesis, state0))
+    Ok((genesis, state0, data))
 }
 
 /// theta, then m, then v, each in canonical tensor order (SPEC 6.4).
@@ -316,30 +406,37 @@ pub struct Commit {
     pub step: Option<Step>,
 }
 
-/// The per-tensor segment hashes of a state object.
-pub fn state_ref(object: &[u8]) -> StateRef {
-    let flat = f32_from_bytes(object);
-    assert_eq!(flat.len(), 3 * N_PARAMS);
-    let [theta, m, v] = [0, 1, 2].map(|i| tensors(&flat[i * N_PARAMS..][..N_PARAMS]));
-    let shapes = [vec![D_IN, D_HIDDEN], vec![D_HIDDEN], vec![D_HIDDEN, D_OUT], vec![D_OUT]];
-    let hash = |x: &[f32]| hex(&sha256(&f32_bytes(x)));
-    let tensors = shapes
+/// The per-tensor segment hashes of a state object; `None` if it is not three
+/// vectors of this model's size.
+pub fn state_ref(arch: Arch, object: &[u8]) -> Option<StateRef> {
+    let n = arch.n_params();
+    if object.len() != 12 * n {
+        return None;
+    }
+    let [theta, m, v] = [0, 1, 2].map(|i| &object[i * 4 * n..][..4 * n]);
+    let mut at = 0;
+    let tensors = arch
+        .tensors()
         .into_iter()
-        .enumerate()
-        .map(|(i, shape)| TensorRef { name: TENSORS[i].0.into(), shape, param: hash(theta[i]), m: hash(m[i]), v: hash(v[i]) })
+        .map(|(name, shape)| {
+            let range = at..at + 4 * shape.iter().product::<usize>();
+            at = range.end;
+            let hash = |x: &[u8]| hex(&sha256(&x[range.clone()]));
+            TensorRef { name, shape, param: hash(theta), m: hash(m), v: hash(v) }
+        })
         .collect();
-    StateRef { object: hex(&sha256(object)), bytes: object.len(), tensors }
+    Some(StateRef { object: hex(&sha256(object)), bytes: object.len(), tensors })
 }
 
 impl Commit {
-    pub fn new(run: &Hash, t: u64, parent: Option<&Hash>, state: &State, step: Option<Step>) -> (Commit, Vec<u8>) {
+    pub fn new(arch: Arch, run: &Hash, t: u64, parent: Option<&Hash>, state: &State, step: Option<Step>) -> (Commit, Vec<u8>) {
         let object = state_bytes(state);
         let commit = Commit {
             format: COMMIT_FORMAT.into(),
             run: hex(run),
             t,
             parent: parent.map(hex),
-            state: state_ref(&object),
+            state: state_ref(arch, &object).expect("a state of this model"),
             opt: Powers { p1: Bits(state.p1), p2: Bits(state.p2) },
             step,
         };
@@ -385,7 +482,7 @@ mod tests {
 
     #[test]
     fn commit_bytes_round_trip_and_only_canonical_bytes_do() {
-        let state = State::new(init_params(1));
+        let state = State::new(Arch::Mlp.init(1));
         let step = Step {
             lr: Bits(0.01),
             tokens: 64,
@@ -394,11 +491,11 @@ mod tests {
             kappa: Bits(0.5),
             shards: vec![ShardRef { s: 0, samples: "a".repeat(64), grad: "b".repeat(64), loss_sum: Bits(1.5) }],
         };
-        let (commit, object) = Commit::new(&[7; 32], 5, Some(&[9; 32]), &state, Some(step));
+        let (commit, object) = Commit::new(Arch::Mlp, &[7; 32], 5, Some(&[9; 32]), &state, Some(step));
         let bytes = commit.to_bytes();
         let back: Commit = serde_json::from_slice(&bytes).unwrap();
         assert_eq!(back.to_bytes(), bytes);
-        assert_eq!(back.state.tensors, state_ref(&object).tensors);
+        assert_eq!(back.state.tensors, state_ref(Arch::Mlp, &object).unwrap().tensors);
         assert!(serde_json::from_slice::<Commit>(&bytes).is_ok());
         let spaced = String::from_utf8(bytes).unwrap().replacen(",", ", ", 1);
         assert_ne!(serde_json::from_str::<Commit>(&spaced).unwrap().to_bytes(), spaced.into_bytes());

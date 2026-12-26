@@ -1,0 +1,8 @@
+{
+  "model": {"kind": "gpt", "vocab": 256, "ctx": 128, "d": 128, "heads": 4, "layers": 5, "d_ff": 512},
+  "opt": {"lr": 0.003, "beta1": 0.9, "beta2": 0.99, "eps": 1e-8, "wd": 0.01, "clip": 1.0, "warmup": 10},
+  "steps": 40,
+  "batch": 8,
+  "shards": 8,
+  "seed": 42
+}

@@ -42,4 +42,7 @@ python3 tools/oracle_gpt.py
 python3 tools/oracle_gpt.py nc
 # Power loss: the enumerator's self-test and steps {0, 1}; `power.py all` is the M4 set.
 python3 tools/power.py quick
+# GPT (PLAN M5): a 10-step golden reproduced by workers, check.py and O3; the grid
+# and the campaign are `chaos.py --model gpt g1|campaign`.
+python3 tools/chaos.py --model gpt smoke
 echo "ci: OK"

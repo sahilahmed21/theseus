@@ -12,6 +12,7 @@ Stdlib only, written from the SPEC, never from the Rust code.
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -22,8 +23,26 @@ import tempfile
 
 from plan import shard_ids
 
-TENSORS = [("w1", [32, 64]), ("b1", [64]), ("w2", [64, 8]), ("b2", [8])]
-N_PARAMS = sum(s[0] * (s[1] if len(s) > 1 else 1) for _, s in TENSORS)
+
+def tensors_of(model):
+    """[(name, shape)] in canonical order (SPEC 5.1 item 1, 5.2 item 2)."""
+    if model["kind"] == "mlp":
+        return [("w1", [32, 64]), ("b1", [64]), ("w2", [64, 8]), ("b2", [8])]
+    assert model["kind"] == "gpt", "unknown model kind %r" % model["kind"]
+    d, f = model["d"], model["d_ff"]
+    out = [("wte", [model["vocab"], d]), ("wpe", [model["ctx"], d])]
+    for l in range(model["layers"]):
+        out += [("b%d.%s" % (l, n), s) for n, s in (("ln1", [d]), ("wq", [d, d]), ("wk", [d, d]), ("wv", [d, d]),
+                                                    ("wo", [d, d]), ("ln2", [d]), ("w1", [d, f]), ("w2", [f, d]))]
+    return out + [("lnf", [d])]
+
+
+def size(tensors):
+    return sum(math.prod(shape) for _, shape in tensors)
+
+
+def genesis_tensors(run):
+    return tensors_of(json.loads(read(os.path.join(run, "genesis.json")))["model"])
 
 
 def sha(b):
@@ -61,14 +80,14 @@ def load_commits(run):
     return {int(n[:10]): read(os.path.join(d, n)) for n in os.listdir(d) if re.fullmatch(r"[0-9]{10}\.json", n)}
 
 
-def segments(blob):
+def segments(blob, tensors):
     """[(tensor, field, sha)] of a state object, or [] if it has a wrong length."""
-    if len(blob) != 12 * N_PARAMS:
+    if len(blob) != 12 * size(tensors):
         return []
     out, at = [], 0
     for field in ("param", "m", "v"):
-        for name, shape in TENSORS:
-            n = 4 * shape[0] * (shape[1] if len(shape) > 1 else 1)
+        for name, shape in tensors:
+            n = 4 * math.prod(shape)
             out.append((name, field, sha(blob[at:at + n])))
             at += n
     return out
@@ -91,6 +110,12 @@ def check(run, data=None):
     if data and sha(read(data)) != g["data"]["sha256"]:
         errs.append("dataset: sha256 does not match genesis")
 
+    tensors = tensors_of(g["model"])
+    n_params = size(tensors)
+    per_sample = g["model"]["ctx"] if g["model"]["kind"] == "gpt" else 1
+    record = per_sample + 1 if g["model"]["kind"] == "gpt" else 132
+    if (g["data"]["tokens_per_sample"], g["data"]["record_bytes"]) != (per_sample, record):
+        errs.append("genesis.json: record shape does not match the model")
     commits = load_commits(run)
     if not commits:
         return errs + ["no commits"]
@@ -149,7 +174,7 @@ def check(run, data=None):
                     errs.append("G2 violation at (t=%d, s=%d): samples hash differs from D_R" % (t, h["s"]))
 
         st = c["state"]
-        if [(x["name"], x["shape"]) for x in st["tensors"]] != TENSORS or st["bytes"] != 12 * N_PARAMS:
+        if [(x["name"], x["shape"]) for x in st["tensors"]] != tensors or st["bytes"] != 12 * n_params:
             errs.append("tensor names or shapes wrong at t=%d" % t)
         if t == 0 and st["object"] != g["init"]:
             errs.append("C0 state is not genesis init")
@@ -157,7 +182,7 @@ def check(run, data=None):
         if path and os.path.exists(path):
             blob = read(path)
             want = {(x["name"], f): x[f] for x in st["tensors"] for f in ("param", "m", "v")}
-            bad = ["%s/%s" % (n, f) for n, f, h in segments(blob) if want.get((n, f)) != h]
+            bad = ["%s/%s" % (n, f) for n, f, h in segments(blob, tensors) if want.get((n, f)) != h]
             if sha(blob) != st["object"]:
                 errs.append("object hash mismatch at t=%d, tensor %s (%d bytes)" % (t, ",".join(bad) or "?", len(blob)))
             elif bad:
@@ -176,11 +201,11 @@ def max_rel(a, b):
     return max(abs(x - y) for x, y in zip(a, b)) / scale if scale else 0.0
 
 
-def split(values):
-    """{name: values} of the tensors in one flat N_PARAMS vector."""
+def split(values, tensors):
+    """{name: values} of the tensors in one flat parameter vector."""
     out, at = {}, 0
-    for name, shape in TENSORS:
-        n = shape[0] * (shape[1] if len(shape) > 1 else 1)
+    for name, shape in tensors:
+        n = math.prod(shape)
         out[name], at = values[at:at + n], at + n
     return out
 
@@ -217,8 +242,9 @@ def replay_grad(golden, t, s, c, g, r):
         return "provenance (replay reproduces golden: the committed grad is not this step's computation)"
     if sha(grads[1]) != want_run:
         return "unclassified (suspect replay does not reproduce the run)"
-    a, b = (split(struct.unpack("<%df" % N_PARAMS, x)) for x in grads)
-    return by_delta(max(max_rel(a[name], b[name]) for name, _ in TENSORS))
+    tensors = genesis_tensors(golden)
+    a, b = (split(struct.unpack("<%df" % size(tensors), x), tensors) for x in grads)
+    return by_delta(max(max_rel(a[name], b[name]) for name, _ in tensors))
 
 
 def classify(run, golden, t, field, c, g, replay=None):
@@ -243,15 +269,17 @@ def classify(run, golden, t, field, c, g, replay=None):
     if m:
         x, y = (d["step"] if m.group(1) is None else d["step"]["shards"][int(m.group(1))] for d in (c, g))
         return by_delta(max_rel([f32(x[m.group(2)])], [f32(y[m.group(2)])]))
-    m = re.match(r"state\.tensors\[(\w+)\]\.(param|m|v)$", field)
+    m = re.match(r"state\.tensors\[([\w.]+)\]\.(param|m|v)$", field)
     if not m:
         return "unclassified (divergent tensor not retained)"
     objs = [os.path.join(d, "objects", x["state"]["object"]) for d, x in ((run, c), (golden, g))]
     if not all(os.path.exists(p) for p in objs):
         return "unclassified (state object pruned)"
-    a, b = [struct.unpack("<%df" % (3 * N_PARAMS), read(p)) for p in objs]
-    at = ("param", "m", "v").index(m.group(2)) * N_PARAMS
-    a, b = (split(x[at:at + N_PARAMS])[m.group(1)] for x in (a, b))
+    tensors = genesis_tensors(golden)
+    n = size(tensors)
+    a, b = [struct.unpack("<%df" % (3 * n), read(p)) for p in objs]
+    at = ("param", "m", "v").index(m.group(2)) * n
+    a, b = (split(x[at:at + n], tensors)[m.group(1)] for x in (a, b))
     return by_delta(max_rel(a, b))
 
 
@@ -307,6 +335,7 @@ def selftest(run, data):
 
     head = max(load_commits(run))
     k = head // 2
+    (_, first), (second, _) = genesis_tensors(run)[:2]
 
     def delete(d):
         os.unlink(commit(d, k))
@@ -319,7 +348,7 @@ def selftest(run, data):
     def flip(d):
         path = os.path.join(d, "objects", json.loads(read(commit(d, head)))["state"]["object"])
         blob = bytearray(read(path))
-        blob[4 * 2048 + 1] ^= 1  # inside b1
+        blob[4 * math.prod(first) + 1] ^= 1  # inside the second tensor
         open(path, "wb").write(blob)
 
     def samples(d):
@@ -339,7 +368,7 @@ def selftest(run, data):
     cases = [
         ("delete commit k", delete, "gap at t=%d" % k),
         ("swap two commits", swap, "parent chain broken at t=%d" % k),
-        ("flip a state byte", flip, "object hash mismatch at t=%d, tensor b1/param" % head),
+        ("flip a state byte", flip, "object hash mismatch at t=%d, tensor %s/param" % (head, second)),
         ("edit a samples hash", samples, "G2 violation at (t=%d, s=3)" % k),
         ("re-serialize with spaces", spaces, "non-canonical JSON at t=%d" % k),
         ("change genesis seed", seed, "run_id mismatch at t=0"),

@@ -1,6 +1,6 @@
 //! The only module with `unsafe`. Every public function is safe: it checks its
 //! own bounds, and AVX2 + FMA are guaranteed by the crate's compile_error gate.
-//! GEMM tile, SUM8 and exp/log are ports of research/experiments/m2_canon_kernels.
+//! SUM8 and exp/log are ports of research/experiments/m2_canon_kernels.
 
 use crate::math::{C, L, LN2_HI, LN2_LO, LOG2E, MAGIC, QNAN, SQRT_HALF_BITS};
 use std::arch::x86_64::*;
@@ -21,38 +21,37 @@ pub fn set_ftz() {
     unsafe { std::arch::asm!("ldmxcsr [{}]", in(reg) &csr, options(nostack)) };
 }
 
-/// Extends the DOT chains of a 4x16 tile of `c` (rows of length `n`) over all k.
-/// A[r][p] is `a[a0 + r * a_rs + p * a_ks]`; B is k x n, row-major.
-#[allow(clippy::too_many_arguments)]
-pub fn tile_4x16(a: &[f32], a0: usize, a_rs: usize, a_ks: usize, b: &[f32], c: &mut [f32], row: usize, j: usize, k: usize, n: usize) {
-    assert!(j + 16 <= n && (row + 3) * n + j + 16 <= c.len());
-    if k == 0 {
-        return;
-    }
-    assert!(a0 + 3 * a_rs + (k - 1) * a_ks < a.len() && (k - 1) * n + j + 16 <= b.len());
+/// GEMM micro-tile shape: 12 accumulators, 2 for B, 1 broadcast.
+pub const MR: usize = 6;
+pub const NR: usize = 16;
+
+/// Extends the DOT chains of an MR x NR tile of `c` (rows `stride` apart) by
+/// `kc` terms. `pa[p * MR + r]` is A[r][p] and `pb[p * NR + j]` is B[p][j].
+pub fn tile(pa: &[f32], pb: &[f32], c: &mut [f32], stride: usize, kc: usize) {
+    assert!(pa.len() >= MR * kc && pb.len() >= NR * kc && stride >= NR && c.len() >= (MR - 1) * stride + NR);
     // SAFETY: the asserts above bound every load and store.
-    unsafe { tile(a.as_ptr().add(a0), a_rs, a_ks, b.as_ptr().add(j), c.as_mut_ptr().add(row * n + j), k, n) }
+    unsafe { tile_v(pa.as_ptr(), pb.as_ptr(), c.as_mut_ptr(), stride, kc) }
 }
 
 #[target_feature(enable = "avx2,fma")]
-unsafe fn tile(ap: *const f32, a_rs: usize, a_ks: usize, bp: *const f32, cp: *mut f32, k: usize, n: usize) {
-    let mut acc = [[_mm256_setzero_ps(); 2]; 4];
+unsafe fn tile_v(pa: *const f32, pb: *const f32, c: *mut f32, stride: usize, kc: usize) {
+    let mut acc = [[_mm256_setzero_ps(); 2]; MR];
     for (r, row) in acc.iter_mut().enumerate() {
-        row[0] = _mm256_loadu_ps(cp.add(r * n));
-        row[1] = _mm256_loadu_ps(cp.add(r * n + 8));
+        row[0] = _mm256_loadu_ps(c.add(r * stride));
+        row[1] = _mm256_loadu_ps(c.add(r * stride + 8));
     }
-    for p in 0..k {
-        let b0 = _mm256_loadu_ps(bp.add(p * n));
-        let b1 = _mm256_loadu_ps(bp.add(p * n + 8));
+    for p in 0..kc {
+        let b0 = _mm256_loadu_ps(pb.add(p * NR));
+        let b1 = _mm256_loadu_ps(pb.add(p * NR + 8));
         for (r, row) in acc.iter_mut().enumerate() {
-            let av = _mm256_set1_ps(*ap.add(r * a_rs + p * a_ks));
+            let av = _mm256_set1_ps(*pa.add(p * MR + r));
             row[0] = _mm256_fmadd_ps(av, b0, row[0]);
             row[1] = _mm256_fmadd_ps(av, b1, row[1]);
         }
     }
     for (r, row) in acc.iter().enumerate() {
-        _mm256_storeu_ps(cp.add(r * n), row[0]);
-        _mm256_storeu_ps(cp.add(r * n + 8), row[1]);
+        _mm256_storeu_ps(c.add(r * stride), row[0]);
+        _mm256_storeu_ps(c.add(r * stride + 8), row[1]);
     }
 }
 

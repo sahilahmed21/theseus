@@ -52,6 +52,25 @@ fn gemm_full_size_cube() {
     assert_eq!(bad, 0);
 }
 
+/// Shapes past the packed block sizes (k > KC = 256, m > MC = 96), where a
+/// chain continues from one k block into the next.
+#[test]
+fn gemm_past_block_boundaries() {
+    let mut bad = 0;
+    for (m, k, n) in [(97, 257, 17), (6, 512, 16), (193, 700, 33), (100, 1025, 1), (1, 300, 250)] {
+        let (a, b) = (random(m * k, 5), random(k * n, 6));
+        for layout in LAYOUTS {
+            let want = gemm(layout, &a, &b, m, k, n, 1, Kernel::Ref);
+            for threads in [1, 3] {
+                for kernel in [Kernel::Scalar, Kernel::Avx2] {
+                    bad += differs(&want, &gemm(layout, &a, &b, m, k, n, threads, kernel)) as usize;
+                }
+            }
+        }
+    }
+    assert_eq!(bad, 0);
+}
+
 /// Each dimension over 1..=80 at every thread count, the other two at anchors.
 #[test]
 fn gemm_thread_sweep() {

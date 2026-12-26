@@ -11,6 +11,7 @@ use theseus_bits::Kernel;
 
 const USAGE: &str = "usage:
   theseus gen-data <out> --records N --seed S
+  theseus gen-data <out> --text <file,file,...> [--ctx 128]   (byte corpus for gpt)
   theseus init <run> --config cfg.json --data <file>
   theseus run <run> --config cfg.json --data <file> [--workers N | --inprocess] [--kernel scalar|avx2] [--threads n] [--keep-all-objects]
   theseus worker <run> --data <file> [--kernel scalar|avx2] [--threads n]   (internal)
@@ -64,9 +65,19 @@ fn command() -> Result<()> {
 
     match command.as_str() {
         "gen-data" => {
-            let (records, seed) = (args.number("records", None)?, args.number("seed", None)?);
-            unknown(&args)?;
-            store::write_output(&path, &format::gen_data(records, seed))?;
+            let bytes = match args.0.remove("text") {
+                Some(files) => {
+                    let ctx = args.number("ctx", Some(128))?;
+                    unknown(&args)?;
+                    format::gen_corpus(&files.split(',').collect::<Vec<_>>(), ctx)?
+                }
+                None => {
+                    let (records, seed) = (args.number("records", None)?, args.number("seed", None)?);
+                    unknown(&args)?;
+                    format::gen_data(records, seed)
+                }
+            };
+            store::write_output(&path, &bytes)?;
         }
         "init" => {
             let (config, data) = (args.take("config")?, args.take("data")?);

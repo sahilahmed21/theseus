@@ -1,7 +1,6 @@
 //! SPEC reduce, clip, LR schedule, AdamW and the non-finite test.
 
 use crate::kernels::{chain, pair, sum8};
-use crate::model::tensors;
 use crate::Kernel;
 
 /// `PAIR(g_0..g_{L-1}) / f32(tokens)`, element-wise. Only the reducer divides.
@@ -18,9 +17,14 @@ pub fn reduce(grads: Vec<Vec<f32>>, tokens: u64) -> Vec<f32> {
     sum
 }
 
-/// Global-norm clip in place. Returns `(gnorm, kappa)`.
-pub fn clip(g: &mut [f32], c: f32, kernel: Kernel) -> (f32, f32) {
-    let q = chain(tensors(g).map(|t| {
+/// Global-norm clip in place. Returns `(gnorm, kappa)`. `lens` are the element
+/// counts of the tensors of `g`, in canonical order.
+pub fn clip(g: &mut [f32], lens: &[usize], c: f32, kernel: Kernel) -> (f32, f32) {
+    assert_eq!(lens.iter().sum::<usize>(), g.len());
+    let mut rest = &g[..];
+    let q = chain(lens.iter().map(|&len| {
+        let (t, tail) = rest.split_at(len);
+        rest = tail;
         let squares: Vec<f32> = t.iter().map(|&v| v * v).collect();
         sum8(&squares, kernel)
     }));
@@ -97,7 +101,7 @@ pub fn all_finite(x: &[f32]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::N_PARAMS;
+    use crate::model::{Arch, N_PARAMS};
 
     #[test]
     fn reduce_is_pair_then_divide() {
@@ -110,8 +114,8 @@ mod tests {
     fn clip_scales_only_above_the_limit() {
         let mut g = vec![0.0; N_PARAMS];
         (g[0], g[N_PARAMS - 1]) = (3.0, 4.0);
-        assert_eq!(clip(&mut g.clone(), 10.0, Kernel::Avx2), (5.0, 1.0));
-        let (norm, kappa) = clip(&mut g, 1.0, Kernel::Scalar);
+        assert_eq!(clip(&mut g.clone(), &Arch::Mlp.lens(), 10.0, Kernel::Avx2), (5.0, 1.0));
+        let (norm, kappa) = clip(&mut g, &Arch::Mlp.lens(), 1.0, Kernel::Scalar);
         assert_eq!((norm, kappa), (5.0, 1.0 / (5.0f32 + 1e-6)));
         assert_eq!(g[0], 3.0 * kappa);
     }

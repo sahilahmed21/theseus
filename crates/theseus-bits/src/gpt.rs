@@ -4,6 +4,7 @@
 //! sample after sample. Every accumulation runs in ascending token order, the
 //! causal mask is a loop bound, and threads split samples and outputs only.
 
+use crate::data::{key, philox4x32};
 use crate::kernels::{chain, gemm, sum8, Layout};
 use crate::math::{softmax_exp, tanh_slice};
 use crate::model::softmax_ce;
@@ -338,7 +339,7 @@ impl Attn {
 
 // --- model -----------------------------------------------------------------
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Config {
     pub vocab: usize,
     pub ctx: usize,
@@ -363,6 +364,43 @@ impl Config {
     /// Canonical order: wte, wpe, the blocks, lnf. The head is wte.
     pub fn n_params(self) -> usize {
         (self.vocab + self.ctx) * self.d + self.layers * self.block_params() + self.d
+    }
+}
+
+const BLOCK_NAMES: [&str; 8] = ["ln1", "wq", "wk", "wv", "wo", "ln2", "w1", "w2"];
+
+impl Config {
+    /// (name, shape) of every tensor, in canonical order (SPEC 5.2 item 2).
+    pub fn tensors(self) -> Vec<(String, Vec<usize>)> {
+        let (d, f) = (self.d, self.d_ff);
+        let shapes: [&[usize]; 8] = [&[d], &[d, d], &[d, d], &[d, d], &[d, d], &[d], &[d, f], &[f, d]];
+        let mut out = vec![("wte".into(), vec![self.vocab, d]), ("wpe".into(), vec![self.ctx, d])];
+        for l in 0..self.layers {
+            out.extend(BLOCK_NAMES.iter().zip(shapes).map(|(name, shape)| (format!("b{l}.{name}"), shape.to_vec())));
+        }
+        out.push(("lnf".into(), vec![d]));
+        out
+    }
+
+    /// S0 (SPEC 5.2 item 12): RMSNorm gains 1; every other element uniform in
+    /// [-a, a), a = 1/sqrt(rows) for a matrix and 1/sqrt(d) for `wte`, `wpe`.
+    /// Philox counter (tensor index, element index, 0, 1), as in the MLP.
+    pub fn init_params(self, seed: u64) -> Vec<f32> {
+        let mut out = Vec::with_capacity(self.n_params());
+        for (t, (_, shape)) in self.tensors().iter().enumerate() {
+            if shape.len() == 1 {
+                out.extend(std::iter::repeat_n(1.0, shape[0]));
+                continue;
+            }
+            let fan_in = if t < 2 { self.d } else { shape[0] };
+            let a = 1.0 / (fan_in as f32).sqrt();
+            out.extend((0..shape[0] * shape[1]).map(|i| {
+                let r = philox4x32(key(seed), [t as u32, i as u32, 0, 1])[0];
+                let u = (r >> 8) as f32 / (1u32 << 24) as f32;
+                (u + u - 1.0) * a
+            }));
+        }
+        out
     }
 }
 
@@ -512,19 +550,47 @@ pub fn head(wte: &[f32], h: &[f32], targets: &[u32], d: usize, ex: Exec) -> Head
 /// Gradient, loss sum and token count of one shard. `tokens` and `targets` hold
 /// rows of `t`, samples in order. As in the MLP, nothing is divided by N here.
 pub fn shard_grad(c: Config, params: &[f32], tokens: &[u32], targets: &[u32], t: usize, ex: Exec) -> (Vec<f32>, f32, u32) {
+    shard_grad_traced(c, params, tokens, targets, t, ex, &mut |_, _| {})
+}
+
+/// `shard_grad`, reporting every op output to `op` in program order.
+#[allow(clippy::too_many_arguments)]
+pub fn shard_grad_traced(
+    c: Config,
+    params: &[f32],
+    tokens: &[u32],
+    targets: &[u32],
+    t: usize,
+    ex: Exec,
+    op: &mut dyn FnMut(&str, &[f32]),
+) -> (Vec<f32>, f32, u32) {
     assert_eq!(tokens.len(), targets.len());
     let f = run(c, params, tokens, t, ex);
+    for (l, b) in f.caches.iter().enumerate() {
+        let [q, k, v] = &b.qkv;
+        for (name, out) in [("h1", &b.h1), ("q", q), ("k", k), ("v", v), ("probs", &b.probs), ("o", &b.o), ("h2", &b.h2), ("z", &b.z), ("gelu", &b.g)] {
+            op(&format!("fwd.b{l}.{name}"), out);
+        }
+    }
+    op("fwd.lnf", &f.h);
     let (d, v, rows) = (c.d, c.vocab, tokens.len());
     let n = rows / t;
 
     let Head { losses, dwte: dhead, dh, .. } = head(f.wte, &f.h, targets, d, ex);
+    op("fwd.loss", &losses);
+    op("bwd.head.dwte", &dhead);
+    op("bwd.head.dh", &dh);
     let (mut dx, dlnf) = rmsnorm_bwd(&f.xhat, &f.s, f.lnf, &dh, ex.kernel);
     let mut dblocks = vec![Vec::new(); c.layers];
     for l in (0..c.layers).rev() {
         (dx, dblocks[l]) = block_bwd(c, f.blocks[l], &f.caches[l], &dx, n, t, ex);
+        op(&format!("bwd.b{l}.dx"), &dx);
+        op(&format!("bwd.b{l}.dparams"), &dblocks[l]);
     }
     let (demb, dwpe) = embed_bwd(tokens, t, d, &dx, v, c.ctx);
 
     let grad = [add(&dhead, &demb), dwpe, dblocks.concat(), dlnf].concat();
-    (grad, chain(losses), rows as u32)
+    let loss_sum = chain(losses);
+    op("loss_sum", &[loss_sum]);
+    (grad, loss_sum, rows as u32)
 }

@@ -1,6 +1,7 @@
 //! SPEC DOT chain (GEMM), SUM8, PAIR and CHAIN.
 
-use crate::{avx2, Kernel};
+use crate::avx2::{self, MR, NR};
+use crate::Kernel;
 
 /// Storage of the operands of an (m x k) by (k x n) product with an m x n result.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -49,16 +50,20 @@ pub fn gemm(layout: Layout, a: &[f32], b: &[f32], m: usize, k: usize, n: usize, 
     if kernel == Kernel::Ref {
         return gemm_ref(layout, a, b, m, k, n);
     }
-    // NT: repack B to k x n once. Packing moves values; it does not reorder any chain.
-    let packed: Vec<f32>;
-    let b = if layout == Layout::Nt {
-        packed = (0..k * n).map(|i| b[(i % n) * k + i / n]).collect();
-        &packed
+    // NT: the scalar path repacks B to k x n once. Packing moves values; it does
+    // not reorder any chain. The packed path reads either shape by stride.
+    let transposed: Vec<f32>;
+    let (b, b_ps, b_js) = if layout != Layout::Nt {
+        (b, n, 1)
+    } else if kernel == Kernel::Scalar {
+        transposed = (0..k * n).map(|i| b[(i % n) * k + i / n]).collect();
+        (transposed.as_slice(), n, 1)
     } else {
-        b
+        (b, 1, k)
     };
     let mut c = vec![0.0f32; m * n];
     let (rs, ks) = layout.a_strides(m, k);
+    let op = Operands { a, rs, ks, b, b_ps, b_js, n, kernel };
 
     #[cfg(feature = "inject-splitk")]
     if threads > 1 {
@@ -67,7 +72,7 @@ pub fn gemm(layout: Layout, a: &[f32], b: &[f32], m: usize, k: usize, n: usize, 
             let (k0, k1) = (part * k / threads, (part + 1) * k / threads);
             let mut partial = vec![0.0f32; m * n];
             if n > 0 && k1 > k0 {
-                rows(&a[k0 * ks..], rs, ks, &b[k0 * n..], &mut partial, 0, k1 - k0, n, kernel);
+                Operands { a: &a[k0 * ks..], b: &b[k0 * b_ps..], ..op }.rows(&mut partial, 0, k1 - k0);
             }
             c.iter_mut().zip(partial).for_each(|(c, p)| *c += p);
         }
@@ -78,44 +83,113 @@ pub fn gemm(layout: Layout, a: &[f32], b: &[f32], m: usize, k: usize, n: usize, 
         return c;
     }
     if threads == 1 {
-        rows(a, rs, ks, b, &mut c, 0, k, n, kernel);
+        op.rows(&mut c, 0, k);
         return c;
     }
     let per = m.div_ceil(threads);
     std::thread::scope(|s| {
         for (t, chunk) in c.chunks_mut(per * n).enumerate() {
-            s.spawn(move || rows(a, rs, ks, b, chunk, t * per, k, n, kernel));
+            s.spawn(move || op.rows(chunk, t * per, k));
         }
     });
     c
 }
 
-/// Computes the rows of `c`, which start at output row `r0`. `b` is k x n.
-#[allow(clippy::too_many_arguments)]
-fn rows(a: &[f32], rs: usize, ks: usize, b: &[f32], c: &mut [f32], r0: usize, k: usize, n: usize, kernel: Kernel) {
-    let rows = c.len() / n;
-    let mut i = 0;
-    while i < rows {
-        let wide = kernel == Kernel::Avx2 && i + 4 <= rows;
-        let mut j = 0;
-        if wide {
-            while j + 16 <= n {
-                avx2::tile_4x16(a, (r0 + i) * rs, rs, ks, b, c, i, j, k, n);
-                j += 16;
+/// Terms of a chain and rows of A packed per block.
+const KC: usize = 256;
+const MC: usize = 16 * MR;
+
+/// The inputs of one product: `A[i][p] = a[i * rs + p * ks]` and
+/// `B[p][j] = b[p * b_ps + j * b_js]`.
+#[derive(Clone, Copy)]
+struct Operands<'a> {
+    a: &'a [f32],
+    rs: usize,
+    ks: usize,
+    b: &'a [f32],
+    b_ps: usize,
+    b_js: usize,
+    n: usize,
+    kernel: Kernel,
+}
+
+impl Operands<'_> {
+    /// Computes the rows of `c` (zeroed), which start at output row `r0`.
+    fn rows(self, c: &mut [f32], r0: usize, k: usize) {
+        if self.kernel == Kernel::Avx2 {
+            self.rows_packed(c, r0, k);
+        } else {
+            self.rows_scalar(c, r0, k);
+        }
+    }
+
+    /// A row of chains side by side: term p of every column, then term p + 1.
+    /// Each element still sees k in ascending order. `b` is k x n here.
+    fn rows_scalar(self, c: &mut [f32], r0: usize, k: usize) {
+        let Operands { a, rs, ks, b, n, .. } = self;
+        for (r, row) in c.chunks_mut(n).enumerate() {
+            for p in 0..k {
+                let av = a[(r0 + r) * rs + p * ks];
+                row.iter_mut().zip(&b[p * n..][..n]).for_each(|(c, &bv)| *c = av.mul_add(bv, *c));
             }
         }
-        // Leftover columns (and everything for Scalar): the same chain, one element at a time.
-        let height = if wide { 4 } else { 1 };
-        for r in i..i + height {
-            for jj in j..n {
-                let mut acc = c[r * n + jj];
-                for p in 0..k {
-                    acc = a[(r0 + r) * rs + p * ks].mul_add(b[p * n + jj], acc);
+    }
+
+    /// Packed MR x NR tiles. The k blocks run in ascending order and each tile
+    /// starts from the values already in `c`, so every element is still one
+    /// chain over k: no partial sum is ever started from zero and added.
+    fn rows_packed(self, c: &mut [f32], r0: usize, k: usize) {
+        let Operands { a, rs, ks, b, b_ps, b_js, n, .. } = self;
+        let m = c.len() / n;
+        let mut pa = vec![0.0f32; MC * KC.min(k)];
+        let mut pb = vec![0.0f32; n.next_multiple_of(NR) * KC.min(k)];
+        for k0 in (0..k).step_by(KC) {
+            let kc = KC.min(k - k0);
+            // B panels of NR columns, zero-padded; the panel of column j0 starts at j0 * kc.
+            for j0 in (0..n).step_by(NR) {
+                let width = NR.min(n - j0);
+                for (p, row) in pb[j0 * kc..][..NR * kc].chunks_mut(NR).enumerate() {
+                    let at = (k0 + p) * b_ps + j0 * b_js;
+                    if b_js == 1 {
+                        row[..width].copy_from_slice(&b[at..at + width]);
+                    } else {
+                        row[..width].iter_mut().enumerate().for_each(|(j, v)| *v = b[at + j * b_js]);
+                    }
+                    row[width..].fill(0.0);
                 }
-                c[r * n + jj] = acc;
+            }
+            for i0 in (0..m).step_by(MC) {
+                let mc = MC.min(m - i0);
+                for ri in (0..mc).step_by(MR) {
+                    let height = MR.min(mc - ri);
+                    for (p, column) in pa[ri * kc..][..MR * kc].chunks_mut(MR).enumerate() {
+                        for (r, v) in column.iter_mut().enumerate() {
+                            *v = if r < height { a[(r0 + i0 + ri + r) * rs + (k0 + p) * ks] } else { 0.0 };
+                        }
+                    }
+                }
+                for j0 in (0..n).step_by(NR) {
+                    for ri in (0..mc).step_by(MR) {
+                        let (height, width) = (MR.min(mc - ri), NR.min(n - j0));
+                        let (pa, pb) = (&pa[ri * kc..], &pb[j0 * kc..]);
+                        let at = (i0 + ri) * n + j0;
+                        if height == MR && width == NR {
+                            avx2::tile(pa, pb, &mut c[at..], n, kc);
+                            continue;
+                        }
+                        // An edge tile runs on a padded copy.
+                        let mut edge = [0.0f32; MR * NR];
+                        for r in 0..height {
+                            edge[r * NR..][..width].copy_from_slice(&c[at + r * n..][..width]);
+                        }
+                        avx2::tile(pa, pb, &mut edge, NR, kc);
+                        for r in 0..height {
+                            c[at + r * n..][..width].copy_from_slice(&edge[r * NR..][..width]);
+                        }
+                    }
+                }
             }
         }
-        i += height;
     }
 }
 

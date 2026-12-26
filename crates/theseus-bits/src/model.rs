@@ -5,7 +5,7 @@
 
 use crate::kernels::{chain, gemm, sum8, Layout};
 use crate::math::{log_ref, softmax_exp, tanh_bwd, tanh_slice};
-use crate::{assert_mxcsr, data, Kernel};
+use crate::{assert_mxcsr, data, gpt, Kernel};
 
 pub const D_IN: usize = 32;
 pub const D_HIDDEN: usize = 64;
@@ -14,6 +14,48 @@ pub const D_OUT: usize = 8;
 /// (name, element count) of every tensor, in canonical order.
 pub const TENSORS: [(&str, usize); 4] = [("w1", D_IN * D_HIDDEN), ("b1", D_HIDDEN), ("w2", D_HIDDEN * D_OUT), ("b2", D_OUT)];
 pub const N_PARAMS: usize = D_IN * D_HIDDEN + D_HIDDEN + D_HIDDEN * D_OUT + D_OUT;
+
+/// The model named by R. Everything outside this crate sees it only as a list
+/// of named tensors in canonical order, one flat parameter vector and a shard
+/// gradient.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Arch {
+    Mlp,
+    Gpt(gpt::Config),
+}
+
+impl Arch {
+    /// (name, shape) of every tensor, in canonical order (SPEC 5.1, 5.2).
+    pub fn tensors(self) -> Vec<(String, Vec<usize>)> {
+        match self {
+            Arch::Mlp => {
+                let shapes = [vec![D_IN, D_HIDDEN], vec![D_HIDDEN], vec![D_HIDDEN, D_OUT], vec![D_OUT]];
+                TENSORS.iter().zip(shapes).map(|((name, _), shape)| (name.to_string(), shape)).collect()
+            }
+            Arch::Gpt(c) => c.tensors(),
+        }
+    }
+
+    /// Element counts of the tensors, in the same order.
+    pub fn lens(self) -> Vec<usize> {
+        self.tensors().iter().map(|(_, shape)| shape.iter().product()).collect()
+    }
+
+    pub fn n_params(self) -> usize {
+        match self {
+            Arch::Mlp => N_PARAMS,
+            Arch::Gpt(c) => c.n_params(),
+        }
+    }
+
+    /// The parameters of S0.
+    pub fn init(self, seed: u64) -> Vec<f32> {
+        match self {
+            Arch::Mlp => init_params(seed),
+            Arch::Gpt(c) => c.init_params(seed),
+        }
+    }
+}
 
 /// Splits a flat parameter or gradient vector into its tensors.
 pub fn tensors(flat: &[f32]) -> [&[f32]; 4] {

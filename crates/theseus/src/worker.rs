@@ -132,7 +132,7 @@ impl Worker {
         let hash = crate::sha256(&bytes);
         let commit: Option<Commit> = serde_json::from_slice(&bytes).ok();
         match commit.filter(|c| hex(&hash) == want && c.t == t && crate::is_hash(&c.state.object)) {
-            Some(c) => self.cache = Some((hash, coordinator::load_state(&self.store, &c)?)),
+            Some(c) => self.cache = Some((hash, coordinator::load_state(&self.store, self.data.arch(), &c)?)),
             None => return Err(Error::Corrupt(format!("commit {t} is not {want}"))),
         }
         fp!("w.state_loaded");
@@ -175,7 +175,7 @@ pub fn run(run_dir: &Path, data: &Path, kernel: Kernel, threads: usize) -> Resul
     assert_mxcsr();
     let store = ScratchStore::new(run_dir);
     let genesis = Genesis::parse(&crate::store::read(&store.genesis_path())?)?;
-    let data = Dataset::load(data)?;
+    let data = Dataset::load(data, genesis.model.arch()?)?;
     if data.sha256 != genesis.data.sha256 {
         return Err(Error::Refused("dataset does not match genesis.json".into()));
     }
