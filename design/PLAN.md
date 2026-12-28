@@ -214,6 +214,13 @@ Nothing else without a recorded reason.
 
 ---
 
+**Results (2026-12-29; optional items, all approved).**
+
+- **Cadence, dual execution, repair:** SPEC 6b. MLP and GPT golden heads unchanged for k in {1, 8, 32}, with and without dual execution.
+- **GPT faults:** 255 crash points and a 30-run kill campaign (k = 8, dual execution) all reached golden; only 2 of 25 coordinator kills landed in the commit window. Power-loss enumeration at k = 1 and 8 found 0 violations, on a thinned set of cuts.
+- **musl (NC-7):** golden heads reproduced under musl; musl is not a libm detector (TESTING 7b).
+- **Framework comparison:** `research/results/comparison.md`. Two silent findings without a known upstream report, below the research bar of three.
+
 ## Readiness checklist before M1 starts
 
 | Item | Status |

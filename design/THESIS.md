@@ -75,6 +75,8 @@ Honest positioning: Theseus does the fault side that the bitwise-reproducibility
 | H-E | **Refuted for commit overhead; supported for GEMM** | Commit 8% to 40% of a GPT step, above the 5% limit, on one laptop disk; the same configuration ranged 43 to over 400 ms per commit and the cause is not found, so the size of the gap is uncertain (M5b measured 47 ms, about 7%). GEMM 0.94 × OpenBLAS (limit 0.7). No whole-step comparison |
 | H-F | Supported within the M4 model | 0 violations at steps 0, 1, 62 (M4; `ci.sh` re-ran the quick set at M6); `tmp/` and `scratch/` contents are sampled |
 
+Update 2026-12-29: with `--snapshot-every 8` the commit share of a GPT step fell from 10.7% to 4.1% (medians of 5 repetitions, 4 AVX2 workers, loaded laptop; the upper quartile at k = 8 is 5.6%). H-E is still refuted at k = 1 and roughly met at k of 8 or more.
+
 No kill criterion is triggered. H-E is reported, as the criteria require.
 
 ## Not the goal
