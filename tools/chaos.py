@@ -711,15 +711,16 @@ def demo(lab, seed=1):
     p = lab.start(run, workers=4, kernel="scalar")
     killed_workers = killed_coordinators = 0
     started = time.monotonic()
-    next_kill = started + rng.uniform(0.3, 0.7)
+    # Kill at random committed steps, not at wall-clock times: a fast disk must not mean fewer kills.
+    kill_at = sorted(rng.sample(range(5, 285), 8))
     while p.poll() != 0:
         if p.returncode is not None:
             assert p.returncode == -9, open(run + ".stderr").read()[-600:]
             p = lab.start(run, workers=4, kernel="scalar")
         if changes and head_t(run) >= changes[0][0]:
             control(run, *changes.pop(0)[1:])
-        if time.monotonic() >= next_kill:
-            next_kill += rng.uniform(0.3, 0.7)
+        if kill_at and head_t(run) >= kill_at[0]:
+            kill_at.pop(0)
             victim = rng.choice([p.pid, *children(p.pid)])
             if victim == p.pid:
                 p.kill()

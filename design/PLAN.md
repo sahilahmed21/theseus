@@ -115,7 +115,7 @@ Nothing else without a recorded reason.
    - the W schedule 4 → 2 → 8 → 3;
    - all workers switch scalar → AVX2 at t = 150;
    - the coordinator kernel switches at t = 200;
-   - a random kill -9 every ~0.5 s.
+   - a random kill -9 every ~0.5 s (since 2026-12-29, 8 kills at random steps, so the count does not depend on machine speed).
 
    The head hash equals golden.
 3. **Enumerated worker failpoints.** 100% recover to golden.
