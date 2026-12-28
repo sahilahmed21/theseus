@@ -1,0 +1,1779 @@
+{
+ "unmodified_on_cpu": {
+  "rc": 1,
+  "err": "AttributeError: module 'torch._C' has no attribute '_cuda_setDevice'"
+ },
+ "a_clean_resume": {
+  "exact": 10
+ },
+ "b_save_window_s": 1.3775,
+ "b_kill_first_write": {
+  "counts": {
+   "exact": 40
+  },
+  "killed_before_save_returned": 25,
+  "rows": [
+   {
+    "i": 0,
+    "target": 20,
+    "delay_frac": 0.844,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "step-10": {
+      ".metadata": 63776,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 1,
+    "target": 20,
+    "delay_frac": 0.04,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "step-10": {
+      ".metadata": 63776,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      "__0_0.distcp": 39091
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 2,
+    "target": 20,
+    "delay_frac": 0.405,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "step-10": {
+      ".metadata": 63776,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 3,
+    "target": 20,
+    "delay_frac": 0.968,
+    "save_finished": true,
+    "verdict": "exact",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63776,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63776,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 4,
+    "target": 10,
+    "delay_frac": 0.583,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "step-10": {
+      ".metadata": 63776,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 5,
+    "target": 20,
+    "delay_frac": 0.505,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "step-10": {
+      ".metadata": 63776,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      "__0_0.distcp": 11250911
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 6,
+    "target": 10,
+    "delay_frac": 0.14,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 0,
+    "files": {
+     "step-10": {
+      "__0_0.distcp": 11264469
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 7,
+    "target": 20,
+    "delay_frac": 0.618,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "step-10": {
+      ".metadata": 63776,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata.tmp": 63776,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 8,
+    "target": 10,
+    "delay_frac": 0.987,
+    "save_finished": true,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "step-10": {
+      ".metadata": 63776,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 9,
+    "target": 10,
+    "delay_frac": 0.31,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 0,
+    "files": {
+     "step-10": {
+      "__0_0.distcp": 2315937
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 10,
+    "target": 20,
+    "delay_frac": 0.899,
+    "save_finished": true,
+    "verdict": "exact",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 11,
+    "target": 10,
+    "delay_frac": 0.472,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 0,
+    "files": {
+     "step-10": {
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 12,
+    "target": 20,
+    "delay_frac": 0.354,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "step-10": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      "__0_0.distcp": 100880
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 13,
+    "target": 10,
+    "delay_frac": 0.611,
+    "save_finished": true,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "step-10": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 14,
+    "target": 20,
+    "delay_frac": 0.967,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "step-10": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      "__0_0.distcp": 27832442
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 15,
+    "target": 20,
+    "delay_frac": 0.443,
+    "save_finished": true,
+    "verdict": "exact",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 16,
+    "target": 10,
+    "delay_frac": 0.062,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 0,
+    "files": {
+     "step-10": {
+      "__0_0.distcp": 51701
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 17,
+    "target": 20,
+    "delay_frac": 0.093,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "step-10": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      "__0_0.distcp": 217208
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 18,
+    "target": 10,
+    "delay_frac": 0.71,
+    "save_finished": true,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "step-10": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 19,
+    "target": 20,
+    "delay_frac": 0.612,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "step-10": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 20,
+    "target": 20,
+    "delay_frac": 0.244,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "step-10": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 21,
+    "target": 10,
+    "delay_frac": 0.704,
+    "save_finished": true,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "step-10": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 22,
+    "target": 10,
+    "delay_frac": 0.191,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 0,
+    "files": {
+     "step-10": {
+      "__0_0.distcp": 22316932
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 23,
+    "target": 10,
+    "delay_frac": 0.239,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 0,
+    "files": {
+     "step-10": {
+      "__0_0.distcp": 22316932
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 24,
+    "target": 20,
+    "delay_frac": 0.803,
+    "save_finished": true,
+    "verdict": "exact",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 25,
+    "target": 20,
+    "delay_frac": 0.091,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "step-10": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      "__0_0.distcp": 97097
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 26,
+    "target": 20,
+    "delay_frac": 0.875,
+    "save_finished": true,
+    "verdict": "exact",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 27,
+    "target": 20,
+    "delay_frac": 0.109,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "step-10": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      "__0_0.distcp": 12839614
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 28,
+    "target": 20,
+    "delay_frac": 0.707,
+    "save_finished": true,
+    "verdict": "exact",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 29,
+    "target": 10,
+    "delay_frac": 0.814,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 0,
+    "files": {
+     "step-10": {
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 30,
+    "target": 20,
+    "delay_frac": 0.964,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "step-10": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata.tmp": 63777,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 31,
+    "target": 20,
+    "delay_frac": 0.445,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "step-10": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 32,
+    "target": 10,
+    "delay_frac": 0.317,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 0,
+    "files": {
+     "step-10": {
+      "__0_0.distcp": 66833
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 33,
+    "target": 10,
+    "delay_frac": 0.29,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 0,
+    "files": {
+     "step-10": {
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 34,
+    "target": 10,
+    "delay_frac": 0.821,
+    "save_finished": true,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "step-10": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 35,
+    "target": 20,
+    "delay_frac": 0.613,
+    "save_finished": true,
+    "verdict": "exact",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 36,
+    "target": 10,
+    "delay_frac": 0.477,
+    "save_finished": true,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "step-10": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 37,
+    "target": 10,
+    "delay_frac": 0.679,
+    "save_finished": true,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "step-10": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 38,
+    "target": 10,
+    "delay_frac": 0.877,
+    "save_finished": true,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "step-10": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 39,
+    "target": 20,
+    "delay_frac": 0.842,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "step-10": {
+      ".metadata": 63777,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   }
+  ]
+ },
+ "b_kill_overwrite": {
+  "counts": {
+   "exact_new_run": 21,
+   "loud_fail": 18,
+   "old_checkpoint_loaded": 1
+  },
+  "killed_before_save_returned": 33,
+  "rows": [
+   {
+    "i": 0,
+    "target": 20,
+    "delay_frac": 0.838,
+    "save_finished": false,
+    "verdict": "exact_new_run",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 1,
+    "target": 20,
+    "delay_frac": 0.525,
+    "save_finished": false,
+    "verdict": "exact_new_run",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 2,
+    "target": 20,
+    "delay_frac": 0.522,
+    "save_finished": false,
+    "verdict": "exact_new_run",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 3,
+    "target": 20,
+    "delay_frac": 0.236,
+    "save_finished": false,
+    "verdict": "exact_new_run",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 4,
+    "target": 20,
+    "delay_frac": 0.215,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 22316932
+     }
+    },
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   },
+   {
+    "i": 5,
+    "target": 20,
+    "delay_frac": 0.679,
+    "save_finished": false,
+    "verdict": "exact_new_run",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 6,
+    "target": 20,
+    "delay_frac": 0.825,
+    "save_finished": true,
+    "verdict": "exact_new_run",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63778,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 7,
+    "target": 20,
+    "delay_frac": 0.419,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 18119474
+     }
+    },
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   },
+   {
+    "i": 8,
+    "target": 20,
+    "delay_frac": 0.275,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 204282
+     }
+    },
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   },
+   {
+    "i": 9,
+    "target": 20,
+    "delay_frac": 0.493,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 0
+     }
+    },
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   },
+   {
+    "i": 10,
+    "target": 20,
+    "delay_frac": 0.641,
+    "save_finished": false,
+    "verdict": "exact_new_run",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 11,
+    "target": 20,
+    "delay_frac": 0.7,
+    "save_finished": true,
+    "verdict": "exact_new_run",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63779,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 12,
+    "target": 20,
+    "delay_frac": 0.982,
+    "save_finished": true,
+    "verdict": "exact_new_run",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63779,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 13,
+    "target": 20,
+    "delay_frac": 0.357,
+    "save_finished": false,
+    "verdict": "exact_new_run",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 14,
+    "target": 20,
+    "delay_frac": 0.324,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 0
+     }
+    },
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   },
+   {
+    "i": 15,
+    "target": 20,
+    "delay_frac": 0.115,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 14945524
+     }
+    },
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   },
+   {
+    "i": 16,
+    "target": 20,
+    "delay_frac": 0.587,
+    "save_finished": true,
+    "verdict": "exact_new_run",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63779,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 17,
+    "target": 20,
+    "delay_frac": 0.335,
+    "save_finished": true,
+    "verdict": "exact_new_run",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63779,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 18,
+    "target": 20,
+    "delay_frac": 0.19,
+    "save_finished": true,
+    "verdict": "exact_new_run",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63779,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 19,
+    "target": 20,
+    "delay_frac": 0.016,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": "",
+    "reclassified": "step-20 .metadata and distcp sha256 equal run A's: harness verdict was wrong"
+   },
+   {
+    "i": 20,
+    "target": 20,
+    "delay_frac": 0.271,
+    "save_finished": false,
+    "verdict": "exact_new_run",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 21,
+    "target": 20,
+    "delay_frac": 0.705,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 0
+     }
+    },
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   },
+   {
+    "i": 22,
+    "target": 20,
+    "delay_frac": 0.372,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 5993838
+     }
+    },
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   },
+   {
+    "i": 23,
+    "target": 20,
+    "delay_frac": 0.17,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 16519965
+     }
+    },
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   },
+   {
+    "i": 24,
+    "target": 20,
+    "delay_frac": 0.426,
+    "save_finished": false,
+    "verdict": "exact_new_run",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 25,
+    "target": 20,
+    "delay_frac": 0.062,
+    "save_finished": false,
+    "verdict": "exact_new_run",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 26,
+    "target": 20,
+    "delay_frac": 0.783,
+    "save_finished": false,
+    "verdict": "exact_new_run",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 27,
+    "target": 20,
+    "delay_frac": 0.855,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 0
+     }
+    },
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   },
+   {
+    "i": 28,
+    "target": 20,
+    "delay_frac": 0.219,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 0
+     }
+    },
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   },
+   {
+    "i": 29,
+    "target": 20,
+    "delay_frac": 0.817,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 26481
+     }
+    },
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   },
+   {
+    "i": 30,
+    "target": 20,
+    "delay_frac": 0.634,
+    "save_finished": false,
+    "verdict": "exact_new_run",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 31,
+    "target": 20,
+    "delay_frac": 0.937,
+    "save_finished": true,
+    "verdict": "exact_new_run",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63779,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 32,
+    "target": 20,
+    "delay_frac": 0.602,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 22316932
+     }
+    },
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   },
+   {
+    "i": 33,
+    "target": 20,
+    "delay_frac": 0.074,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 2315937
+     }
+    },
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   },
+   {
+    "i": 34,
+    "target": 20,
+    "delay_frac": 0.124,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 31254425
+     }
+    },
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   },
+   {
+    "i": 35,
+    "target": 20,
+    "delay_frac": 0.189,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 22316932
+     }
+    },
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   },
+   {
+    "i": 36,
+    "target": 20,
+    "delay_frac": 0.83,
+    "save_finished": false,
+    "verdict": "exact_new_run",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 37,
+    "target": 20,
+    "delay_frac": 0.12,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 20218203
+     }
+    },
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   },
+   {
+    "i": 38,
+    "target": 20,
+    "delay_frac": 0.092,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 18874368
+     }
+    },
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   },
+   {
+    "i": 39,
+    "target": 20,
+    "delay_frac": 0.834,
+    "save_finished": false,
+    "verdict": "exact_new_run",
+    "start": 20,
+    "files": {
+     "step-10": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     },
+     "step-20": {
+      ".metadata": 63775,
+      "__0_0.distcp": 33355755
+     }
+    },
+    "err": ""
+   }
+  ]
+ },
+ "c_changed": {
+  "tokens64_to_128": [
+   {
+    "rc": 0,
+    "start_step": 10,
+    "err": "",
+    "warns": [
+     "WARNING:torchtitan.components.checkpointer.base:initial_load_model_only=True has no effect without an initial_load_path.",
+     "e2fb705e44c/target/compare-runs/titan/c_tokens64_to_128_0/assets_r0/model.safetensors.index.json.                     Defaulting to saving a single safetensors file if checkpoint is saved in HF format"
+    ],
+    "consumed_before": 10,
+    "resumed_at": 10,
+    "skipped": 0,
+    "repeated": 0,
+    "samples_after": 20,
+    "final_equals_uninterrupted": true
+   },
+   {
+    "rc": 0,
+    "start_step": 10,
+    "err": "",
+    "warns": [
+     "WARNING:torchtitan.components.checkpointer.base:initial_load_model_only=True has no effect without an initial_load_path.",
+     "e2fb705e44c/target/compare-runs/titan/c_tokens64_to_128_1/assets_r0/model.safetensors.index.json.                     Defaulting to saving a single safetensors file if checkpoint is saved in HF format"
+    ],
+    "consumed_before": 10,
+    "resumed_at": 10,
+    "skipped": 0,
+    "repeated": 0,
+    "samples_after": 20,
+    "final_equals_uninterrupted": true
+   }
+  ],
+  "tokens64_to_32": [
+   {
+    "rc": 0,
+    "start_step": 10,
+    "err": "",
+    "warns": [
+     "WARNING:torchtitan.components.checkpointer.base:initial_load_model_only=True has no effect without an initial_load_path.",
+     "ce2fb705e44c/target/compare-runs/titan/c_tokens64_to_32_0/assets_r0/model.safetensors.index.json.                     Defaulting to saving a single safetensors file if checkpoint is saved in HF format"
+    ],
+    "consumed_before": 10,
+    "resumed_at": 10,
+    "skipped": 0,
+    "repeated": 0,
+    "samples_after": 20,
+    "final_equals_uninterrupted": true
+   },
+   {
+    "rc": 0,
+    "start_step": 10,
+    "err": "",
+    "warns": [
+     "WARNING:torchtitan.components.checkpointer.base:initial_load_model_only=True has no effect without an initial_load_path.",
+     "ce2fb705e44c/target/compare-runs/titan/c_tokens64_to_32_1/assets_r0/model.safetensors.index.json.                     Defaulting to saving a single safetensors file if checkpoint is saved in HF format"
+    ],
+    "consumed_before": 10,
+    "resumed_at": 10,
+    "skipped": 0,
+    "repeated": 0,
+    "samples_after": 20,
+    "final_equals_uninterrupted": true
+   }
+  ],
+  "ga1_to_2": [
+   {
+    "rc": 0,
+    "start_step": 10,
+    "err": "",
+    "warns": [
+     "2-432ace2fb705e44c/target/compare-runs/titan/c_ga1_to_2_0/assets_r0/model.safetensors.index.json.                     Defaulting to saving a single safetensors file if checkpoint is saved in HF format",
+     "WARNING:torchtitan.components.checkpointer.base:initial_load_model_only=True has no effect without an initial_load_path."
+    ],
+    "consumed_before": 10,
+    "resumed_at": 10,
+    "skipped": 0,
+    "repeated": 0,
+    "samples_after": 40,
+    "final_equals_uninterrupted": false
+   },
+   {
+    "rc": 0,
+    "start_step": 10,
+    "err": "",
+    "warns": [
+     "2-432ace2fb705e44c/target/compare-runs/titan/c_ga1_to_2_1/assets_r0/model.safetensors.index.json.                     Defaulting to saving a single safetensors file if checkpoint is saved in HF format",
+     "WARNING:torchtitan.components.checkpointer.base:initial_load_model_only=True has no effect without an initial_load_path."
+    ],
+    "consumed_before": 10,
+    "resumed_at": 10,
+    "skipped": 0,
+    "repeated": 0,
+    "samples_after": 40,
+    "final_equals_uninterrupted": false
+   }
+  ],
+  "prefetch2_to_8": [
+   {
+    "rc": 0,
+    "start_step": 10,
+    "err": "",
+    "warns": [
+     "WARNING:torchtitan.components.checkpointer.base:initial_load_model_only=True has no effect without an initial_load_path.",
+     "ce2fb705e44c/target/compare-runs/titan/c_prefetch2_to_8_0/assets_r0/model.safetensors.index.json.                     Defaulting to saving a single safetensors file if checkpoint is saved in HF format"
+    ],
+    "consumed_before": 10,
+    "resumed_at": 10,
+    "skipped": 0,
+    "repeated": 0,
+    "samples_after": 20,
+    "final_equals_uninterrupted": true
+   },
+   {
+    "rc": 0,
+    "start_step": 10,
+    "err": "",
+    "warns": [
+     "WARNING:torchtitan.components.checkpointer.base:initial_load_model_only=True has no effect without an initial_load_path.",
+     "ce2fb705e44c/target/compare-runs/titan/c_prefetch2_to_8_1/assets_r0/model.safetensors.index.json.                     Defaulting to saving a single safetensors file if checkpoint is saved in HF format"
+    ],
+    "consumed_before": 10,
+    "resumed_at": 10,
+    "skipped": 0,
+    "repeated": 0,
+    "samples_after": 20,
+    "final_equals_uninterrupted": true
+   }
+  ],
+  "lr1e-3_to_5e-2": [
+   {
+    "rc": 0,
+    "start_step": 10,
+    "err": "",
+    "warns": [
+     "WARNING:torchtitan.components.checkpointer.base:initial_load_model_only=True has no effect without an initial_load_path.",
+     "ce2fb705e44c/target/compare-runs/titan/c_lr1e-3_to_5e-2_0/assets_r0/model.safetensors.index.json.                     Defaulting to saving a single safetensors file if checkpoint is saved in HF format"
+    ],
+    "consumed_before": 10,
+    "resumed_at": 10,
+    "skipped": 0,
+    "repeated": 0,
+    "samples_after": 20,
+    "final_equals_uninterrupted": false
+   },
+   {
+    "rc": 0,
+    "start_step": 10,
+    "err": "",
+    "warns": [
+     "WARNING:torchtitan.components.checkpointer.base:initial_load_model_only=True has no effect without an initial_load_path.",
+     "ce2fb705e44c/target/compare-runs/titan/c_lr1e-3_to_5e-2_1/assets_r0/model.safetensors.index.json.                     Defaulting to saving a single safetensors file if checkpoint is saved in HF format"
+    ],
+    "consumed_before": 10,
+    "resumed_at": 10,
+    "skipped": 0,
+    "repeated": 0,
+    "samples_after": 20,
+    "final_equals_uninterrupted": false
+   }
+  ],
+  "world1_to_2": [
+   {
+    "rc": 1,
+    "start_step": null,
+    "err": "[rank1]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([1])",
+    "warns": [
+     "32ace2fb705e44c/target/compare-runs/titan/c_world1_to_2_0/assets_r0/model.safetensors.index.json.                     Defaulting to saving a single safetensors file if checkpoint is saved in HF format",
+     "32ace2fb705e44c/target/compare-runs/titan/c_world1_to_2_0/assets_r1/model.safetensors.index.json.                     Defaulting to saving a single safetensors file if checkpoint is saved in HF format",
+     "WARNING:torchtitan.components.checkpointer.base:initial_load_model_only=True has no effect without an initial_load_path."
+    ]
+   },
+   {
+    "rc": 1,
+    "start_step": null,
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([1])",
+    "warns": [
+     "32ace2fb705e44c/target/compare-runs/titan/c_world1_to_2_1/assets_r0/model.safetensors.index.json.                     Defaulting to saving a single safetensors file if checkpoint is saved in HF format",
+     "32ace2fb705e44c/target/compare-runs/titan/c_world1_to_2_1/assets_r1/model.safetensors.index.json.                     Defaulting to saving a single safetensors file if checkpoint is saved in HF format",
+     "WARNING:torchtitan.components.checkpointer.base:initial_load_model_only=True has no effect without an initial_load_path."
+    ]
+   }
+  ],
+  "world2_to_1": [
+   {
+    "rc": 1,
+    "start_step": null,
+    "err": "[rank0]: ValueError: cannot resume after changing the effective data-parallel degree",
+    "warns": [
+     "32ace2fb705e44c/target/compare-runs/titan/c_world2_to_1_0/assets_r0/model.safetensors.index.json.                     Defaulting to saving a single safetensors file if checkpoint is saved in HF format",
+     "WARNING:torchtitan.components.checkpointer.base:initial_load_model_only=True has no effect without an initial_load_path."
+    ]
+   },
+   {
+    "rc": 1,
+    "start_step": null,
+    "err": "[rank0]: ValueError: cannot resume after changing the effective data-parallel degree",
+    "warns": [
+     "32ace2fb705e44c/target/compare-runs/titan/c_world2_to_1_1/assets_r0/model.safetensors.index.json.                     Defaulting to saving a single safetensors file if checkpoint is saved in HF format",
+     "WARNING:torchtitan.components.checkpointer.base:initial_load_model_only=True has no effect without an initial_load_path."
+    ]
+   }
+  ]
+ },
+ "c_extend_from_model_only_final": [
+  {
+   "rc": 0,
+   "start_step": 20,
+   "err": "",
+   "warns": [
+    "1c1f2-432ace2fb705e44c/target/compare-runs/titan/extend_0/assets_r0/model.safetensors.index.json.                     Defaulting to saving a single safetensors file if checkpoint is saved in HF format",
+    "WARNING:torchtitan.components.checkpointer.base:initial_load_model_only=True has no effect without an initial_load_path."
+   ],
+   "steps_logged": 20
+  },
+  {
+   "rc": 0,
+   "start_step": 20,
+   "err": "",
+   "warns": [
+    "1c1f2-432ace2fb705e44c/target/compare-runs/titan/extend_1/assets_r0/model.safetensors.index.json.                     Defaulting to saving a single safetensors file if checkpoint is saved in HF format",
+    "WARNING:torchtitan.components.checkpointer.base:initial_load_model_only=True has no effect without an initial_load_path."
+   ],
+   "steps_logged": 20
+  }
+ ],
+ "d_torn": {
+  "step-20/.metadata:truncate": [
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "_pickle.UnpicklingError: pickle data was truncated"
+   },
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "_pickle.UnpicklingError: pickle data was truncated"
+   }
+  ],
+  "step-20/.metadata:delete": [
+   {
+    "verdict": "exact",
+    "start": 10,
+    "err": ""
+   },
+   {
+    "verdict": "exact",
+    "start": 10,
+    "err": ""
+   }
+  ],
+  "step-20/__0_0.distcp:truncate": [
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   },
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   }
+  ],
+  "step-20/__0_0.distcp:delete": [
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   },
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   }
+  ],
+  "step-10/.metadata:truncate": [
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "_pickle.UnpicklingError: pickle data was truncated"
+   },
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "_pickle.UnpicklingError: pickle data was truncated"
+   }
+  ],
+  "step-10/.metadata:delete": [
+   {
+    "verdict": "exact",
+    "start": 0,
+    "err": ""
+   },
+   {
+    "verdict": "exact",
+    "start": 0,
+    "err": ""
+   }
+  ],
+  "step-10/__0_0.distcp:truncate": [
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   },
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   }
+  ],
+  "step-10/__0_0.distcp:delete": [
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   },
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "[rank0]: torch.distributed.checkpoint.api.CheckpointException: CheckpointException ranks:dict_keys([0])"
+   }
+  ]
+ }
+}

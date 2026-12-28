@@ -1,0 +1,38 @@
+{
+ "async_quorum=True,init_sync=True": {
+  "counts": {
+   "silent_divergence": 30
+  },
+  "with_2_participants_at_step_1": 30,
+  "step_1_hashes": {
+   "cad097f0a8c6dff7": 30
+  }
+ },
+ "async_quorum=True,init_sync=False": {
+  "counts": {
+   "exact": 30
+  },
+  "with_2_participants_at_step_1": 30,
+  "step_1_hashes": {
+   "cd39eebb6bc14c78": 30
+  }
+ },
+ "async_quorum=False,init_sync=True": {
+  "counts": {
+   "exact": 30
+  },
+  "with_2_participants_at_step_1": 30,
+  "step_1_hashes": {
+   "cd39eebb6bc14c78": 30
+  }
+ },
+ "async_quorum=False,init_sync=False": {
+  "counts": {
+   "exact": 30
+  },
+  "with_2_participants_at_step_1": 30,
+  "step_1_hashes": {
+   "cd39eebb6bc14c78": 30
+  }
+ }
+}

@@ -1,0 +1,57 @@
+{
+ "tokens_consumed_before_resume": 640,
+ "tokens64_to_64": [
+  {
+   "rc": 0,
+   "start_step": 10,
+   "resumed_at_token": 640,
+   "tokens_skipped": 0,
+   "contiguous_after": true,
+   "err": ""
+  },
+  {
+   "rc": 0,
+   "start_step": 10,
+   "resumed_at_token": 640,
+   "tokens_skipped": 0,
+   "contiguous_after": true,
+   "err": ""
+  }
+ ],
+ "tokens64_to_128": [
+  {
+   "rc": 0,
+   "start_step": 10,
+   "resumed_at_token": 704,
+   "tokens_skipped": 64,
+   "contiguous_after": true,
+   "err": ""
+  },
+  {
+   "rc": 0,
+   "start_step": 10,
+   "resumed_at_token": 704,
+   "tokens_skipped": 64,
+   "contiguous_after": true,
+   "err": ""
+  }
+ ],
+ "tokens64_to_32": [
+  {
+   "rc": 0,
+   "start_step": 10,
+   "resumed_at_token": 608,
+   "tokens_skipped": -32,
+   "contiguous_after": true,
+   "err": ""
+  },
+  {
+   "rc": 0,
+   "start_step": 10,
+   "resumed_at_token": 608,
+   "tokens_skipped": -32,
+   "contiguous_after": true,
+   "err": ""
+  }
+ ]
+}

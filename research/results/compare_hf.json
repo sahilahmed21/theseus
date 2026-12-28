@@ -1,0 +1,5148 @@
+{
+ "a_clean_resume": {
+  "exact": 10
+ },
+ "b_save_window_s": 0.0228,
+ "b_kill_first_write": {
+  "counts": {
+   "loud_fail": 96,
+   "exact": 4
+  },
+  "killed_before_save_returned": 98,
+  "rows": [
+   {
+    "i": 0,
+    "target": 20,
+    "delay_frac": 0.844,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 4194304,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_0/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 1,
+    "target": 20,
+    "delay_frac": 0.04,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {}
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_1/ck/checkpoint-20"
+   },
+   {
+    "i": 2,
+    "target": 20,
+    "delay_frac": 0.405,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 4328000,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_2/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 3,
+    "target": 20,
+    "delay_frac": 0.968,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "scheduler.pt": 0,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_3/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 4,
+    "target": 10,
+    "delay_frac": 0.583,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_4/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 5,
+    "target": 20,
+    "delay_frac": 0.505,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 4328000,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_5/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 6,
+    "target": 10,
+    "delay_frac": 0.14,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      ".tmptBIdyW": 0
+     }
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_6/ck/checkpoint-10"
+   },
+   {
+    "i": 7,
+    "target": 20,
+    "delay_frac": 0.618,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 0,
+      "scheduler.pt": 1465,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_7/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 8,
+    "target": 10,
+    "delay_frac": 0.987,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_8/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 9,
+    "target": 10,
+    "delay_frac": 0.31,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      ".tmpP2URgW": 4284928
+     }
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_9/ck/checkpoint-10"
+   },
+   {
+    "i": 10,
+    "target": 20,
+    "delay_frac": 0.899,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8539072,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_10/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 11,
+    "target": 10,
+    "delay_frac": 0.472,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_11/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 12,
+    "target": 20,
+    "delay_frac": 0.354,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_12/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 13,
+    "target": 10,
+    "delay_frac": 0.611,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      ".tmpcxiXpM": 4284928
+     }
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_13/ck/checkpoint-10"
+   },
+   {
+    "i": 14,
+    "target": 20,
+    "delay_frac": 0.967,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 4328000,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_14/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 15,
+    "target": 20,
+    "delay_frac": 0.443,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {}
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_15/ck/checkpoint-20"
+   },
+   {
+    "i": 16,
+    "target": 10,
+    "delay_frac": 0.062,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {}
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_16/ck/checkpoint-10"
+   },
+   {
+    "i": 17,
+    "target": 20,
+    "delay_frac": 0.093,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 18,
+    "target": 10,
+    "delay_frac": 0.71,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      ".tmprokByr": 4284928
+     }
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_18/ck/checkpoint-10"
+   },
+   {
+    "i": 19,
+    "target": 20,
+    "delay_frac": 0.612,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 4328000,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_19/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 20,
+    "target": 20,
+    "delay_frac": 0.244,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_20/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 21,
+    "target": 10,
+    "delay_frac": 0.704,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "training_args.bin": 4096
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_21/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 22,
+    "target": 10,
+    "delay_frac": 0.191,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {}
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_22/ck/checkpoint-10"
+   },
+   {
+    "i": 23,
+    "target": 10,
+    "delay_frac": 0.239,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {}
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_23/ck/checkpoint-10"
+   },
+   {
+    "i": 24,
+    "target": 20,
+    "delay_frac": 0.803,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8388608,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_24/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 25,
+    "target": 20,
+    "delay_frac": 0.091,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "training_args.bin": 0
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_25/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 26,
+    "target": 20,
+    "delay_frac": 0.875,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8539072,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_26/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 27,
+    "target": 20,
+    "delay_frac": 0.109,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmpx2LBcp": 4284928
+     }
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_27/ck/checkpoint-20"
+   },
+   {
+    "i": 28,
+    "target": 20,
+    "delay_frac": 0.707,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 4328000,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_28/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 29,
+    "target": 10,
+    "delay_frac": 0.814,
+    "save_finished": true,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 30,
+    "target": 20,
+    "delay_frac": 0.964,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 8195,
+      "scheduler.pt": 1465,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_30/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 31,
+    "target": 20,
+    "delay_frac": 0.445,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 2097152,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_31/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 32,
+    "target": 10,
+    "delay_frac": 0.317,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      ".tmpgwya3Q": 4284928
+     }
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_32/ck/checkpoint-10"
+   },
+   {
+    "i": 33,
+    "target": 10,
+    "delay_frac": 0.29,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      ".tmp14MJzE": 4284928
+     }
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_33/ck/checkpoint-10"
+   },
+   {
+    "i": 34,
+    "target": 10,
+    "delay_frac": 0.821,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 4194304,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_34/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 35,
+    "target": 20,
+    "delay_frac": 0.613,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 4328000,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_35/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 36,
+    "target": 10,
+    "delay_frac": 0.477,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      ".tmpJaYOGO": 4284928
+     }
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_36/ck/checkpoint-10"
+   },
+   {
+    "i": 37,
+    "target": 10,
+    "delay_frac": 0.679,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 524288,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_37/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 38,
+    "target": 10,
+    "delay_frac": 0.877,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 0,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_38/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 39,
+    "target": 20,
+    "delay_frac": 0.842,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 4328000,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_39/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 40,
+    "target": 20,
+    "delay_frac": 0.838,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 133440,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_40/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 41,
+    "target": 10,
+    "delay_frac": 0.522,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 133440,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_41/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 42,
+    "target": 20,
+    "delay_frac": 0.849,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 1048576,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_42/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 43,
+    "target": 20,
+    "delay_frac": 0.58,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 0,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_43/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 44,
+    "target": 20,
+    "delay_frac": 0.493,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 0,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_44/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 45,
+    "target": 10,
+    "delay_frac": 0.082,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {}
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_45/ck/checkpoint-10"
+   },
+   {
+    "i": 46,
+    "target": 20,
+    "delay_frac": 0.486,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 4194304,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_46/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 47,
+    "target": 10,
+    "delay_frac": 0.845,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 67776,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_47/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 48,
+    "target": 20,
+    "delay_frac": 0.016,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {}
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_48/ck/checkpoint-20"
+   },
+   {
+    "i": 49,
+    "target": 10,
+    "delay_frac": 0.117,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {}
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_49/ck/checkpoint-10"
+   },
+   {
+    "i": 50,
+    "target": 10,
+    "delay_frac": 0.372,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_50/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 51,
+    "target": 10,
+    "delay_frac": 0.333,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_51/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 52,
+    "target": 10,
+    "delay_frac": 0.101,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_52/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 53,
+    "target": 10,
+    "delay_frac": 0.855,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 4328000,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_53/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 54,
+    "target": 10,
+    "delay_frac": 0.045,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {}
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_54/ck/checkpoint-10"
+   },
+   {
+    "i": 55,
+    "target": 10,
+    "delay_frac": 0.027,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {}
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_55/ck/checkpoint-10"
+   },
+   {
+    "i": 56,
+    "target": 10,
+    "delay_frac": 0.606,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {}
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_56/ck/checkpoint-10"
+   },
+   {
+    "i": 57,
+    "target": 20,
+    "delay_frac": 0.391,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmpwd8Z0w": 4284928
+     }
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_57/ck/checkpoint-20"
+   },
+   {
+    "i": 58,
+    "target": 10,
+    "delay_frac": 0.834,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_58/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 59,
+    "target": 10,
+    "delay_frac": 0.036,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {}
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_59/ck/checkpoint-10"
+   },
+   {
+    "i": 60,
+    "target": 10,
+    "delay_frac": 0.195,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {}
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_60/ck/checkpoint-10"
+   },
+   {
+    "i": 61,
+    "target": 20,
+    "delay_frac": 0.718,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmp5qUvGl": 0
+     }
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_61/ck/checkpoint-20"
+   },
+   {
+    "i": 62,
+    "target": 10,
+    "delay_frac": 0.211,
+    "save_finished": false,
+    "verdict": "exact",
+    "start": 10,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 63,
+    "target": 10,
+    "delay_frac": 0.937,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 4194304,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_63/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 64,
+    "target": 10,
+    "delay_frac": 0.544,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 0,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_64/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 65,
+    "target": 10,
+    "delay_frac": 0.836,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 4194304,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_65/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 66,
+    "target": 20,
+    "delay_frac": 0.221,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmpVKiC9g": 4284928
+     }
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_66/ck/checkpoint-20"
+   },
+   {
+    "i": 67,
+    "target": 10,
+    "delay_frac": 0.35,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      ".tmp6la8y3": 4284928
+     }
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_67/ck/checkpoint-10"
+   },
+   {
+    "i": 68,
+    "target": 20,
+    "delay_frac": 0.061,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {}
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_68/ck/checkpoint-20"
+   },
+   {
+    "i": 69,
+    "target": 10,
+    "delay_frac": 0.039,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {}
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_69/ck/checkpoint-10"
+   },
+   {
+    "i": 70,
+    "target": 20,
+    "delay_frac": 0.699,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 133440,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_70/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 71,
+    "target": 20,
+    "delay_frac": 0.199,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmphgygDh": 4284928
+     }
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_71/ck/checkpoint-20"
+   },
+   {
+    "i": 72,
+    "target": 20,
+    "delay_frac": 0.904,
+    "save_finished": true,
+    "verdict": "exact",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 73,
+    "target": 10,
+    "delay_frac": 0.838,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 4328000,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_73/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 74,
+    "target": 10,
+    "delay_frac": 0.698,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 1048576,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_74/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 75,
+    "target": 10,
+    "delay_frac": 0.967,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_75/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 76,
+    "target": 10,
+    "delay_frac": 0.789,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 4194304,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_76/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 77,
+    "target": 20,
+    "delay_frac": 0.845,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 0,
+      "scheduler.pt": 1465,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_77/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 78,
+    "target": 10,
+    "delay_frac": 0.529,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_78/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 79,
+    "target": 20,
+    "delay_frac": 0.597,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmpxqkH1C": 4284928
+     }
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_79/ck/checkpoint-20"
+   },
+   {
+    "i": 80,
+    "target": 10,
+    "delay_frac": 0.666,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      ".tmpZsl0eC": 4284928
+     }
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_80/ck/checkpoint-10"
+   },
+   {
+    "i": 81,
+    "target": 20,
+    "delay_frac": 0.472,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 133440,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_81/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 82,
+    "target": 20,
+    "delay_frac": 0.9,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8519680,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_82/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 83,
+    "target": 20,
+    "delay_frac": 0.649,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 0,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_83/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 84,
+    "target": 20,
+    "delay_frac": 0.838,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 4194304,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_84/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 85,
+    "target": 10,
+    "delay_frac": 0.153,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {}
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_85/ck/checkpoint-10"
+   },
+   {
+    "i": 86,
+    "target": 10,
+    "delay_frac": 0.458,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_86/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 87,
+    "target": 10,
+    "delay_frac": 0.336,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_87/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 88,
+    "target": 10,
+    "delay_frac": 0.544,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "training_args.bin": 0
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_88/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 89,
+    "target": 20,
+    "delay_frac": 0.24,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmp2qzqaP": 4284928
+     }
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_89/ck/checkpoint-20"
+   },
+   {
+    "i": 90,
+    "target": 20,
+    "delay_frac": 0.352,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 133440,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_90/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 91,
+    "target": 10,
+    "delay_frac": 0.673,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 4194304,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_91/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 92,
+    "target": 20,
+    "delay_frac": 0.716,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 3145728,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_92/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 93,
+    "target": 10,
+    "delay_frac": 0.748,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_93/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 94,
+    "target": 10,
+    "delay_frac": 0.002,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {},
+    "err": "ValueError: No valid checkpoint found in output directory (./target/compare-runs/hf/kill_94/ck)"
+   },
+   {
+    "i": 95,
+    "target": 10,
+    "delay_frac": 0.699,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 0,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_95/ck/checkpoint-10/trainer_state.json'"
+   },
+   {
+    "i": 96,
+    "target": 20,
+    "delay_frac": 0.239,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 0,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_96/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 97,
+    "target": 20,
+    "delay_frac": 0.379,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 0,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_97/ck/checkpoint-20/trainer_state.json'"
+   },
+   {
+    "i": 98,
+    "target": 20,
+    "delay_frac": 0.032,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {}
+    },
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/kill_98/ck/checkpoint-20"
+   },
+   {
+    "i": 99,
+    "target": 10,
+    "delay_frac": 0.772,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 133440,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/kill_99/ck/checkpoint-10/trainer_state.json'"
+   }
+  ]
+ },
+ "b_kill_overwrite": {
+  "counts": {
+   "old_checkpoint_loaded": 45,
+   "loud_fail": 25,
+   "silent_divergence": 30
+  },
+  "killed_before_save_returned": 100,
+  "rows": [
+   {
+    "i": 0,
+    "target": 20,
+    "delay_frac": 0.166,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmpk88Oxc": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 1,
+    "target": 20,
+    "delay_frac": 0.064,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 2,
+    "target": 20,
+    "delay_frac": 0.702,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 0,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "_pickle.UnpicklingError: Cannot use ``weights_only=True`` with a checkpoint that is not in the zipfile format, such as one saved before PyTorch 1.6 or with ``_use_new_zipfile_serialization=False``. If the file is from a trusted source, load it with ``weights_only=False`` and re-save it with ``torch."
+   },
+   {
+    "i": 3,
+    "target": 20,
+    "delay_frac": 0.446,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmp4zqfeV": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 4,
+    "target": 20,
+    "delay_frac": 0.885,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 5,
+    "target": 20,
+    "delay_frac": 0.908,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 133440,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "RuntimeError: PytorchStreamReader failed reading zip archive: failed finding central directory. This is an internal miniz error. If you are seeing this error, there is a high likelihood that your checkpoint file is corrupted. This can happen if the checkpoint was not saved properly, was transferred "
+   },
+   {
+    "i": 6,
+    "target": 20,
+    "delay_frac": 0.604,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 0,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "_pickle.UnpicklingError: Cannot use ``weights_only=True`` with a checkpoint that is not in the zipfile format, such as one saved before PyTorch 1.6 or with ``_use_new_zipfile_serialization=False``. If the file is from a trusted source, load it with ``weights_only=False`` and re-save it with ``torch."
+   },
+   {
+    "i": 7,
+    "target": 20,
+    "delay_frac": 0.0,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 8,
+    "target": 20,
+    "delay_frac": 0.039,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 9,
+    "target": 20,
+    "delay_frac": 0.326,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmp4n1ZIb": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 10,
+    "target": 20,
+    "delay_frac": 0.838,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 133440,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "RuntimeError: PytorchStreamReader failed reading zip archive: failed finding central directory. This is an internal miniz error. If you are seeing this error, there is a high likelihood that your checkpoint file is corrupted. This can happen if the checkpoint was not saved properly, was transferred "
+   },
+   {
+    "i": 11,
+    "target": 20,
+    "delay_frac": 0.05,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 12,
+    "target": 20,
+    "delay_frac": 0.823,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 13,
+    "target": 20,
+    "delay_frac": 0.974,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmpUtb4Gq": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 14,
+    "target": 20,
+    "delay_frac": 0.415,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmpPGbhSB": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 15,
+    "target": 20,
+    "delay_frac": 0.549,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 16,
+    "target": 20,
+    "delay_frac": 0.963,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 0,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "_pickle.UnpicklingError: Cannot use ``weights_only=True`` with a checkpoint that is not in the zipfile format, such as one saved before PyTorch 1.6 or with ``_use_new_zipfile_serialization=False``. If the file is from a trusted source, load it with ``weights_only=False`` and re-save it with ``torch."
+   },
+   {
+    "i": 17,
+    "target": 20,
+    "delay_frac": 0.979,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 2097152,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "RuntimeError: PytorchStreamReader failed reading zip archive: failed finding central directory. This is an internal miniz error. If you are seeing this error, there is a high likelihood that your checkpoint file is corrupted. This can happen if the checkpoint was not saved properly, was transferred "
+   },
+   {
+    "i": 18,
+    "target": 20,
+    "delay_frac": 0.837,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8388608,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "RuntimeError: PytorchStreamReader failed reading zip archive: failed finding central directory. This is an internal miniz error. If you are seeing this error, there is a high likelihood that your checkpoint file is corrupted. This can happen if the checkpoint was not saved properly, was transferred "
+   },
+   {
+    "i": 19,
+    "target": 20,
+    "delay_frac": 0.131,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmpZZGkhf": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 20,
+    "target": 20,
+    "delay_frac": 0.015,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 21,
+    "target": 20,
+    "delay_frac": 0.95,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 22,
+    "target": 20,
+    "delay_frac": 0.417,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmpEilKQX": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 23,
+    "target": 20,
+    "delay_frac": 0.003,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 24,
+    "target": 20,
+    "delay_frac": 0.014,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 25,
+    "target": 20,
+    "delay_frac": 0.755,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 4328000,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "RuntimeError: PytorchStreamReader failed reading zip archive: failed finding central directory. This is an internal miniz error. If you are seeing this error, there is a high likelihood that your checkpoint file is corrupted. This can happen if the checkpoint was not saved properly, was transferred "
+   },
+   {
+    "i": 26,
+    "target": 20,
+    "delay_frac": 0.98,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 27,
+    "target": 20,
+    "delay_frac": 0.676,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 4328000,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "RuntimeError: PytorchStreamReader failed reading zip archive: failed finding central directory. This is an internal miniz error. If you are seeing this error, there is a high likelihood that your checkpoint file is corrupted. This can happen if the checkpoint was not saved properly, was transferred "
+   },
+   {
+    "i": 28,
+    "target": 20,
+    "delay_frac": 0.612,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 0,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "_pickle.UnpicklingError: Cannot use ``weights_only=True`` with a checkpoint that is not in the zipfile format, such as one saved before PyTorch 1.6 or with ``_use_new_zipfile_serialization=False``. If the file is from a trusted source, load it with ``weights_only=False`` and re-save it with ``torch."
+   },
+   {
+    "i": 29,
+    "target": 20,
+    "delay_frac": 0.19,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmpqvh2TG": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 30,
+    "target": 20,
+    "delay_frac": 0.608,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 0
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 31,
+    "target": 20,
+    "delay_frac": 0.199,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmpvkr6sb": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 32,
+    "target": 20,
+    "delay_frac": 0.302,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmpwjOZhI": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 33,
+    "target": 20,
+    "delay_frac": 0.689,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmpiLkoLf": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 34,
+    "target": 20,
+    "delay_frac": 0.182,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmpZKd0yI": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 35,
+    "target": 20,
+    "delay_frac": 0.476,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 36,
+    "target": 20,
+    "delay_frac": 0.923,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 0,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "_pickle.UnpicklingError: Cannot use ``weights_only=True`` with a checkpoint that is not in the zipfile format, such as one saved before PyTorch 1.6 or with ``_use_new_zipfile_serialization=False``. If the file is from a trusted source, load it with ``weights_only=False`` and re-save it with ``torch."
+   },
+   {
+    "i": 37,
+    "target": 20,
+    "delay_frac": 0.628,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 133440,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "RuntimeError: PytorchStreamReader failed reading zip archive: failed finding central directory. This is an internal miniz error. If you are seeing this error, there is a high likelihood that your checkpoint file is corrupted. This can happen if the checkpoint was not saved properly, was transferred "
+   },
+   {
+    "i": 38,
+    "target": 20,
+    "delay_frac": 0.022,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 39,
+    "target": 20,
+    "delay_frac": 0.914,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8388608,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "RuntimeError: PytorchStreamReader failed reading zip archive: failed finding central directory. This is an internal miniz error. If you are seeing this error, there is a high likelihood that your checkpoint file is corrupted. This can happen if the checkpoint was not saved properly, was transferred "
+   },
+   {
+    "i": 40,
+    "target": 20,
+    "delay_frac": 0.8,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 67776,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "OSError: [Errno 22] Invalid argument"
+   },
+   {
+    "i": 41,
+    "target": 20,
+    "delay_frac": 0.116,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 42,
+    "target": 20,
+    "delay_frac": 0.256,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmpgDi510": 0,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 43,
+    "target": 20,
+    "delay_frac": 0.654,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 44,
+    "target": 20,
+    "delay_frac": 0.817,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 0,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "_pickle.UnpicklingError: Cannot use ``weights_only=True`` with a checkpoint that is not in the zipfile format, such as one saved before PyTorch 1.6 or with ``_use_new_zipfile_serialization=False``. If the file is from a trusted source, load it with ``weights_only=False`` and re-save it with ``torch."
+   },
+   {
+    "i": 45,
+    "target": 20,
+    "delay_frac": 0.645,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmphvdznq": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 46,
+    "target": 20,
+    "delay_frac": 0.115,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 47,
+    "target": 20,
+    "delay_frac": 0.154,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmp8O6urf": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 48,
+    "target": 20,
+    "delay_frac": 0.851,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 49,
+    "target": 20,
+    "delay_frac": 0.042,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmpZlJvmu": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 50,
+    "target": 20,
+    "delay_frac": 0.206,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmpvDyHwi": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 51,
+    "target": 20,
+    "delay_frac": 0.26,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 52,
+    "target": 20,
+    "delay_frac": 0.315,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmp4Jyj7d": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 53,
+    "target": 20,
+    "delay_frac": 0.367,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 0,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "_pickle.UnpicklingError: Cannot use ``weights_only=True`` with a checkpoint that is not in the zipfile format, such as one saved before PyTorch 1.6 or with ``_use_new_zipfile_serialization=False``. If the file is from a trusted source, load it with ``weights_only=False`` and re-save it with ``torch."
+   },
+   {
+    "i": 54,
+    "target": 20,
+    "delay_frac": 0.567,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 0
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 55,
+    "target": 20,
+    "delay_frac": 0.849,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 56,
+    "target": 20,
+    "delay_frac": 0.846,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmp5VSzyx": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 57,
+    "target": 20,
+    "delay_frac": 0.961,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 58,
+    "target": 20,
+    "delay_frac": 0.608,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 59,
+    "target": 20,
+    "delay_frac": 0.494,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmph7FDIx": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 60,
+    "target": 20,
+    "delay_frac": 0.644,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 4325376,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "RuntimeError: PytorchStreamReader failed reading zip archive: failed finding central directory. This is an internal miniz error. If you are seeing this error, there is a high likelihood that your checkpoint file is corrupted. This can happen if the checkpoint was not saved properly, was transferred "
+   },
+   {
+    "i": 61,
+    "target": 20,
+    "delay_frac": 0.459,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 62,
+    "target": 20,
+    "delay_frac": 0.435,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 0,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "_pickle.UnpicklingError: Cannot use ``weights_only=True`` with a checkpoint that is not in the zipfile format, such as one saved before PyTorch 1.6 or with ``_use_new_zipfile_serialization=False``. If the file is from a trusted source, load it with ``weights_only=False`` and re-save it with ``torch."
+   },
+   {
+    "i": 63,
+    "target": 20,
+    "delay_frac": 0.871,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 64,
+    "target": 20,
+    "delay_frac": 0.178,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmp1ambMG": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 65,
+    "target": 20,
+    "delay_frac": 0.376,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmpLSp984": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 66,
+    "target": 20,
+    "delay_frac": 0.291,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmpch2sGu": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 67,
+    "target": 20,
+    "delay_frac": 0.138,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmpBFyPwO": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 68,
+    "target": 20,
+    "delay_frac": 0.271,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 69,
+    "target": 20,
+    "delay_frac": 0.338,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 70,
+    "target": 20,
+    "delay_frac": 0.367,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 0
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 71,
+    "target": 20,
+    "delay_frac": 0.094,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 72,
+    "target": 20,
+    "delay_frac": 0.779,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 4194304,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "RuntimeError: PytorchStreamReader failed reading zip archive: failed finding central directory. This is an internal miniz error. If you are seeing this error, there is a high likelihood that your checkpoint file is corrupted. This can happen if the checkpoint was not saved properly, was transferred "
+   },
+   {
+    "i": 73,
+    "target": 20,
+    "delay_frac": 0.036,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 74,
+    "target": 20,
+    "delay_frac": 0.27,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmp84KUIr": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 75,
+    "target": 20,
+    "delay_frac": 0.149,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmpXyBVcY": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 76,
+    "target": 20,
+    "delay_frac": 0.583,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 77,
+    "target": 20,
+    "delay_frac": 0.361,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 78,
+    "target": 20,
+    "delay_frac": 0.989,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 0,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "_pickle.UnpicklingError: Cannot use ``weights_only=True`` with a checkpoint that is not in the zipfile format, such as one saved before PyTorch 1.6 or with ``_use_new_zipfile_serialization=False``. If the file is from a trusted source, load it with ``weights_only=False`` and re-save it with ``torch."
+   },
+   {
+    "i": 79,
+    "target": 20,
+    "delay_frac": 0.13,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmp8KabDi": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 80,
+    "target": 20,
+    "delay_frac": 0.115,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 81,
+    "target": 20,
+    "delay_frac": 0.731,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmpeJ4gFW": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 82,
+    "target": 20,
+    "delay_frac": 0.934,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 0
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 83,
+    "target": 20,
+    "delay_frac": 0.308,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmpWjBwGR": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 84,
+    "target": 20,
+    "delay_frac": 0.857,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 85,
+    "target": 20,
+    "delay_frac": 0.729,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 86,
+    "target": 20,
+    "delay_frac": 0.303,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 87,
+    "target": 20,
+    "delay_frac": 0.836,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 4194304,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "RuntimeError: PytorchStreamReader failed reading zip archive: failed finding central directory. This is an internal miniz error. If you are seeing this error, there is a high likelihood that your checkpoint file is corrupted. This can happen if the checkpoint was not saved properly, was transferred "
+   },
+   {
+    "i": 88,
+    "target": 20,
+    "delay_frac": 0.299,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 0,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "_pickle.UnpicklingError: Cannot use ``weights_only=True`` with a checkpoint that is not in the zipfile format, such as one saved before PyTorch 1.6 or with ``_use_new_zipfile_serialization=False``. If the file is from a trusted source, load it with ``weights_only=False`` and re-save it with ``torch."
+   },
+   {
+    "i": 89,
+    "target": 20,
+    "delay_frac": 0.109,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmp1aAlG6": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 90,
+    "target": 20,
+    "delay_frac": 0.561,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 91,
+    "target": 20,
+    "delay_frac": 0.481,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 92,
+    "target": 20,
+    "delay_frac": 0.337,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 93,
+    "target": 20,
+    "delay_frac": 0.798,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 4328000,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "RuntimeError: PytorchStreamReader failed reading zip archive: failed finding central directory. This is an internal miniz error. If you are seeing this error, there is a high likelihood that your checkpoint file is corrupted. This can happen if the checkpoint was not saved properly, was transferred "
+   },
+   {
+    "i": 94,
+    "target": 20,
+    "delay_frac": 0.812,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 133440,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "RuntimeError: PytorchStreamReader failed reading zip archive: failed finding central directory. This is an internal miniz error. If you are seeing this error, there is a high likelihood that your checkpoint file is corrupted. This can happen if the checkpoint was not saved properly, was transferred "
+   },
+   {
+    "i": 95,
+    "target": 20,
+    "delay_frac": 0.124,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      ".tmpMNHbxG": 4284928,
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 96,
+    "target": 20,
+    "delay_frac": 0.116,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 97,
+    "target": 20,
+    "delay_frac": 0.498,
+    "save_finished": false,
+    "verdict": "silent_divergence",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 98,
+    "target": 20,
+    "delay_frac": 0.038,
+    "save_finished": false,
+    "verdict": "old_checkpoint_loaded",
+    "start": 20,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": ""
+   },
+   {
+    "i": 99,
+    "target": 20,
+    "delay_frac": 0.335,
+    "save_finished": false,
+    "verdict": "loud_fail",
+    "start": null,
+    "files": {
+     "checkpoint-10": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 8575069,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 755,
+      "training_args.bin": 5329
+     },
+     "checkpoint-20": {
+      "model.safetensors": 4284928,
+      "optimizer.pt": 0,
+      "rng_state.pth": 14327,
+      "scheduler.pt": 1465,
+      "trainer_state.json": 754,
+      "training_args.bin": 5329
+     }
+    },
+    "err": "_pickle.UnpicklingError: Cannot use ``weights_only=True`` with a checkpoint that is not in the zipfile format, such as one saved before PyTorch 1.6 or with ``_use_new_zipfile_serialization=False``. If the file is from a trusted source, load it with ``weights_only=False`` and re-save it with ``torch."
+   }
+  ]
+ },
+ "c_changed": {
+  "bs8_to_16": [
+   {
+    "rc": 0,
+    "start_step": 10,
+    "err": "",
+    "warns": [
+     "[transformers] Warning: The following arguments do not match the ones in the `trainer_state.json` within the checkpoint directory:"
+    ],
+    "consumed_before": 80,
+    "resumed_at": 160,
+    "skipped": 80,
+    "repeated": 0,
+    "samples_after": 320,
+    "final_equals_uninterrupted": false
+   },
+   {
+    "rc": 0,
+    "start_step": 10,
+    "err": "",
+    "warns": [
+     "[transformers] Warning: The following arguments do not match the ones in the `trainer_state.json` within the checkpoint directory:"
+    ],
+    "consumed_before": 80,
+    "resumed_at": 160,
+    "skipped": 80,
+    "repeated": 0,
+    "samples_after": 320,
+    "final_equals_uninterrupted": false
+   }
+  ],
+  "bs8_to_4": [
+   {
+    "rc": 0,
+    "start_step": 10,
+    "err": "",
+    "warns": [
+     "[transformers] Warning: The following arguments do not match the ones in the `trainer_state.json` within the checkpoint directory:"
+    ],
+    "consumed_before": 80,
+    "resumed_at": 40,
+    "skipped": 0,
+    "repeated": 40,
+    "samples_after": 80,
+    "final_equals_uninterrupted": false
+   },
+   {
+    "rc": 0,
+    "start_step": 10,
+    "err": "",
+    "warns": [
+     "[transformers] Warning: The following arguments do not match the ones in the `trainer_state.json` within the checkpoint directory:"
+    ],
+    "consumed_before": 80,
+    "resumed_at": 40,
+    "skipped": 0,
+    "repeated": 40,
+    "samples_after": 80,
+    "final_equals_uninterrupted": false
+   }
+  ],
+  "ga1_to_2": [
+   {
+    "rc": 0,
+    "start_step": 10,
+    "err": "",
+    "warns": [],
+    "consumed_before": 80,
+    "resumed_at": 160,
+    "skipped": 80,
+    "repeated": 0,
+    "samples_after": 320,
+    "final_equals_uninterrupted": false
+   },
+   {
+    "rc": 0,
+    "start_step": 10,
+    "err": "",
+    "warns": [],
+    "consumed_before": 80,
+    "resumed_at": 160,
+    "skipped": 80,
+    "repeated": 0,
+    "samples_after": 320,
+    "final_equals_uninterrupted": false
+   }
+  ],
+  "workers0_to_2": [
+   {
+    "rc": 0,
+    "start_step": 10,
+    "err": "",
+    "warns": [],
+    "consumed_before": 80,
+    "resumed_at": 80,
+    "skipped": 0,
+    "repeated": 0,
+    "samples_after": 160,
+    "final_equals_uninterrupted": true
+   },
+   {
+    "rc": 0,
+    "start_step": 10,
+    "err": "",
+    "warns": [],
+    "consumed_before": 80,
+    "resumed_at": 80,
+    "skipped": 0,
+    "repeated": 0,
+    "samples_after": 160,
+    "final_equals_uninterrupted": true
+   }
+  ],
+  "lr1e-2_to_5e-2": [
+   {
+    "rc": 0,
+    "start_step": 10,
+    "err": "",
+    "warns": [],
+    "consumed_before": 80,
+    "resumed_at": 80,
+    "skipped": 0,
+    "repeated": 0,
+    "samples_after": 160,
+    "final_equals_uninterrupted": true
+   },
+   {
+    "rc": 0,
+    "start_step": 10,
+    "err": "",
+    "warns": [],
+    "consumed_before": 80,
+    "resumed_at": 80,
+    "skipped": 0,
+    "repeated": 0,
+    "samples_after": 160,
+    "final_equals_uninterrupted": true
+   }
+  ],
+  "world1_to_2": [
+   {
+    "rc": 0,
+    "start_step": 10,
+    "err": "",
+    "warns": [
+     "[rank0]:[W1228 22:40:26.096153682 reducer.cpp:1545] Warning: find_unused_parameters=True was specified in DDP constructor, but did not find any unused parameters in the forward pass. This flag results",
+     "[rank1]:[W1228 22:40:26.113584511 reducer.cpp:1545] Warning: find_unused_parameters=True was specified in DDP constructor, but did not find any unused parameters in the forward pass. This flag results"
+    ],
+    "consumed_before": 80,
+    "resumed_at": 160,
+    "skipped": 80,
+    "repeated": 0,
+    "samples_after": 320,
+    "final_equals_uninterrupted": false
+   },
+   {
+    "rc": 0,
+    "start_step": 10,
+    "err": "",
+    "warns": [
+     "[rank0]:[W1228 22:40:52.715617198 reducer.cpp:1545] Warning: find_unused_parameters=True was specified in DDP constructor, but did not find any unused parameters in the forward pass. This flag results",
+     "[rank1]:[W1228 22:40:52.706762311 reducer.cpp:1545] Warning: find_unused_parameters=True was specified in DDP constructor, but did not find any unused parameters in the forward pass. This flag results"
+    ],
+    "consumed_before": 80,
+    "resumed_at": 160,
+    "skipped": 80,
+    "repeated": 0,
+    "samples_after": 320,
+    "final_equals_uninterrupted": false
+   }
+  ],
+  "world2_to_1": [
+   {
+    "rc": 0,
+    "start_step": 10,
+    "err": "",
+    "warns": [],
+    "consumed_before": 160,
+    "resumed_at": 80,
+    "skipped": 0,
+    "repeated": 80,
+    "samples_after": 160,
+    "final_equals_uninterrupted": false
+   },
+   {
+    "rc": 0,
+    "start_step": 10,
+    "err": "",
+    "warns": [],
+    "consumed_before": 160,
+    "resumed_at": 80,
+    "skipped": 0,
+    "repeated": 80,
+    "samples_after": 160,
+    "final_equals_uninterrupted": false
+   }
+  ]
+ },
+ "d_torn": {
+  "checkpoint-20/model.safetensors:truncate": [
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "safetensors._safetensors_rust.SafetensorError: Error while deserializing header: incomplete metadata, file not fully covered",
+    "warns": []
+   },
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "safetensors._safetensors_rust.SafetensorError: Error while deserializing header: incomplete metadata, file not fully covered",
+    "warns": []
+   }
+  ],
+  "checkpoint-20/model.safetensors:delete": [
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/d_20_model.safetensors_delete_0/ck/checkpoint-20",
+    "warns": []
+   },
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/d_20_model.safetensors_delete_1/ck/checkpoint-20",
+    "warns": []
+   }
+  ],
+  "checkpoint-20/optimizer.pt:truncate": [
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "RuntimeError: PytorchStreamReader failed reading zip archive: failed finding central directory. This is an internal miniz error. If you are seeing this error, there is a high likelihood that your checkpoint file is corrupted. This can happen if the checkpoint was not saved properly, was transferred ",
+    "warns": []
+   },
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "RuntimeError: PytorchStreamReader failed reading zip archive: failed finding central directory. This is an internal miniz error. If you are seeing this error, there is a high likelihood that your checkpoint file is corrupted. This can happen if the checkpoint was not saved properly, was transferred ",
+    "warns": []
+   }
+  ],
+  "checkpoint-20/optimizer.pt:delete": [
+   {
+    "verdict": "silent_divergence",
+    "start": 20,
+    "err": "",
+    "warns": []
+   },
+   {
+    "verdict": "silent_divergence",
+    "start": 20,
+    "err": "",
+    "warns": []
+   }
+  ],
+  "checkpoint-20/rng_state.pth:truncate": [
+   {
+    "verdict": "loud_fail",
+    "start": 20,
+    "err": "OSError: [Errno 22] Invalid argument",
+    "warns": []
+   },
+   {
+    "verdict": "loud_fail",
+    "start": 20,
+    "err": "OSError: [Errno 22] Invalid argument",
+    "warns": []
+   }
+  ],
+  "checkpoint-20/rng_state.pth:delete": [
+   {
+    "verdict": "silent_divergence",
+    "start": 20,
+    "err": "",
+    "warns": []
+   },
+   {
+    "verdict": "silent_divergence",
+    "start": 20,
+    "err": "",
+    "warns": []
+   }
+  ],
+  "checkpoint-20/scheduler.pt:truncate": [
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "RuntimeError: PytorchStreamReader failed reading zip archive: failed finding central directory. This is an internal miniz error. If you are seeing this error, there is a high likelihood that your checkpoint file is corrupted. This can happen if the checkpoint was not saved properly, was transferred ",
+    "warns": []
+   },
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "RuntimeError: PytorchStreamReader failed reading zip archive: failed finding central directory. This is an internal miniz error. If you are seeing this error, there is a high likelihood that your checkpoint file is corrupted. This can happen if the checkpoint was not saved properly, was transferred ",
+    "warns": []
+   }
+  ],
+  "checkpoint-20/scheduler.pt:delete": [
+   {
+    "verdict": "silent_divergence",
+    "start": 20,
+    "err": "",
+    "warns": []
+   },
+   {
+    "verdict": "silent_divergence",
+    "start": 20,
+    "err": "",
+    "warns": []
+   }
+  ],
+  "checkpoint-20/trainer_state.json:truncate": [
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "json.decoder.JSONDecodeError: Unterminated string starting at: line 16 column 3 (char 368)",
+    "warns": []
+   },
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "json.decoder.JSONDecodeError: Unterminated string starting at: line 16 column 3 (char 368)",
+    "warns": []
+   }
+  ],
+  "checkpoint-20/trainer_state.json:delete": [
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/d_20_trainer_state.json_delete_0/ck/checkpoint-20/trainer_state.json'",
+    "warns": []
+   },
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/d_20_trainer_state.json_delete_1/ck/checkpoint-20/trainer_state.json'",
+    "warns": []
+   }
+  ],
+  "checkpoint-20/training_args.bin:truncate": [
+   {
+    "verdict": "exact",
+    "start": 20,
+    "err": "",
+    "warns": []
+   },
+   {
+    "verdict": "exact",
+    "start": 20,
+    "err": "",
+    "warns": []
+   }
+  ],
+  "checkpoint-20/training_args.bin:delete": [
+   {
+    "verdict": "exact",
+    "start": 20,
+    "err": "",
+    "warns": []
+   },
+   {
+    "verdict": "exact",
+    "start": 20,
+    "err": "",
+    "warns": []
+   }
+  ],
+  "checkpoint-10/model.safetensors:truncate": [
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "safetensors._safetensors_rust.SafetensorError: Error while deserializing header: incomplete metadata, file not fully covered",
+    "warns": []
+   },
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "safetensors._safetensors_rust.SafetensorError: Error while deserializing header: incomplete metadata, file not fully covered",
+    "warns": []
+   }
+  ],
+  "checkpoint-10/model.safetensors:delete": [
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/d_10_model.safetensors_delete_0/ck/checkpoint-10",
+    "warns": []
+   },
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "ValueError: Can't find a valid checkpoint at ./target/compare-runs/hf/d_10_model.safetensors_delete_1/ck/checkpoint-10",
+    "warns": []
+   }
+  ],
+  "checkpoint-10/optimizer.pt:truncate": [
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "RuntimeError: PytorchStreamReader failed reading zip archive: failed finding central directory. This is an internal miniz error. If you are seeing this error, there is a high likelihood that your checkpoint file is corrupted. This can happen if the checkpoint was not saved properly, was transferred ",
+    "warns": []
+   },
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "RuntimeError: PytorchStreamReader failed reading zip archive: failed finding central directory. This is an internal miniz error. If you are seeing this error, there is a high likelihood that your checkpoint file is corrupted. This can happen if the checkpoint was not saved properly, was transferred ",
+    "warns": []
+   }
+  ],
+  "checkpoint-10/optimizer.pt:delete": [
+   {
+    "verdict": "silent_divergence",
+    "start": 10,
+    "err": "",
+    "warns": []
+   },
+   {
+    "verdict": "silent_divergence",
+    "start": 10,
+    "err": "",
+    "warns": []
+   }
+  ],
+  "checkpoint-10/rng_state.pth:truncate": [
+   {
+    "verdict": "loud_fail",
+    "start": 10,
+    "err": "OSError: [Errno 22] Invalid argument",
+    "warns": []
+   },
+   {
+    "verdict": "loud_fail",
+    "start": 10,
+    "err": "OSError: [Errno 22] Invalid argument",
+    "warns": []
+   }
+  ],
+  "checkpoint-10/rng_state.pth:delete": [
+   {
+    "verdict": "silent_divergence",
+    "start": 10,
+    "err": "",
+    "warns": []
+   },
+   {
+    "verdict": "silent_divergence",
+    "start": 10,
+    "err": "",
+    "warns": []
+   }
+  ],
+  "checkpoint-10/scheduler.pt:truncate": [
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "RuntimeError: PytorchStreamReader failed reading zip archive: failed finding central directory. This is an internal miniz error. If you are seeing this error, there is a high likelihood that your checkpoint file is corrupted. This can happen if the checkpoint was not saved properly, was transferred ",
+    "warns": []
+   },
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "RuntimeError: PytorchStreamReader failed reading zip archive: failed finding central directory. This is an internal miniz error. If you are seeing this error, there is a high likelihood that your checkpoint file is corrupted. This can happen if the checkpoint was not saved properly, was transferred ",
+    "warns": []
+   }
+  ],
+  "checkpoint-10/scheduler.pt:delete": [
+   {
+    "verdict": "silent_divergence",
+    "start": 10,
+    "err": "",
+    "warns": []
+   },
+   {
+    "verdict": "silent_divergence",
+    "start": 10,
+    "err": "",
+    "warns": []
+   }
+  ],
+  "checkpoint-10/trainer_state.json:truncate": [
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "json.decoder.JSONDecodeError: Unterminated string starting at: line 16 column 3 (char 369)",
+    "warns": []
+   },
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "json.decoder.JSONDecodeError: Unterminated string starting at: line 16 column 3 (char 369)",
+    "warns": []
+   }
+  ],
+  "checkpoint-10/trainer_state.json:delete": [
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/d_10_trainer_state.json_delete_0/ck/checkpoint-10/trainer_state.json'",
+    "warns": []
+   },
+   {
+    "verdict": "loud_fail",
+    "start": null,
+    "err": "FileNotFoundError: [Errno 2] No such file or directory: './target/compare-runs/hf/d_10_trainer_state.json_delete_1/ck/checkpoint-10/trainer_state.json'",
+    "warns": []
+   }
+  ],
+  "checkpoint-10/training_args.bin:truncate": [
+   {
+    "verdict": "exact",
+    "start": 10,
+    "err": "",
+    "warns": []
+   },
+   {
+    "verdict": "exact",
+    "start": 10,
+    "err": "",
+    "warns": []
+   }
+  ],
+  "checkpoint-10/training_args.bin:delete": [
+   {
+    "verdict": "exact",
+    "start": 10,
+    "err": "",
+    "warns": []
+   },
+   {
+    "verdict": "exact",
+    "start": 10,
+    "err": "",
+    "warns": []
+   }
+  ]
+ }
+}

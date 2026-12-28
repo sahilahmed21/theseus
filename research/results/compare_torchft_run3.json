@@ -1,0 +1,2390 @@
+{
+ "transfer_window_s": 0.1216,
+ "async_quorum=True": {
+  "receiver": {
+   "counts": {
+    "exact": 94,
+    "silent_divergence": 6
+   },
+   "killed_mid_transfer": 4,
+   "rows": [
+    {
+     "i": 0,
+     "victim": "receiver",
+     "frac": 0.844,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 70,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 1,
+     "victim": "receiver",
+     "frac": 0.758,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 76,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 2,
+     "victim": "receiver",
+     "frac": 0.421,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 72,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 3,
+     "victim": "receiver",
+     "frac": 0.259,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 85,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 4,
+     "victim": "receiver",
+     "frac": 0.511,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 77,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 5,
+     "victim": "receiver",
+     "frac": 0.405,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 89,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 6,
+     "victim": "receiver",
+     "frac": 0.784,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 77,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 7,
+     "victim": "receiver",
+     "frac": 0.303,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 80,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 8,
+     "victim": "receiver",
+     "frac": 0.477,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 77,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 9,
+     "victim": "receiver",
+     "frac": 0.583,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 68,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 10,
+     "victim": "receiver",
+     "frac": 0.908,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 80,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 11,
+     "victim": "receiver",
+     "frac": 0.505,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 75,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 12,
+     "victim": "receiver",
+     "frac": 0.282,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 71,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 13,
+     "victim": "receiver",
+     "frac": 0.756,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 84,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 14,
+     "victim": "receiver",
+     "frac": 0.618,
+     "transfer_finished_before_kill": true,
+     "verdict": "silent_divergence",
+     "detail": {
+      "first": [
+       "r1",
+       1,
+       1,
+       "cad097f0a8c6dff7",
+       2
+      ],
+      "count": 83,
+      "replicas": [
+       "r0#0",
+       "r1#1",
+       "r1#3"
+      ]
+     },
+     "commits_checked": 83,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 15,
+     "victim": "receiver",
+     "frac": 0.251,
+     "transfer_finished_before_kill": true,
+     "verdict": "silent_divergence",
+     "detail": {
+      "first": [
+       "r0",
+       0,
+       1,
+       "cad097f0a8c6dff7",
+       2
+      ],
+      "count": 87,
+      "replicas": [
+       "r0#0",
+       "r1#1",
+       "r1#3"
+      ]
+     },
+     "commits_checked": 87,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 16,
+     "victim": "receiver",
+     "frac": 0.91,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 71,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 17,
+     "victim": "receiver",
+     "frac": 0.983,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 79,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 18,
+     "victim": "receiver",
+     "frac": 0.81,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 69,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 19,
+     "victim": "receiver",
+     "frac": 0.902,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 79,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 20,
+     "victim": "receiver",
+     "frac": 0.31,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 64,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 21,
+     "victim": "receiver",
+     "frac": 0.73,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 80,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 22,
+     "victim": "receiver",
+     "frac": 0.899,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 72,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 23,
+     "victim": "receiver",
+     "frac": 0.684,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 76,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 24,
+     "victim": "receiver",
+     "frac": 0.472,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 74,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 25,
+     "victim": "receiver",
+     "frac": 0.101,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 67,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 26,
+     "victim": "receiver",
+     "frac": 0.434,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 68,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 27,
+     "victim": "receiver",
+     "frac": 0.611,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 72,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 28,
+     "victim": "receiver",
+     "frac": 0.913,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 71,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 29,
+     "victim": "receiver",
+     "frac": 0.967,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 64,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 30,
+     "victim": "receiver",
+     "frac": 0.477,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 81,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 31,
+     "victim": "receiver",
+     "frac": 0.865,
+     "transfer_finished_before_kill": true,
+     "verdict": "silent_divergence",
+     "detail": {
+      "first": [
+       "r1",
+       1,
+       1,
+       "cad097f0a8c6dff7",
+       2
+      ],
+      "count": 65,
+      "replicas": [
+       "r0#0",
+       "r1#1",
+       "r1#3"
+      ]
+     },
+     "commits_checked": 65,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 32,
+     "victim": "receiver",
+     "frac": 0.26,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 75,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 33,
+     "victim": "receiver",
+     "frac": 0.805,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 72,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 34,
+     "victim": "receiver",
+     "frac": 0.549,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 71,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 35,
+     "victim": "receiver",
+     "frac": 0.014,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 72,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 36,
+     "victim": "receiver",
+     "frac": 0.72,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 75,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 37,
+     "victim": "receiver",
+     "frac": 0.399,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 71,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 38,
+     "victim": "receiver",
+     "frac": 0.825,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 79,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 39,
+     "victim": "receiver",
+     "frac": 0.668,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 79,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 40,
+     "victim": "receiver",
+     "frac": 0.001,
+     "transfer_finished_before_kill": false,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 64,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 41,
+     "victim": "receiver",
+     "frac": 0.494,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 70,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 42,
+     "victim": "receiver",
+     "frac": 0.868,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 78,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 43,
+     "victim": "receiver",
+     "frac": 0.244,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 74,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 44,
+     "victim": "receiver",
+     "frac": 0.325,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 74,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 45,
+     "victim": "receiver",
+     "frac": 0.87,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 65,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 46,
+     "victim": "receiver",
+     "frac": 0.191,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 80,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 47,
+     "victim": "receiver",
+     "frac": 0.568,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 66,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 48,
+     "victim": "receiver",
+     "frac": 0.239,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 73,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 49,
+     "victim": "receiver",
+     "frac": 0.968,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 71,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 50,
+     "victim": "receiver",
+     "frac": 0.803,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 79,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 51,
+     "victim": "receiver",
+     "frac": 0.448,
+     "transfer_finished_before_kill": true,
+     "verdict": "silent_divergence",
+     "detail": {
+      "first": [
+       "r0",
+       0,
+       1,
+       "cad097f0a8c6dff7",
+       2
+      ],
+      "count": 81,
+      "replicas": [
+       "r0#0",
+       "r1#1",
+       "r1#3"
+      ]
+     },
+     "commits_checked": 81,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 52,
+     "victim": "receiver",
+     "frac": 0.08,
+     "transfer_finished_before_kill": false,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 81,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 53,
+     "victim": "receiver",
+     "frac": 0.32,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 76,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 54,
+     "victim": "receiver",
+     "frac": 0.508,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 75,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 55,
+     "victim": "receiver",
+     "frac": 0.933,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 74,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 56,
+     "victim": "receiver",
+     "frac": 0.109,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 79,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 57,
+     "victim": "receiver",
+     "frac": 0.551,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 80,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 58,
+     "victim": "receiver",
+     "frac": 0.707,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 78,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 59,
+     "victim": "receiver",
+     "frac": 0.547,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 79,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 60,
+     "victim": "receiver",
+     "frac": 0.814,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 78,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 61,
+     "victim": "receiver",
+     "frac": 0.54,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 73,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 62,
+     "victim": "receiver",
+     "frac": 0.964,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 79,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 63,
+     "victim": "receiver",
+     "frac": 0.603,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 75,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 64,
+     "victim": "receiver",
+     "frac": 0.588,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 79,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 65,
+     "victim": "receiver",
+     "frac": 0.445,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 83,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 66,
+     "victim": "receiver",
+     "frac": 0.596,
+     "transfer_finished_before_kill": false,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 70,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 67,
+     "victim": "receiver",
+     "frac": 0.385,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 74,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 68,
+     "victim": "receiver",
+     "frac": 0.576,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 74,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 69,
+     "victim": "receiver",
+     "frac": 0.29,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 59,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 70,
+     "victim": "receiver",
+     "frac": 0.189,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 72,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 71,
+     "victim": "receiver",
+     "frac": 0.187,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 66,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 72,
+     "victim": "receiver",
+     "frac": 0.613,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 81,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 73,
+     "victim": "receiver",
+     "frac": 0.657,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 78,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 74,
+     "victim": "receiver",
+     "frac": 0.477,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 69,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 75,
+     "victim": "receiver",
+     "frac": 0.09,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 73,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 76,
+     "victim": "receiver",
+     "frac": 0.758,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 82,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 77,
+     "victim": "receiver",
+     "frac": 0.877,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 60,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 78,
+     "victim": "receiver",
+     "frac": 0.923,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 76,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 79,
+     "victim": "receiver",
+     "frac": 0.842,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 78,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 80,
+     "victim": "receiver",
+     "frac": 0.898,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 74,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 81,
+     "victim": "receiver",
+     "frac": 0.923,
+     "transfer_finished_before_kill": true,
+     "verdict": "silent_divergence",
+     "detail": {
+      "first": [
+       "r0",
+       0,
+       1,
+       "cad097f0a8c6dff7",
+       2
+      ],
+      "count": 88,
+      "replicas": [
+       "r0#0",
+       "r1#1",
+       "r1#3"
+      ]
+     },
+     "commits_checked": 88,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 82,
+     "victim": "receiver",
+     "frac": 0.541,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 81,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 83,
+     "victim": "receiver",
+     "frac": 0.391,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 78,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 84,
+     "victim": "receiver",
+     "frac": 0.705,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 80,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 85,
+     "victim": "receiver",
+     "frac": 0.276,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 71,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 86,
+     "victim": "receiver",
+     "frac": 0.812,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 74,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 87,
+     "victim": "receiver",
+     "frac": 0.849,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 74,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 88,
+     "victim": "receiver",
+     "frac": 0.895,
+     "transfer_finished_before_kill": true,
+     "verdict": "silent_divergence",
+     "detail": {
+      "first": [
+       "r1",
+       1,
+       1,
+       "cad097f0a8c6dff7",
+       2
+      ],
+      "count": 71,
+      "replicas": [
+       "r0#0",
+       "r1#1",
+       "r1#3"
+      ]
+     },
+     "commits_checked": 71,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 89,
+     "victim": "receiver",
+     "frac": 0.59,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 73,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 90,
+     "victim": "receiver",
+     "frac": 0.95,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 81,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 91,
+     "victim": "receiver",
+     "frac": 0.58,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 77,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 92,
+     "victim": "receiver",
+     "frac": 0.451,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 79,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 93,
+     "victim": "receiver",
+     "frac": 0.66,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 68,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 94,
+     "victim": "receiver",
+     "frac": 0.996,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 82,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 95,
+     "victim": "receiver",
+     "frac": 0.917,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 72,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 96,
+     "victim": "receiver",
+     "frac": 0.793,
+     "transfer_finished_before_kill": false,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 79,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 97,
+     "victim": "receiver",
+     "frac": 0.082,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 69,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 98,
+     "victim": "receiver",
+     "frac": 0.613,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 74,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 99,
+     "victim": "receiver",
+     "frac": 0.486,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 52,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    }
+   ]
+  },
+  "sender": {
+   "counts": {
+    "exact": 96,
+    "silent_divergence": 4
+   },
+   "killed_mid_transfer": 5,
+   "rows": [
+    {
+     "i": 0,
+     "victim": "sender",
+     "frac": 0.63,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 75,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 1,
+     "victim": "sender",
+     "frac": 0.845,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 71,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 2,
+     "victim": "sender",
+     "frac": 0.243,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 67,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 3,
+     "victim": "sender",
+     "frac": 0.731,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 67,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 4,
+     "victim": "sender",
+     "frac": 0.117,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 66,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 5,
+     "victim": "sender",
+     "frac": 0.22,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 70,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 6,
+     "victim": "sender",
+     "frac": 0.795,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 72,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 7,
+     "victim": "sender",
+     "frac": 0.333,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 76,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 8,
+     "victim": "sender",
+     "frac": 0.816,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 73,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 9,
+     "victim": "sender",
+     "frac": 0.101,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 82,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 10,
+     "victim": "sender",
+     "frac": 0.146,
+     "transfer_finished_before_kill": true,
+     "verdict": "silent_divergence",
+     "detail": {
+      "first": [
+       "r1",
+       1,
+       1,
+       "cad097f0a8c6dff7",
+       2
+      ],
+      "count": 79,
+      "replicas": [
+       "r0#0",
+       "r0#3",
+       "r1#1",
+       "r1#2"
+      ]
+     },
+     "commits_checked": 79,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 11,
+     "victim": "sender",
+     "frac": 0.698,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 77,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 12,
+     "victim": "sender",
+     "frac": 0.045,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 78,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 13,
+     "victim": "sender",
+     "frac": 0.574,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 65,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 14,
+     "victim": "sender",
+     "frac": 0.91,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 65,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 15,
+     "victim": "sender",
+     "frac": 0.534,
+     "transfer_finished_before_kill": false,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 119,
+     "commits_past_golden": 0,
+     "recv_errors": [
+      [
+       "r1",
+       2,
+       "ValueError"
+      ]
+     ]
+    },
+    {
+     "i": 16,
+     "victim": "sender",
+     "frac": 0.681,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 72,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 17,
+     "victim": "sender",
+     "frac": 0.027,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 74,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 18,
+     "victim": "sender",
+     "frac": 0.635,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 75,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 19,
+     "victim": "sender",
+     "frac": 0.606,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 85,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 20,
+     "victim": "sender",
+     "frac": 0.576,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 78,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 21,
+     "victim": "sender",
+     "frac": 0.391,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 85,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 22,
+     "victim": "sender",
+     "frac": 0.37,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 80,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 23,
+     "victim": "sender",
+     "frac": 0.981,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 73,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 24,
+     "victim": "sender",
+     "frac": 0.036,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 69,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 25,
+     "victim": "sender",
+     "frac": 0.022,
+     "transfer_finished_before_kill": false,
+     "verdict": "silent_divergence",
+     "detail": {
+      "first": [
+       "r1",
+       1,
+       1,
+       "cad097f0a8c6dff7",
+       2
+      ],
+      "count": 39,
+      "replicas": [
+       "r0#0",
+       "r1#1"
+      ]
+     },
+     "commits_checked": 103,
+     "commits_past_golden": 0,
+     "recv_errors": [
+      [
+       "r1",
+       2,
+       "URLError"
+      ]
+     ]
+    },
+    {
+     "i": 26,
+     "victim": "sender",
+     "frac": 0.961,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 69,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 27,
+     "victim": "sender",
+     "frac": 0.185,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 65,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 28,
+     "victim": "sender",
+     "frac": 0.124,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 77,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 29,
+     "victim": "sender",
+     "frac": 0.211,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 70,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 30,
+     "victim": "sender",
+     "frac": 0.801,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 70,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 31,
+     "victim": "sender",
+     "frac": 0.937,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 83,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 32,
+     "victim": "sender",
+     "frac": 0.023,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 74,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 33,
+     "victim": "sender",
+     "frac": 0.426,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 76,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 34,
+     "victim": "sender",
+     "frac": 0.102,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 69,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 35,
+     "victim": "sender",
+     "frac": 0.26,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 65,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 36,
+     "victim": "sender",
+     "frac": 0.221,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 77,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 37,
+     "victim": "sender",
+     "frac": 0.647,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 79,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 38,
+     "victim": "sender",
+     "frac": 0.35,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 80,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 39,
+     "victim": "sender",
+     "frac": 0.18,
+     "transfer_finished_before_kill": true,
+     "verdict": "silent_divergence",
+     "detail": {
+      "first": [
+       "r0",
+       0,
+       1,
+       "cad097f0a8c6dff7",
+       2
+      ],
+      "count": 80,
+      "replicas": [
+       "r0#0",
+       "r0#3",
+       "r1#1",
+       "r1#2"
+      ]
+     },
+     "commits_checked": 80,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 40,
+     "victim": "sender",
+     "frac": 0.504,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 65,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 41,
+     "victim": "sender",
+     "frac": 0.039,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 83,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 42,
+     "victim": "sender",
+     "frac": 0.101,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 78,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 43,
+     "victim": "sender",
+     "frac": 0.988,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 88,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 44,
+     "victim": "sender",
+     "frac": 0.199,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 76,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 45,
+     "victim": "sender",
+     "frac": 0.359,
+     "transfer_finished_before_kill": false,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 79,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 46,
+     "victim": "sender",
+     "frac": 0.732,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 72,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 47,
+     "victim": "sender",
+     "frac": 0.838,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 77,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 48,
+     "victim": "sender",
+     "frac": 0.918,
+     "transfer_finished_before_kill": true,
+     "verdict": "silent_divergence",
+     "detail": {
+      "first": [
+       "r0",
+       0,
+       1,
+       "cad097f0a8c6dff7",
+       2
+      ],
+      "count": 72,
+      "replicas": [
+       "r0#0",
+       "r0#3",
+       "r1#1",
+       "r1#2"
+      ]
+     },
+     "commits_checked": 72,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 49,
+     "victim": "sender",
+     "frac": 0.169,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 77,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 50,
+     "victim": "sender",
+     "frac": 0.673,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 77,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 51,
+     "victim": "sender",
+     "frac": 0.967,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 71,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 52,
+     "victim": "sender",
+     "frac": 0.058,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 83,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 53,
+     "victim": "sender",
+     "frac": 0.676,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 72,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 54,
+     "victim": "sender",
+     "frac": 0.845,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 80,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 55,
+     "victim": "sender",
+     "frac": 0.342,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 74,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 56,
+     "victim": "sender",
+     "frac": 0.251,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 64,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 57,
+     "victim": "sender",
+     "frac": 0.597,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 79,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 58,
+     "victim": "sender",
+     "frac": 0.442,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 68,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 59,
+     "victim": "sender",
+     "frac": 0.175,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 77,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 60,
+     "victim": "sender",
+     "frac": 0.472,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 79,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 61,
+     "victim": "sender",
+     "frac": 0.41,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 71,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 62,
+     "victim": "sender",
+     "frac": 0.569,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 75,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 63,
+     "victim": "sender",
+     "frac": 0.509,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 66,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 64,
+     "victim": "sender",
+     "frac": 0.311,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 73,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 65,
+     "victim": "sender",
+     "frac": 0.357,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 84,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 66,
+     "victim": "sender",
+     "frac": 0.838,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 76,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 67,
+     "victim": "sender",
+     "frac": 0.251,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 79,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 68,
+     "victim": "sender",
+     "frac": 0.561,
+     "transfer_finished_before_kill": false,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 104,
+     "commits_past_golden": 0,
+     "recv_errors": [
+      [
+       "r1",
+       2,
+       "ValueError"
+      ]
+     ]
+    },
+    {
+     "i": 69,
+     "victim": "sender",
+     "frac": 0.012,
+     "transfer_finished_before_kill": false,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 122,
+     "commits_past_golden": 0,
+     "recv_errors": [
+      [
+       "r1",
+       2,
+       "ConnectionResetError"
+      ]
+     ]
+    },
+    {
+     "i": 70,
+     "victim": "sender",
+     "frac": 0.742,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 76,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 71,
+     "victim": "sender",
+     "frac": 0.336,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 70,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 72,
+     "victim": "sender",
+     "frac": 0.046,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 78,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 73,
+     "victim": "sender",
+     "frac": 0.281,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 75,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 74,
+     "victim": "sender",
+     "frac": 0.24,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 68,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 75,
+     "victim": "sender",
+     "frac": 0.953,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 83,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 76,
+     "victim": "sender",
+     "frac": 0.352,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 74,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 77,
+     "victim": "sender",
+     "frac": 0.288,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 75,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 78,
+     "victim": "sender",
+     "frac": 0.359,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 68,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 79,
+     "victim": "sender",
+     "frac": 0.947,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 70,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 80,
+     "victim": "sender",
+     "frac": 0.634,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 76,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 81,
+     "victim": "sender",
+     "frac": 0.621,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 60,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 82,
+     "victim": "sender",
+     "frac": 0.716,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 59,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 83,
+     "victim": "sender",
+     "frac": 0.388,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 77,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 84,
+     "victim": "sender",
+     "frac": 0.414,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 75,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 85,
+     "victim": "sender",
+     "frac": 0.651,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 78,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 86,
+     "victim": "sender",
+     "frac": 0.002,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 65,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 87,
+     "victim": "sender",
+     "frac": 0.192,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 63,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 88,
+     "victim": "sender",
+     "frac": 0.334,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 63,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 89,
+     "victim": "sender",
+     "frac": 0.239,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 59,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 90,
+     "victim": "sender",
+     "frac": 0.637,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 89,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 91,
+     "victim": "sender",
+     "frac": 0.379,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 60,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 92,
+     "victim": "sender",
+     "frac": 0.875,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 85,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 93,
+     "victim": "sender",
+     "frac": 0.568,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 77,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 94,
+     "victim": "sender",
+     "frac": 0.414,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 76,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 95,
+     "victim": "sender",
+     "frac": 0.402,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 83,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 96,
+     "victim": "sender",
+     "frac": 0.702,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 74,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 97,
+     "victim": "sender",
+     "frac": 0.418,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 88,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 98,
+     "victim": "sender",
+     "frac": 0.662,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 71,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    },
+    {
+     "i": 99,
+     "victim": "sender",
+     "frac": 0.047,
+     "transfer_finished_before_kill": true,
+     "verdict": "exact",
+     "detail": {},
+     "commits_checked": 48,
+     "commits_past_golden": 0,
+     "recv_errors": []
+    }
+   ]
+  }
+ },
+ "async_quorum=False": {}
+}
