@@ -151,6 +151,12 @@ Mutations applied to a copy of a good store, each needing the stated diagnosis:
 | Change genesis seed | run_id mismatch at t = 0 |
 | Append a commit t+1 whose parent is t−1 | chain broken |
 
+### 7b. NC-7 across libms (measured 2026-12-29)
+
+The musl build of the normal binary reproduces both golden heads. The `inject-libm-exp` builds miss golden under glibc and under musl, but give the same heads as each other, so musl does not work as a cross-libm detector on this CPU. Over all 2^32 inputs the two `exp` functions differ on exactly 2 (1 ulp each), and training never hit them. With glibc's FMA path disabled they agree everywhere. The evidence for banning libm is that either libm moves both heads away from `exp_ref`.
+
+The test suite itself was not run under musl, only the two pinned heads.
+
 ## 8. Cost-of-exactness measurement (M5/M6, reported, not a gate)
 
 - Same model and data, on the same machine:
