@@ -49,7 +49,7 @@ Reading the columns:
 | 10 | ENOSPC or EIO while publishing state or a manifest | G3 | Partial tmp | The write returns an error | Abort the step, run GC under the lock, back off and retry up to 3 times, then exit 1 | tmp cleanup | Liveness only |
 | 11 | ENOSPC in scratch | liveness | Partial tmp | The worker reports `io` | Same as #10 | - | - |
 | 12 | Torn or corrupt scratch grad (power loss, bit flip) | G1 via I3 | A bad file at a final name | Header, length or payload hash mismatch | Delete it and recompute the shard | Normal | None |
-| 13 | Corrupt state object of the head (bit rot) | G6 | - | R5 hash check | Exit 5, fail closed. Optional M6 repair: recompute from a retained ancestor and verify against the recorded hashes | Operator action | Halt |
+| 13 | Corrupt state object of the head (bit rot) | G6 | - | R5 hash check | Exit 5, fail closed. `theseus repair` recomputes it from a retained ancestor and verifies the recorded hashes (SPEC 6b) | Operator action | Halt |
 | 14 | Invalid commit record mid-chain | G3, G4 | - | R4 | Exit 5, fail closed; never truncate | Operator | Under the protocol this is impossible except through F-power or a bug, so it is a high-value alarm |
 | 15 | Resume with a changed B, L, lr, T, seed or dataset | G9 | - | R2 genesis byte compare | Exit 2, with a fork hint | None needed | None |
 | 16 | Worker binary with a different spec version | G9 | - | `hello` check | Kill that worker | - | - |

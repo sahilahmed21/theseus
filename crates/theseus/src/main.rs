@@ -14,9 +14,11 @@ const USAGE: &str = "usage:
   theseus gen-data <out> --text <file,file,...> [--ctx 128]   (byte corpus for gpt)
   theseus init <run> --config cfg.json --data <file>
   theseus run <run> --config cfg.json --data <file> [--workers N | --inprocess] [--kernel scalar|avx2] [--threads n] [--keep-all-objects]
+              [--snapshot-every k] [--dual-exec]
+  theseus repair <run> --config cfg.json --data <file> [--snapshot-every k]
   theseus worker <run> --data <file> [--kernel scalar|avx2] [--threads n]   (internal)
   theseus status <run>
-  theseus trace <run> --data <file> --t T --shard s [--kernel scalar|avx2] [--threads n] [--dump <file>]";
+  theseus trace <run> --data <file> --t T --shard s [--kernel scalar|avx2] [--threads n] [--dump <file>] [--dump-state <file>]";
 
 struct Args(BTreeMap<String, String>);
 
@@ -33,6 +35,13 @@ impl Args {
         }
     }
 
+    fn cadence(&mut self) -> Result<u64> {
+        match self.number("snapshot-every", Some(1))? {
+            0 => Err(Error::Other("--snapshot-every must be at least 1".into())),
+            k => Ok(k),
+        }
+    }
+
     fn kernel(&mut self) -> Result<Kernel> {
         match self.take("kernel").as_deref() {
             Ok("scalar") => Ok(Kernel::Scalar),
@@ -40,6 +49,10 @@ impl Args {
             Ok(k) => Err(Error::Other(format!("unknown kernel {k}"))),
         }
     }
+}
+
+fn defaults(kernel: Kernel, threads: usize) -> Options {
+    Options { kernel, threads, keep_all_objects: false, workers: None, unsafe_lock: false, snapshot_every: 1, dual_exec: false }
 }
 
 fn command() -> Result<()> {
@@ -52,7 +65,7 @@ fn command() -> Result<()> {
     while let Some(flag) = argv.next() {
         let name = flag.strip_prefix("--").ok_or_else(|| Error::Other(USAGE.into()))?.to_owned();
         let value = match name.as_str() {
-            "inprocess" | "keep-all-objects" => String::new(),
+            "inprocess" | "keep-all-objects" | "dual-exec" => String::new(),
             "no-lock-unsafe" if cfg!(feature = "inject-lock") => String::new(),
             _ => argv.next().ok_or_else(|| Error::Other(USAGE.into()))?,
         };
@@ -101,11 +114,23 @@ fn command() -> Result<()> {
                 keep_all_objects: args.0.remove("keep-all-objects").is_some(),
                 workers,
                 unsafe_lock: args.0.remove("no-lock-unsafe").is_some(),
+                snapshot_every: args.cadence()?,
+                dual_exec: args.0.remove("dual-exec").is_some(),
             };
             unknown(&args)?;
             fp::set_role("coordinator");
             let head = coordinator::run(&path, config.as_ref(), data.as_ref(), options)?;
             println!("head={}", hex(&head));
+        }
+        "repair" => {
+            let (config, data) = (args.take("config")?, args.take("data")?);
+            let options = Options { snapshot_every: args.cadence()?, ..defaults(Kernel::Avx2, 1) };
+            unknown(&args)?;
+            fp::set_role("coordinator");
+            match coordinator::repair(&path, config.as_ref(), data.as_ref(), options)?.as_slice() {
+                [] => println!("nothing to repair"),
+                t => println!("repaired t={t:?}"),
+            }
         }
         "worker" => {
             let data = args.take("data")?;
@@ -123,8 +148,9 @@ fn command() -> Result<()> {
             let (t, s) = (args.number("t", None)?, args.number("shard", None)?);
             let (kernel, threads) = (args.kernel()?, args.number("threads", Some(1))?);
             let dump = args.0.remove("dump").map(PathBuf::from);
+            let state = args.0.remove("dump-state").map(PathBuf::from);
             unknown(&args)?;
-            coordinator::trace(&path, data.as_ref(), t, s, kernel, threads, dump.as_deref())?;
+            coordinator::trace(&path, data.as_ref(), (t, s), defaults(kernel, threads), dump.as_deref(), state.as_deref())?;
         }
         _ => return Err(Error::Other(USAGE.into())),
     }

@@ -20,6 +20,11 @@ pub enum Published {
     Identical,
 }
 
+/// Whose state retention keeps reachable (ARCHITECTURE 4.5).
+pub fn retained(t: u64, head: u64) -> bool {
+    t + 4 > head || t.is_multiple_of(50)
+}
+
 /// The exclusive flock on genesis.json; deleting anything requires it (I6).
 pub struct RunLock(#[allow(dead_code)] File);
 
@@ -168,6 +173,38 @@ impl ScratchStore {
         Ok(bytes)
     }
 
+    pub fn has_object(&self, hash: &Hash) -> bool {
+        self.object_path(hash).exists()
+    }
+
+    fn scratch_state_path(&self, commit: &Hash) -> PathBuf {
+        self.root.join("scratch").join(hex(commit)).join("state")
+    }
+
+    /// The state of a commit that has no snapshot, as the coordinator handed it
+    /// to its workers. Hash-verified like an object (I3).
+    pub fn read_scratch_state(&self, commit: &Hash, expect: &Hash) -> Result<Vec<u8>> {
+        let bytes = read(&self.scratch_state_path(commit))?;
+        if sha256(&bytes) != *expect {
+            return Err(Error::Corrupt(format!("scratch state of {} does not hash to {}", hex(commit), hex(expect))));
+        }
+        Ok(bytes)
+    }
+
+    /// Ephemeral, never fsynced: a torn or stale file is replaced.
+    pub fn publish_scratch_state(&self, commit: &Hash, data: &[u8]) -> Result<()> {
+        if self.read_scratch_state(commit, &sha256(data)).is_ok() {
+            return Ok(());
+        }
+        let dst = self.scratch_state_path(commit);
+        let dir = dst.parent().expect("state path has a parent");
+        DirBuilder::new().recursive(true).mode(0o700).create(dir).map_err(|e| write_error(dir, e))?;
+        ignore_missing(fs::remove_file(&dst))?;
+        let tmp = self.tmp("scratch/tmp", "state", data, "step.state_scratch")?;
+        publish(&tmp, &dst, "step.state_scratch_link", None)?;
+        Ok(())
+    }
+
     /// Publishes a scratch file. Ephemeral: never fsynced.
     pub fn publish_scratch(&self, commit: &Hash, shard: u64, data: &[u8]) -> Result<Published> {
         let dst = self.grad_path(commit, shard);
@@ -243,14 +280,64 @@ impl Store {
         Ok(())
     }
 
-    /// Commit t, in the order of I1. Returns only once the commit is durable.
-    #[cfg(not(feature = "inject-inplace-commit"))]
-    pub fn commit(&self, _lock: &RunLock, t: u64, manifest: &[u8], state: &[u8]) -> Result<Published> {
-        let tmp = self.durable_tmp("commit", state, "commit.state_written", "commit.state_fsync")?;
-        publish(&tmp, &self.object_path(&sha256(state)), "commit.state_link", None)?;
-        #[cfg(not(feature = "inject-no-objects-fsync"))] // NC-13
+    /// Publishes a snapshot outside a commit (recovery) and makes it durable.
+    pub fn put_object(&self, _lock: &RunLock, state: &[u8]) -> Result<()> {
+        let tmp = self.durable_tmp("commit", state, "rec.state_written", "rec.state_fsync")?;
+        publish(&tmp, &self.object_path(&sha256(state)), "rec.state_link", None)?;
         fsync_dir(&self.root.join("objects"))?;
-        fp!("commit.objects_fsync");
+        fp!("rec.objects_fsync");
+        Ok(())
+    }
+
+    /// `repair`: publishes `state` under `name`. A file already there that does
+    /// not hash to `name` is kept as `<name>.corrupt[.n]`, never overwritten.
+    pub fn restore_object(&self, _lock: &RunLock, name: &Hash, state: &[u8]) -> Result<()> {
+        let dst = self.object_path(name);
+        match self.read_object(name) {
+            Ok(_) => return Ok(()),
+            Err(Error::Missing(_)) => {}
+            Err(Error::Corrupt(_)) => {
+                for n in 0u32.. {
+                    let mut kept = dst.as_os_str().to_owned();
+                    kept.push(if n == 0 { ".corrupt".to_owned() } else { format!(".corrupt.{n}") });
+                    match fs::hard_link(&dst, &kept) {
+                        Ok(()) => break,
+                        Err(e) if e.kind() == ErrorKind::AlreadyExists => {}
+                        Err(e) => return Err(e.into()),
+                    }
+                }
+                fp!("repair.kept");
+                fsync_dir(&self.root.join("objects"))?;
+                fs::remove_file(&dst)?;
+                fp!("repair.removed");
+            }
+            Err(e) => return Err(e),
+        }
+        let tmp = self.durable_tmp("repair", state, "repair.state_written", "repair.state_fsync")?;
+        publish(&tmp, &dst, "repair.state_link", None)?;
+        fsync_dir(&self.root.join("objects"))?;
+        fp!("repair.objects_fsync");
+        Ok(())
+    }
+
+    /// Sets the grads of a step that raised the alarm aside (evidence), so that
+    /// a restart computes them again instead of taking one of them.
+    pub fn quarantine_scratch(&self, commit: &Hash) {
+        let dir = self.root.join("scratch").join(hex(commit));
+        let _ = fs::rename(&dir, dir.with_extension("alarm"));
+    }
+
+    /// Commit t, in the order of I1. Returns only once the commit is durable.
+    /// `state` is `None` for a step between two snapshots.
+    #[cfg(not(feature = "inject-inplace-commit"))]
+    pub fn commit(&self, _lock: &RunLock, t: u64, manifest: &[u8], state: Option<&[u8]>) -> Result<Published> {
+        if let Some(state) = state {
+            let tmp = self.durable_tmp("commit", state, "commit.state_written", "commit.state_fsync")?;
+            publish(&tmp, &self.object_path(&sha256(state)), "commit.state_link", None)?;
+            #[cfg(not(feature = "inject-no-objects-fsync"))] // NC-13
+            fsync_dir(&self.root.join("objects"))?;
+            fp!("commit.objects_fsync");
+        }
         #[cfg(not(feature = "inject-no-manifest-fsync"))]
         let tmp = self.durable_tmp("commit", manifest, "commit.manifest_written", "commit.manifest_fsync")?;
         #[cfg(feature = "inject-no-manifest-fsync")] // NC-13
@@ -274,7 +361,8 @@ impl Store {
 
     /// NC-1: the manifest gets its final name before the state exists.
     #[cfg(feature = "inject-inplace-commit")]
-    pub fn commit(&self, _lock: &RunLock, t: u64, manifest: &[u8], state: &[u8]) -> Result<Published> {
+    pub fn commit(&self, _lock: &RunLock, t: u64, manifest: &[u8], state: Option<&[u8]>) -> Result<Published> {
+        let state = state.expect("NC-1 runs with a snapshot every step");
         write_new(&self.commit_path(t), manifest, "commit.manifest_written")?;
         fp!("commit.link");
         let object = self.object_path(&sha256(state));
@@ -361,12 +449,21 @@ impl Store {
         Ok(())
     }
 
-    /// Retention (ARCHITECTURE 4.5). `objects[t]` is the state of commit t;
-    /// the last 4 and every 50th are kept, every other object file is deleted.
+    /// Retention (ARCHITECTURE 4.5). `objects[t]` is the state of commit t. For
+    /// the last 4 commits and every 50th, the newest snapshot at or below it is
+    /// kept (with a snapshot every step, itself); every other object is deleted.
     pub fn gc_objects(&self, _lock: &RunLock, objects: &[Hash], failpoint: Option<&str>) -> Result<()> {
         let head = objects.len().saturating_sub(1);
-        let keep: BTreeSet<String> =
-            objects.iter().enumerate().filter(|(t, _)| t + 4 > head || t % 50 == 0).map(|(_, h)| hex(h)).collect();
+        let keep: BTreeSet<String> = (0..objects.len())
+            .filter(|t| retained(*t as u64, head as u64))
+            .filter_map(|t| {
+                if cfg!(feature = "inject-gc-no-anchor") {
+                    return Some(&objects[t]);
+                }
+                objects[..=t].iter().rev().find(|h| self.has_object(h))
+            })
+            .map(hex)
+            .collect();
         let dir = self.root.join("objects");
         for entry in fs::read_dir(&dir)? {
             let entry = entry?;

@@ -10,15 +10,20 @@ backward pass against central finite differences (TESTING 1) and, for the GPT
 directional derivative along the gradient.
 """
 import argparse
+import hashlib
 import json
 import os
+import subprocess
 import sys
+import tempfile
 
 import numpy as np
 
 import oracle_gpt
 from check import f32, read, size, tensors_of
 from plan import shard_ids
+
+BIN = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "target/release/theseus")
 
 # Calibrated at M2: 10x the maximum |a - b| observed on theta over the golden
 # run at t in {0, 1, 62, 63, 299}; see OBSERVED in the output.
@@ -112,7 +117,16 @@ def main():
         return json.loads(read(os.path.join(a.run, "commits", "%010d.json" % t)))
 
     def state(c):
-        blob = read(os.path.join(a.run, "objects", c["state"]["object"]))
+        path = os.path.join(a.run, "objects", c["state"]["object"])
+        if os.path.exists(path):
+            blob = read(path)
+        else:  # between snapshots: replayed by the binary, checked against the commit
+            with tempfile.TemporaryDirectory() as tmp:
+                out = os.path.join(tmp, "state")
+                subprocess.run([BIN, "trace", a.run, "--data", a.data, "--t", str(c["t"]), "--shard", "0",
+                                "--dump-state", out], check=True, stdout=subprocess.DEVNULL)
+                blob = read(out)
+            assert hashlib.sha256(blob).hexdigest() == c["state"]["object"], "replayed S_%d" % c["t"]
         return np.frombuffer(blob, "<f4").astype(np.float64).reshape(3, n_params)
 
     ok, worst, worst_loss = True, 0.0, 0.0

@@ -28,6 +28,9 @@ pub struct Task {
     pub commit: String,
     pub t: u64,
     pub shards: Vec<u64>,
+    /// Overrides the worker's kernel (`--dual-exec`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kernel: Option<String>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -44,7 +47,16 @@ pub struct Hello {
 #[serde(untagged)]
 pub enum Message {
     Hello { hello: Hello },
-    Done { task: u64, s: u64, ok: bool, #[serde(default, skip_serializing_if = "Option::is_none")] err: Option<String> },
+    Done {
+        task: u64,
+        s: u64,
+        ok: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        err: Option<String>,
+        /// SHA-256 of the grad that was published.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        h: Option<String>,
+    },
 }
 
 pub fn kernel_name(k: Kernel) -> &'static str {
@@ -73,7 +85,7 @@ fn send(message: &Message) -> bool {
 /// Message fuzz (TESTING 4.3): drop 20%, duplicate 20%, delay 20% by 0-2 s,
 /// and 5% of the time also claim a wrong shard.
 #[cfg(feature = "inject-msgfuzz")]
-fn send_done(task: u64, s: u64) -> bool {
+fn send_done(task: u64, s: u64, h: String) -> bool {
     use std::sync::atomic::AtomicU64;
     static SEED: AtomicU64 = AtomicU64::new(0);
     let mut x = SEED.load(Ordering::Relaxed);
@@ -86,7 +98,7 @@ fn send_done(task: u64, s: u64) -> bool {
         x ^= x << 17;
         x % n
     };
-    let done = move |s| Message::Done { task, s, ok: true, err: None };
+    let done = move |s| Message::Done { task, s, ok: true, err: None, h: Some(h.clone()) };
     let (fate, wrong, delay) = (roll(100), roll(100), roll(2000));
     let other = roll(16);
     SEED.store(x, Ordering::Relaxed);
@@ -97,9 +109,10 @@ fn send_done(task: u64, s: u64) -> bool {
         0..20 => true,
         20..40 => send(&done(s)) && send(&done(s)),
         40..60 => {
+            let late = done(s);
             std::thread::spawn(move || {
                 std::thread::sleep(std::time::Duration::from_millis(delay));
-                send(&done(s));
+                send(&late);
             });
             true
         }
@@ -108,8 +121,8 @@ fn send_done(task: u64, s: u64) -> bool {
 }
 
 #[cfg(not(feature = "inject-msgfuzz"))]
-fn send_done(task: u64, s: u64) -> bool {
-    send(&Message::Done { task, s, ok: true, err: None })
+fn send_done(task: u64, s: u64, h: String) -> bool {
+    send(&Message::Done { task, s, ok: true, err: None, h: Some(h) })
 }
 
 struct Worker {
@@ -132,25 +145,26 @@ impl Worker {
         let hash = crate::sha256(&bytes);
         let commit: Option<Commit> = serde_json::from_slice(&bytes).ok();
         match commit.filter(|c| hex(&hash) == want && c.t == t && crate::is_hash(&c.state.object)) {
-            Some(c) => self.cache = Some((hash, coordinator::load_state(&self.store, self.data.arch(), &c)?)),
+            Some(c) => self.cache = Some((hash, coordinator::load_dispatched(&self.store, self.data.arch(), &hash, &c)?)),
             None => return Err(Error::Corrupt(format!("commit {t} is not {want}"))),
         }
         fp!("w.state_loaded");
         Ok(hash)
     }
 
-    /// Computes and publishes one shard; the error is a protocol code.
-    fn shard(&mut self, t: u64, commit: &str, s: u64, ids: &[u64]) -> Result<std::result::Result<(), &'static str>> {
+    /// Computes and publishes one shard. Returns the grad's hash (if published)
+    /// and a protocol error code.
+    fn shard(&mut self, t: u64, commit: &str, s: u64, ids: &[u64], kernel: Kernel) -> Result<(Option<String>, Option<&'static str>)> {
         assert_mxcsr();
         let hash = match self.state(t, commit) {
             Ok(hash) => hash,
-            Err(Error::Missing(_)) => return Ok(Err("pruned")),
-            Err(Error::Corrupt(_)) => return Ok(Err("integrity")),
-            Err(_) => return Ok(Err("io")),
+            Err(Error::Missing(_)) => return Ok((None, Some("pruned"))),
+            Err(Error::Corrupt(_)) => return Ok((None, Some("integrity"))),
+            Err(_) => return Ok((None, Some("io"))),
         };
         let theta = &self.cache.as_ref().expect("just loaded").1.theta;
-        match shard::compute_and_publish(&self.store, &hash, s, ids, theta, &self.data, self.kernel, self.threads) {
-            Ok((outcome, finite)) => {
+        match shard::compute_and_publish(&self.store, &hash, s, ids, theta, &self.data, kernel, self.threads) {
+            Ok((outcome, finite, grad)) => {
                 let event = if outcome == Published::Identical { "publish_identical" } else { "published" };
                 let _ = writeln!(
                     std::io::stderr(),
@@ -158,13 +172,13 @@ impl Worker {
                     std::process::id(),
                     self.store.grad_path(&hash, s).display()
                 );
-                Ok(if finite { Ok(()) } else { Err("nonfinite") })
+                Ok((Some(hex(&grad)), (!finite).then_some("nonfinite")))
             }
             // Two executions of one address differ: die with exit 4.
             Err(e @ Error::Alarm(_)) => Err(e),
             Err(e) => {
                 let _ = writeln!(std::io::stderr(), "theseus worker: {e}");
-                Ok(Err("io"))
+                Ok((None, Some("io")))
             }
         }
     }
@@ -221,9 +235,10 @@ pub fn run(run_dir: &Path, data: &Path, kernel: Kernel, threads: usize) -> Resul
         let shards = plan(spec, task.t);
         for s in task.shards {
             let Some(ids) = shards.get(s as usize) else { continue };
-            let sent = match worker.shard(task.t, &task.commit, s, ids)? {
-                Ok(()) => send_done(task.task, s),
-                Err(code) => send(&Message::Done { task: task.task, s, ok: false, err: Some(code.into()) }),
+            let kernel = task.kernel.as_deref().and_then(coordinator::kernel_of).unwrap_or(worker.kernel);
+            let sent = match worker.shard(task.t, &task.commit, s, ids, kernel)? {
+                (Some(h), None) => send_done(task.task, s, h),
+                (h, code) => send(&Message::Done { task: task.task, s, ok: false, err: code.map(Into::into), h }),
             };
             fp!("w.done_sent");
             if !sent || eof.load(Ordering::Relaxed) {

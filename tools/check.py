@@ -3,7 +3,7 @@
 
 Stdlib only, written from the SPEC, never from the Rust code.
 
-    check.py RUN [--data FILE]            validate the store
+    check.py RUN [--data FILE] [--snapshot-every K]   validate the store
     check.py RUN --golden GOLDEN          first divergent t, field and class
         [--replay-bin SUSPECT --golden-bin REF --data FILE [--replay-kernel K] [--replay-threads N]]
                                           materialize a divergent shard grad with `theseus trace`
@@ -93,7 +93,12 @@ def segments(blob, tensors):
     return out
 
 
-def check(run, data=None):
+def needed_snapshots(head, k, steps):
+    """The snapshots retention keeps: the newest at or below each retained commit."""
+    return {t if t % k == 0 or t == steps else t - t % k for t in range(head + 1) if t > head - 4 or t % 50 == 0}
+
+
+def check(run, data=None, k=1):
     """List of violations, in chain order."""
     errs = []
     raw = read(os.path.join(run, "genesis.json"))
@@ -120,6 +125,7 @@ def check(run, data=None):
     if not commits:
         return errs + ["no commits"]
     head = max(commits)
+    needed = needed_snapshots(head, k, g["steps"])
     prev_hash, p1, p2 = None, 1.0, 1.0
     for t in range(head + 1):
         if t not in commits:
@@ -187,7 +193,7 @@ def check(run, data=None):
                 errs.append("object hash mismatch at t=%d, tensor %s (%d bytes)" % (t, ",".join(bad) or "?", len(blob)))
             elif bad:
                 errs.append("tensor hash mismatch at t=%d, tensor %s" % (t, ",".join(bad)))
-        elif t > head - 4 or t % 50 == 0:
+        elif t in needed:
             errs.append("missing state object at t=%d" % t)
     return errs
 
@@ -396,6 +402,7 @@ def main():
     ap.add_argument("--data")
     ap.add_argument("--golden")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--snapshot-every", type=int, default=1, help="the cadence of the run")
     ap.add_argument("--replay-bin", help="suspect theseus binary; needs --golden, --golden-bin and --data")
     ap.add_argument("--golden-bin", help="reference theseus binary")
     ap.add_argument("--replay-kernel", default="avx2", choices=("scalar", "avx2"), help="of the suspect run")
@@ -410,7 +417,7 @@ def main():
         head = max(load_commits(a.run), default=-1)
         print("DIVERGENCE t=%d field=%s class=%s" % d if d else "identical to golden up to t=%d" % head)
         return 1 if d else 0
-    errs = check(a.run, a.data)
+    errs = check(a.run, a.data, a.snapshot_every)
     for e in errs[:20]:
         print(e)
     print("check: %d violation(s)" % len(errs) if errs else "check: OK head t=%d" % max(load_commits(a.run)))

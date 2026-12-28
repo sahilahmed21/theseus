@@ -3,6 +3,8 @@
 
     cost.py            measure, then render
     cost.py render     render design/cost_of_exactness.html from the recorded numbers
+    cost.py cadence    --snapshot-every 1, 8, 32 and --dual-exec, 4 workers; prints a table
+                       and writes target/m6/cadence.json
 
 Pinned to the P-cores, 5 repetitions, median and IQR. Raw samples go to
 research/results/cost_of_exactness.json. Run it on an otherwise idle machine.
@@ -96,6 +98,43 @@ def measure():
                    "steps": samples, "gemm_gflops": gflops}, f, indent=1)
 
 
+CADENCE = [(k, dual) for k in (1, 8, 32) for dual in (False, True)]
+
+
+def cadence():
+    """Commit time is averaged over all steps (sum over sum): with k > 1 a per-step
+    median would show only the steps that write no state object."""
+    os.sched_setaffinity(0, PCORES)
+    chaos.SLICE.clear()
+    chaos.SLICE.update(json.load(open(os.path.join(ROOT, "tools/gpt.json"))))
+    lab = chaos.Lab(os.path.join(ROOT, "target/m6/cadence"), "gpt")
+    print("cadence: golden %s" % lab.head, flush=True)
+    samples = {c: [] for c in CADENCE}
+    for rep in range(REPS):
+        for k, dual in random.Random(rep).sample(CADENCE, len(CADENCE)):
+            lab.physical(k, dual)
+            run = chaos.prepared(lab, "cad-%d-%d-%d" % (k, dual, rep))
+            os.sync()
+            time.sleep(3)
+            load = os.getloadavg()[0]
+            chaos.ok(chaos.sh(lab.argv(run, workers=4)))
+            steps = re.findall(r'"step_ms":([0-9.]+),"commit_ms":([0-9.]+)', chaos.events(run))
+            assert len(steps) == chaos.SLICE["steps"] and chaos.head(run) == lab.head
+            step, commit = [[float(x) for x in c] for c in zip(*steps)]
+            shutil.rmtree(run)
+            samples[k, dual].append({"commit_share": sum(commit) / sum(step), "step_ms": statistics.mean(step),
+                                     "commit_ms": statistics.mean(commit), "load1": load})
+            print("cadence: rep %d k=%-2d dual=%-5s %s" % (rep, k, dual, samples[k, dual][-1]), flush=True)
+    with open(os.path.join(ROOT, "target/m6/cadence.json"), "w") as f:
+        json.dump({"date": time.strftime("%Y-%m-%d"), "golden": lab.head,
+                   "samples": {"k=%d dual=%s" % c: v for c, v in samples.items()}}, f, indent=1)
+    print("%-4s %-5s %-28s %-28s %s" % ("k", "dual", "commit/step % (IQR)", "mean step ms (IQR)", "mean commit ms (IQR)"))
+    for (k, dual), v in samples.items():
+        cells = ["%.4g (%.4g to %.4g)" % mid_iqr([s[key] * scale for s in v])
+                 for key, scale in (("commit_share", 100), ("step_ms", 1), ("commit_ms", 1))]
+        print("%-4d %-5s %-28s %-28s %s" % (k, dual, *cells))
+
+
 def mid_iqr(values):
     q = statistics.quantiles(values, n=4, method="inclusive")
     return statistics.median(values), q[0], q[2]
@@ -174,7 +213,7 @@ on this CPU and runs about 3 times slower.</p>
 <li>PyTorch CPU: not installed.</li>
 <li>A training step on OpenBLAS or PyTorch: only the matrix multiply is compared, so the whole-step cost of exactness
 against a non-deterministic trainer is unknown.</li>
-<li>Commit every k &gt; 1 steps, or no commit: the runtime has no such mode (PLAN M6 optional).</li>
+<li>No commit at all. Snapshot cadence k &gt; 1 is measured by <code>cost.py cadence</code>, not on this page.</li>
 <li>A relaxed (order-free) kernel variant: none exists.</li></ul>
 </body></html>
 """ % {"cpu": d["cpu"], "cpus": ",".join(map(str, d["pinned_cpus"])), "reps": d["reps"], "date": d["date"],
@@ -185,6 +224,9 @@ against a non-deterministic trainer is unknown.</li>
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["cadence"]:
+        cadence()
+        sys.exit()
     if sys.argv[1:] != ["render"]:
         measure()
     render()

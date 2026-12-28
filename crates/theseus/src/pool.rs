@@ -2,7 +2,7 @@
 //! (ARCHITECTURE 4.2-4.3). One reader and one writer thread per worker; all
 //! decisions are taken on the calling thread.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::io::{BufReader, Write};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
@@ -25,6 +25,9 @@ pub struct Spec {
     pub threads: usize,
 }
 
+/// Shards per (worker, forced kernel: `true` is AVX2, `None` the worker's own).
+type Batches = BTreeMap<(u64, Option<bool>), Vec<u64>>;
+
 struct Worker {
     spec: Spec,
     child: Child,
@@ -37,6 +40,16 @@ struct Pending {
     holders: Vec<u64>,
     sent: Option<Instant>,
     dups: u32,
+    /// Kernels that reported the grad now at the address (`--dual-exec`).
+    confirmed: Vec<Kernel>,
+}
+
+fn other_kernel(k: Kernel) -> Kernel {
+    if k == Kernel::Avx2 {
+        Kernel::Scalar
+    } else {
+        Kernel::Avx2
+    }
 }
 
 /// One gradient per shard, plus (NC-10 only) the ones counted a second time.
@@ -53,6 +66,8 @@ pub struct Pool {
     run: PathBuf,
     data: PathBuf,
     pub target: Vec<Spec>,
+    /// Both kernels must publish the same bytes before a shard counts.
+    dual: bool,
     workers: BTreeMap<u64, Worker>,
     closing: Vec<Child>,
     tx: Sender<(u64, Option<Vec<u8>>)>,
@@ -75,12 +90,13 @@ fn alarm_status(status: std::process::ExitStatus) -> Result<()> {
 }
 
 impl Pool {
-    pub fn new(run: PathBuf, data: PathBuf) -> Pool {
+    pub fn new(run: PathBuf, data: PathBuf, dual: bool) -> Pool {
         let (tx, rx) = mpsc::channel();
         Pool {
             run,
             data,
             target: Vec::new(),
+            dual,
             workers: BTreeMap::new(),
             closing: Vec::new(),
             tx,
@@ -230,13 +246,15 @@ impl Pool {
     }
 
     /// Sends each worker its shards, in lines of at most `MAX_LINE` bytes.
-    fn send(&mut self, batches: BTreeMap<u64, Vec<u64>>, commit: &Hash, t: u64, tasks: &mut BTreeSet<u64>) {
-        for (id, shards) in batches {
+    fn send(&mut self, batches: Batches, commit: &Hash, t: u64, tasks: &mut BTreeMap<u64, Kernel>) {
+        for ((id, forced), shards) in batches {
             let Some(worker) = self.workers.get(&id) else { continue };
             for chunk in shards.chunks(256) {
                 self.next_task += 1;
-                tasks.insert(self.next_task);
-                let task = Task { task: self.next_task, commit: hex(commit), t, shards: chunk.to_vec() };
+                let forced = forced.map(|avx2| if avx2 { Kernel::Avx2 } else { Kernel::Scalar });
+                tasks.insert(self.next_task, forced.unwrap_or(worker.spec.kernel));
+                let kernel = forced.map(|k| kernel_name(k).to_owned());
+                let task = Task { task: self.next_task, commit: hex(commit), t, shards: chunk.to_vec(), kernel };
                 let mut line = serde_json::to_vec(&task).expect("a task serializes");
                 line.push(b'\n');
                 assert!(line.len() <= MAX_LINE);
@@ -281,20 +299,27 @@ impl Pool {
     ) -> Result<()> {
         let mut need: BTreeMap<u64, Pending> =
             (0u64..).zip(&got.grads).filter(|(_, g)| g.is_none()).map(|(s, _)| (s, Pending::default())).collect();
-        let mut tasks = BTreeSet::new();
+        let mut tasks = BTreeMap::new();
         let mut progress = Instant::now();
         let mut refused = 0;
         while !need.is_empty() {
             self.ensure(log)?;
             // Round-robin over live workers for shards nobody holds.
             let ids: Vec<u64> = self.workers.keys().copied().collect();
-            let mut batches: BTreeMap<u64, Vec<u64>> = BTreeMap::new();
+            let mut batches = Batches::new();
             if !ids.is_empty() {
                 for (i, (s, p)) in need.iter_mut().filter(|(_, p)| p.holders.is_empty()).enumerate() {
                     let id = ids[i % ids.len()];
                     p.holders.push(id);
                     p.sent = Some(Instant::now());
-                    batches.entry(id).or_default().push(*s);
+                    batches.entry((id, None)).or_default().push(*s);
+                    if self.dual {
+                        // The next worker (itself if alone) with the other kernel.
+                        let second = ids[(i + 1) % ids.len()];
+                        let forced = other_kernel(self.workers[&id].spec.kernel) == Kernel::Avx2;
+                        p.holders.push(second);
+                        batches.entry((second, Some(forced))).or_default().push(*s);
+                    }
                 }
             }
             self.send(batches, commit, t, &mut tasks);
@@ -306,15 +331,20 @@ impl Pool {
                 .filter(|(_, p)| p.sent.is_some_and(|at| at.elapsed() >= timeout) && !(FORCE_DUP && p.dups > 0))
                 .map(|(s, _)| *s)
                 .collect();
-            let mut batches: BTreeMap<u64, Vec<u64>> = BTreeMap::new();
+            let mut batches = Batches::new();
             for s in due {
                 let Some(id) = self.other_worker(&need[&s].holders, &need) else { continue };
                 let p = need.get_mut(&s).expect("listed");
                 p.holders.push(id);
                 p.sent = Some(Instant::now());
                 p.dups += 1;
+                // The kernel still unconfirmed; alternate while neither is.
+                let forced = self.dual.then(|| match p.confirmed.first() {
+                    Some(k) => other_kernel(*k) == Kernel::Avx2,
+                    None => p.dups.is_multiple_of(2),
+                });
                 log.event(format!("\"event\":\"dup_dispatch\",\"t\":{t},\"s\":{s}"));
-                batches.entry(id).or_default().push(s);
+                batches.entry((id, forced)).or_default().push(s);
             }
             self.send(batches, commit, t, &mut tasks);
 
@@ -325,8 +355,10 @@ impl Pool {
                 Ok(m) => Some(m),
                 // A quiet tick: ask the store, so a lost `done` costs one tick
                 // and not the shard timeout (ARCHITECTURE 3.3).
+                // Not with dual execution: one file says nothing about two.
                 Err(RecvTimeoutError::Timeout) => {
-                    for s in need.keys().copied().collect::<Vec<_>>() {
+                    let asked: Vec<u64> = if self.dual { Vec::new() } else { need.keys().copied().collect() };
+                    for s in asked {
                         if let Ok(grad) = shard::read_grad(store, arch, commit, s, &shards[s as usize]) {
                             self.accept(&mut need, got, s, grad);
                             progress = Instant::now();
@@ -358,11 +390,22 @@ impl Pool {
                         }
                         progress = Instant::now();
                     }
-                    Ok(Message::Done { task, s, ok, err }) if tasks.contains(&task) => {
+                    Ok(Message::Done { task, s, ok, err, h }) if tasks.contains_key(&task) => {
                         (progress, self.deaths) = (Instant::now(), 0);
                         if need.contains_key(&s) {
                             match shard::read_grad(store, arch, commit, s, &shards[s as usize]) {
-                                Ok(grad) => self.accept(&mut need, got, s, grad),
+                                Ok(grad) if !self.dual => self.accept(&mut need, got, s, grad),
+                                // A `done` counts only if it names the bytes at the address.
+                                Ok(grad) => {
+                                    let p = need.get_mut(&s).expect("still needed");
+                                    let kernel = tasks[&task];
+                                    if h.as_deref() == Some(hex(&grad.hash).as_str()) && !p.confirmed.contains(&kernel) {
+                                        p.confirmed.push(kernel);
+                                    }
+                                    if p.confirmed.len() == 2 {
+                                        self.accept(&mut need, got, s, grad);
+                                    }
+                                }
                                 Err(e @ (Error::Missing(_) | Error::Corrupt(_))) => {
                                     if matches!(e, Error::Corrupt(_)) {
                                         log.event(format!("\"event\":\"grad_rejected\",\"t\":{t},\"s\":{s}"));

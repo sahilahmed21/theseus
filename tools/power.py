@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """F-power (PLAN M4, TESTING 5): enumerate crash states from a strace of real runs.
 
-    power.py selftest|v1|nc|quick|all [--work DIR]
+    power.py selftest|v1|nc|k8|quick|all [--work DIR]
+
+`k8` is `v1` with --snapshot-every 8 at the steps around the snapshot of commit 8,
+plus NC-13 (no objects fsync) at the step that writes it.
 
 Persistence model (POSIX-allowed, deliberately weaker than ext4 ordered mode):
 - A file's data is durable only up to its last fsync. The unsynced tail may be
@@ -329,10 +332,12 @@ def inspect(tree, golden, observed):
     elif commits:
         if tree.get("run/genesis.json") != golden["genesis"]:
             errs.append("commit %d is visible without a good genesis.json" % head)
-        obj = json.loads(commits[max(commits)])["state"]["object"]
+        k = golden["k"]
+        anchor = head if head == RUN_STEPS else head - head % k  # the newest snapshot at or below the head
+        obj = json.loads(commits[anchor])["state"]["object"]
         data = tree.get("run/objects/" + obj)
         if data is None or hashlib.sha256(data).hexdigest() != obj:
-            errs.append("committed state object of t=%d is %s" % (max(commits), "missing" if data is None else "corrupt"))
+            errs.append("committed state object of t=%d is %s" % (anchor, "missing" if data is None else "corrupt"))
     log = tree.get("run/log/events.jsonl", b"")
     said = [int(t) for t in re.findall(rb'\{"event":"committed","t":(\d+),"commit":"[0-9a-f]{64}"\}\n', log)]
     if said and max(said) > head:
@@ -355,18 +360,19 @@ def recover(job):
                     f.write(value)
         run = os.path.join(work, "run")
         common = [run, "--config", golden["cfg"], "--data", golden["data"]]
+        cadence = ["--snapshot-every", str(golden["k"])]
         if "run/commits/0000000000.json" not in tree:
             p = sh([binary, "init", *common])
             if p.returncode:
                 return "init after the crash: exit %d: %s" % (p.returncode, p.stderr.strip()[-300:])
-        p = sh([binary, "run", *common, "--inprocess"])
+        p = sh([binary, "run", *common, "--inprocess", *cadence])
         if p.returncode:
             return "recovery: exit %d: %s" % (p.returncode, p.stderr.strip()[-300:].replace(work, "<run>"))
         for t, want in golden["commits"].items():
             path = os.path.join(run, "commits", "%010d.json" % t)
             if not os.path.exists(path) or check.read(path) != want:
                 return "recovered commit %d is not golden" % t
-        errs = check.check(run, golden["data"])
+        errs = check.check(run, golden["data"], golden["k"])
         return "check.py: " + errs[0] if errs else None
 
 
@@ -374,7 +380,7 @@ Result = collections.namedtuple("Result", "cuts states distinct recoveries viola
 
 
 class Lab:
-    def __init__(self, work, pool):
+    def __init__(self, work, pool, k=1):
         os.makedirs(work, exist_ok=True)
         self.work = tempfile.mkdtemp(dir=work)
         self.pool = pool
@@ -390,7 +396,7 @@ class Lab:
         self.golden = {
             "genesis": check.read(os.path.join(golden, "genesis.json")),
             "commits": {t: check.read(os.path.join(golden, "commits", "%010d.json" % t)) for t in range(RUN_STEPS + 1)},
-            "cfg": self.cfg, "data": self.data, "shm": self.shm,
+            "cfg": self.cfg, "data": self.data, "shm": self.shm, "k": k,
         }
         shutil.rmtree(golden)
 
@@ -409,6 +415,7 @@ class Lab:
     def full_run(self, name, binary=BIN, workers=None):
         cap = self.capture(name)
         mode = ["--inprocess"] if workers is None else ["--workers", str(workers)]
+        mode += ["--snapshot-every", str(self.golden["k"])]
         cap.run(self.argv("init", cap, binary))
         cap.run(self.argv("run", cap, binary, *mode))
         cap.verify()
@@ -570,19 +577,35 @@ def nc(lab, steps=STEPS):
     print("nc: NC-12, NC-13 (both fsyncs) and NC-16 detected at every step")
 
 
+def k8(lab):
+    v1(lab, steps=(6, 7, 8), workers=(None, 4))
+    binary = build_nc("inject-no-objects-fsync")
+    cap = lab.full_run("k8-nc13", binary)
+    r = lab.enumerate(cap.ops, window(cap.ops, 7), binary, detect=True)
+    report("k=8 NC-13 (no objects fsync) step 7, up to the first detection", r)
+    assert r.violations, "not detected"
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=("selftest", "v1", "nc", "quick", "all"))
+    ap.add_argument("command", choices=("selftest", "v1", "nc", "k8", "quick", "all"))
     ap.add_argument("--work", default=os.path.join(ROOT, "target/power"), help="traced runs; kept")
     a = ap.parse_args()
     with concurrent.futures.ProcessPoolExecutor(JOBS) as pool:
-        lab = Lab(a.work, pool)
+        lab = Lab(a.work, pool, 8 if a.command == "k8" else 1)
         print("work dir: %s" % lab.work)
         try:
             if a.command in ("selftest", "quick", "all"):
                 selftest(lab)
+            if a.command == "k8":
+                k8(lab)
             if a.command == "quick":
                 v1(lab, steps=(0, 1))
+                cadence = Lab(a.work, pool, 8)  # commit 8 writes a snapshot; `k8` is the full set
+                try:
+                    v1(cadence, steps=(7,))
+                finally:
+                    cadence.close()
             if a.command in ("v1", "all"):
                 v1(lab, workers=(None, 4))
             if a.command in ("nc", "all"):

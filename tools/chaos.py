@@ -62,6 +62,7 @@ class Lab:
         self.data = CORPUS if model == "gpt" else self.gen_data("data.bin", 7)
         self.cfg = self.config("config.json", **changes)
         self.golden = self.path("golden")
+        self.extra, self.k = [], 1  # physical options of the runs under test
         ok(self.init(self.golden))
         # The GPT's scalar kernel is several times slower; its g1 cells cover it.
         self.golden_kernel = "avx2" if model == "gpt" else "scalar"
@@ -92,7 +93,7 @@ class Lab:
     def argv(self, run, cfg=None, data=None, binary=BIN, kernel="avx2", threads=1, extra=(), workers=None):
         mode = ["--inprocess"] if workers is None else ["--workers", str(workers)]
         return [binary, "run", run, "--config", cfg or self.cfg, "--data", data or self.data, *mode,
-                "--kernel", kernel, "--threads", str(threads), *extra]
+                "--kernel", kernel, "--threads", str(threads), *self.extra, *extra]
 
     def run(self, run, env=None, **kw):
         return sh(self.argv(run, **kw), env)
@@ -109,7 +110,7 @@ class Lab:
         return dst
 
     def check(self, run, *args):
-        return sh([sys.executable, CHECK, run, "--data", self.data, *args])
+        return sh([sys.executable, CHECK, run, "--data", self.data, "--snapshot-every", str(self.k), *args])
 
     def count(self, command, name):
         """Failpoint hits of `command(env)`, in order."""
@@ -117,6 +118,11 @@ class Lab:
         ok(command({"THESEUS_FP_COUNT": "1", "THESEUS_FP_LOG": log}))
         with open(log) as f:
             return [Hit(int(k), n, int(t), int(p)) for k, n, t, p in (line.split() for line in f)]
+
+    def physical(self, k=1, dual=False):
+        """Sets the cadence and dual execution of the runs from here on."""
+        self.k = k
+        self.extra = (["--snapshot-every", str(k)] if k != 1 else []) + (["--dual-exec"] if dual else [])
 
     def verify_golden(self, run):
         """The run finished golden, passes the checker and emitted every t."""
@@ -1184,9 +1190,237 @@ def nc23(lab, golden=None):
                 print("NC-2 with rename, replay: %s" % out)
 
 
+# --- snapshot cadence, dual execution and head repair ------------------------
+
+def content(run):
+    """{path: sha256} of everything in the run but the logs."""
+    out = {}
+    for d, _, files in os.walk(run):
+        for f in files:
+            path = os.path.join(d, f)
+            if os.sep + "log" + os.sep not in path:
+                with open(path, "rb") as fh:
+                    out[path] = hashlib.sha256(fh.read()).hexdigest()
+    return out
+
+
+def object_of(run, t):
+    return os.path.join(run, "objects", json.loads(commits(run)[t])["state"]["object"])
+
+
+def at_head(lab, name, t, hits, **kw):
+    """A run killed just after the side effects of C_t."""
+    run = prepared(lab, name)
+    k = next(h.k for h in hits if h.name == "step.side_effects" and h.t == t - 1)
+    killed(lab.run(run, env={"THESEUS_FP": "coordinator:%d" % k}, **kw))
+    assert max(commits(run)) == t
+    return run
+
+
+def cadence(lab):
+    for k in (1, 8, 32):
+        for dual in (False, True):
+            lab.physical(k, dual)
+            for workers in (None, 4):
+                run = prepared(lab, "cad-%d-%d-%s" % (k, dual, workers))
+                ok(lab.run(run, workers=workers))
+                lab.verify_golden(run)
+                objects = len(os.listdir(os.path.join(run, "objects")))
+                shutil.rmtree(run)
+            print("cadence: k=%-2d dual=%-5s in-process and 4 workers: head=golden, %d objects retained" % (k, dual, objects))
+    lab.physical(8, True)
+    run = prepared(lab, "cad-w1")
+    ok(lab.run(run, workers=1))
+    lab.verify_golden(run)
+    print("cadence: k=8 dual, 1 worker (both kernels in one process): head=golden")
+    lab.physical(8)
+    run = prepared(lab, "cad-oracle")
+    ok(lab.run(run, extra=["--keep-all-objects"]))
+    p = ok(sh([sys.executable, os.path.join(ROOT, "tools/oracle_f64.py"), run, "--data", lab.data]))
+    print("cadence: oracle_f64 on a k=8 run (states replayed by trace --dump-state): %s" % p.stdout.splitlines()[-1])
+    lab.physical()
+
+
+def cadence_crashes(lab):
+    """Kills in steps with and without a snapshot, then kills during the replay recovery."""
+    lab.physical(8)
+    hits = lab.count(lambda e: lab.run(prepared(lab, "cc-count"), env=e), "cc-hits")
+    points = [h for h in hits if h.t in (9, 15) and not h.name.startswith("rec.")]
+    assert not any(h.name == "commit.state_link" for h in points if h.t == 9)
+    assert any(h.name == "commit.state_link" for h in points if h.t == 15)
+    _, failures = parallel([(crash_case, lab, "cc-s%d" % h.k, h.k) for h in points], JOBS)
+
+    base = at_head(lab, "cc-base", 13, hits)
+    probe = lab.copy(base, "cc-probe")
+    rec = [h for h in lab.count(lambda e: lab.run(probe, env=e), "cc-rec") if h.name.startswith("rec.")]
+    assert sum(h.name == "rec.replayed" for h in rec) == 5, rec  # S_8 -> S_13
+
+    def recovery(h):
+        run = lab.copy(base, "cc-r%d" % h.k)
+        killed(lab.run(run, env={"THESEUS_FP": "coordinator:%d" % h.k}))
+        ok(lab.run(run))
+        lab.verify_golden(run)
+
+    _, more = parallel([(recovery, h) for h in rec], JOBS)
+
+    # With workers: the state of a step without a snapshot goes through scratch/.
+    whits = lab.count(lambda e: lab.run(prepared(lab, "cc-wcount"), env=e, workers=2), "cc-whits")
+    wpoints = [h for h in whits if h.t == 9 and h.name.startswith(("step.", "commit."))]
+    names = {h.name for h in wpoints}
+    assert "step.state_scratch" in names, names
+
+    def with_workers(h):
+        run = prepared(lab, "cc-w%d" % h.k)
+        killed(lab.run(run, env={"THESEUS_FP": "coordinator:%d" % h.k}, workers=2))
+        ok(lab.run(run, workers=2))
+        lab.verify_golden(run)
+
+    _, wfail = parallel([(with_workers, h) for h in wpoints], PJOBS)
+    print("cadence crashes (k=8): %d in-process (steps 9 and 15), %d during replay recovery, %d with 2 workers; %d failed"
+          % (len(points), len(rec), len(wpoints), len(failures + more + wfail)))
+    assert not failures + more + wfail
+
+    # A head without a snapshot is accepted only if the replay reproduces its record.
+    bad = lab.copy(base, "cc-tamper")
+    path = os.path.join(bad, "commits", "%010d.json" % 13)
+    c = json.loads(commits(bad)[13])
+    c["step"]["loss_sum"] = "0x%08x" % (int(c["step"]["loss_sum"], 16) ^ 1)
+    with open(path, "wb") as f:
+        f.write(json.dumps(c, separators=(",", ":")).encode())
+    trusting = lab.copy(bad, "cc-tamper-nc")
+    p = lab.run(bad)
+    assert p.returncode == 5 and "re-execution" in p.stderr, p
+    p = lab.run(trusting, binary=build_nc("inject-no-replay-check"))
+    assert p.returncode == 0 and head(trusting) != lab.head, p
+    print("cadence: tampered head record at k=8 -> exit 5; NC no-replay-check: exit 0 with a wrong head")
+
+    # GC keeps the newest snapshot at or below every retained commit.
+    for label, binary in (("GC", BIN), ("NC", build_nc("inject-gc-no-anchor"))):
+        run = prepared(lab, "cc-gc-" + label)
+        k = next(h.k for h in hits if h.name == "step.control_applied" and h.t == 20)
+        killed(lab.run(run, binary=binary, env={"THESEUS_FP": "coordinator:%d" % k}))
+        out = lab.check(run).stdout.strip()
+        assert out.startswith("check: OK") if label == "GC" else "missing state object at t=16" in out, out
+        print("cadence: %s at head 21, k=8: %s" % (label if label == "GC" else "NC gc-no-anchor", out.splitlines()[0]))
+    lab.physical()
+
+
+def dualexec(lab):
+    golden = keep_golden(lab, "dual-golden")
+    for feature, modes in (("inject-flip-grad", (None, 1, 4)), ("inject-flip-update", (None, 4))):
+        binary = build_nc(feature)
+        for workers in modes:
+            name = "dual-%s-%s" % (feature, workers)
+            lab.physical(1, True)
+            run = prepared(lab, name)
+            p = lab.run(run, binary=binary, workers=workers)
+            assert p.returncode == 4 and max(commits(run)) == 3, (p.returncode, p.stderr, max(commits(run)))
+            assert '"event":"alarm","code":4' in events(run)
+            ok(lab.run(run, workers=workers))  # the alarmed grads were set aside
+            lab.verify_golden(run)
+            lab.physical()
+            bad = prepared(lab, name + "-nc")
+            p = lab.run(bad, binary=binary, workers=workers)
+            out = diff(lab, bad, golden)
+            assert p.returncode == 0 and out.startswith("DIVERGENCE t=4 "), (p, out)
+            print("dual %-18s workers=%-4s: exit 4, head stays t=3, restart golden; without --dual-exec: exit 0, %s"
+                  % (feature[7:], workers, out))
+
+    # Lost, duplicated, late and wrong `done` messages must not stand in for an execution.
+    cfg = lab.config("fuzz20.json", steps=20, warmup=2)
+    short = keep_golden(lab, "dual-short", cfg)
+    lab.physical(8, True)
+    run = lab.path("dual-fuzz")
+    ok(lab.init(run, cfg=cfg))
+    ok(lab.run(run, cfg=cfg, binary=build_nc("inject-msgfuzz"), workers=4))
+    out = diff(lab, run, short)
+    assert out.startswith("identical"), out
+    print("dual k=8 under message fuzz: %s" % out)
+    lab.physical()
+
+
+def repair_argv(lab, run, k=1, binary=BIN):
+    return [binary, "repair", run, "--config", lab.cfg, "--data", lab.data, "--snapshot-every", str(k)]
+
+
+def repair(lab):
+    hits = lab.count(lambda e: lab.run(prepared(lab, "rep-count"), env=e), "rep-hits")
+
+    for k, t, broken in ((1, 62, 62), (8, 13, 8), (8, 16, 16)):
+        lab.physical(k)
+        khits = hits if k == 1 else lab.count(lambda e: lab.run(prepared(lab, "rep-c%d%d" % (k, t)), env=e), "rep-h%d%d" % (k, t))
+        base = at_head(lab, "rep-%d-%d" % (k, t), t, khits)
+        flip(object_of(base, broken), 100)
+        run = lab.copy(base, "rep-%d-%d-run" % (k, t))
+        p = lab.run(run)
+        assert p.returncode == 5, p
+        probe = lab.copy(base, "rep-%d-%d-probe" % (k, t))
+        points = lab.count(lambda e: sh(repair_argv(lab, probe, k), e), "rep-p%d%d" % (k, t))
+        p = ok(sh(repair_argv(lab, run, k)))
+        assert os.path.exists(object_of(run, broken) + ".corrupt"), p
+        said = p.stdout.strip()
+        ok(lab.run(run))
+        lab.verify_golden(run)
+
+        def crashed(h):
+            d = lab.copy(base, "rep-%d-%d-%d" % (k, t, h.k))
+            killed(sh(repair_argv(lab, d, k), {"THESEUS_FP": "coordinator:%d" % h.k}))
+            ok(sh(repair_argv(lab, d, k)))
+            ok(lab.run(d))
+            lab.verify_golden(d)
+
+        _, failures = parallel([(crashed, h) for h in points], JOBS)
+        assert not failures and any(h.name == "repair.removed" for h in points)
+        print("repair: k=%d head t=%d, flipped snapshot %d: run exit 5, %s, run golden; %d crash points in repair, all golden"
+              % (k, t, broken, said, len(points)))
+    lab.physical()
+
+    base = at_head(lab, "rep-alone", 62, hits)
+    for name in os.listdir(os.path.join(base, "objects")):
+        if os.path.join(base, "objects", name) != object_of(base, 62):
+            os.remove(os.path.join(base, "objects", name))
+    flip(object_of(base, 62), 100)
+    before = content(base)
+    p = sh(repair_argv(lab, base))
+    assert p.returncode == 5 and "no intact snapshot" in p.stderr and content(base) == before, p
+    print("repair: no intact ancestor -> exit 5, nothing changed")
+
+    # The replay must reproduce the recorded hash. Here the repairing binary computes wrong values.
+    for label, features in (("check", "inject-flip-update"), ("NC", "inject-flip-update,inject-no-replay-check")):
+        run = at_head(lab, "rep-wrong-" + label, 4, hits)
+        for t in (1, 2, 3):
+            os.remove(object_of(run, t))
+        flip(object_of(run, 4), 100)
+        before = content(run)
+        p = sh(repair_argv(lab, run, binary=build_nc(features)))
+        if label == "check":
+            assert p.returncode == 5 and "does not equal" in p.stderr and content(run) == before, p
+            print("repair: wrong replay -> exit 5, nothing changed")
+        else:
+            with open(object_of(run, 4), "rb") as f:
+                wrong = hashlib.sha256(f.read()).hexdigest() != os.path.basename(object_of(run, 4))
+            q = lab.run(run)
+            assert p.returncode == 0 and wrong and q.returncode == 5, (p, q)
+            print("repair NC no-replay-check: publishes wrong bytes under the recorded name; the next run exits 5")
+
+    # A missing head object is what a skipped snapshot looks like: replay, not exit 5.
+    run = at_head(lab, "rep-missing", 62, hits)
+    os.remove(object_of(run, 62))
+    ok(lab.run(run))
+    lab.verify_golden(run)
+    print("repair: deleted (not corrupt) head object at k=1: run replays S_62 from S_61 and finishes golden")
+
+
+def features(lab):
+    for f in (cadence, cadence_crashes, dualexec, repair):
+        f(lab)
+        sys.stdout.flush()
+
+
 COMMANDS = {f.__name__: f for f in (golden, matrix, corrupt, g9, strace, writes, oracle, selftest, failpoints, nc,
                                     g1, dup, demo, targeted, campaign, ncm3, nc23, cost,
-                                    exclusivity, paused, zombie, two, enospc, fulllog, fuzz, smoke)}
+                                    exclusivity, paused, zombie, two, enospc, fulllog, fuzz, smoke,
+                                    cadence, cadence_crashes, dualexec, repair, features)}
 QUICK = ["golden", "matrix", "selftest", "oracle", "corrupt", "g9", "strace", "writes", "demo", "enospc", "fulllog"]
 
 
@@ -1196,6 +1430,8 @@ def main():
     ap.add_argument("--model", default="mlp", choices=("mlp", "gpt"))
     ap.add_argument("--runs", type=int, help="campaign size (default 300; gpt 100)")
     ap.add_argument("--seed", type=int, default=1, help="demo and campaign")
+    ap.add_argument("--snapshot-every", type=int, default=1, help="of the runs under test (golden is k=1)")
+    ap.add_argument("--dual-exec", action="store_true", help="of the runs under test")
     ap.add_argument("--work", default=os.path.join(ROOT, "target/chaos"), help="on ext4; never deleted as a whole")
     a = ap.parse_args()
     changes = {}
@@ -1211,6 +1447,8 @@ def main():
     a.runs = a.runs or (100 if a.model == "gpt" else 300)
     lab = Lab(a.work, a.model, **changes)
     SLICE.update(changes)
+    if a.snapshot_every != 1 or a.dual_exec:
+        lab.physical(a.snapshot_every, a.dual_exec)
     print("work dir: %s" % lab.work)
     for name in {"quick": QUICK, "all": QUICK + ["failpoints", "nc"]}.get(a.command, [a.command]):
         sys.stdout.flush()

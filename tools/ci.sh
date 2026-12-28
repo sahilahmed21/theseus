@@ -37,6 +37,9 @@ fi
 # The enumerated crashes and negative controls are `chaos.py failpoints` and `chaos.py nc`;
 # the rest of the multi-process set is `chaos.py g1|dup|targeted|campaign|cost`.
 python3 tools/chaos.py quick
+# Snapshot cadence, dual execution and head repair, each with its negative control.
+# The long run is `chaos.py --snapshot-every 8 --dual-exec campaign --runs 100`.
+python3 tools/chaos.py features
 # GPT ops: O3 against NumPy f64, then the causal-mask negative control (PLAN M5).
 python3 tools/oracle_gpt.py
 python3 tools/oracle_gpt.py nc

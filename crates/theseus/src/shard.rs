@@ -21,7 +21,7 @@ pub struct Grad {
 }
 
 /// Computes shard `s` of the step that starts at `commit` and publishes it.
-/// Also says whether every value was finite.
+/// Also says whether every value was finite, and the payload hash.
 #[allow(clippy::too_many_arguments)]
 pub fn compute_and_publish(
     store: &ScratchStore,
@@ -32,8 +32,13 @@ pub fn compute_and_publish(
     data: &Dataset,
     kernel: Kernel,
     threads: usize,
-) -> Result<(Published, bool)> {
-    let (g, loss_sum, tokens) = data.shard_grad(params, ids, kernel, threads, &mut |_, _| {});
+) -> Result<(Published, bool, Hash)> {
+    #[allow(unused_mut)]
+    let (mut g, loss_sum, tokens) = data.shard_grad(params, ids, kernel, threads, &mut |_, _| {});
+    #[cfg(feature = "inject-flip-grad")] // a value fault in one execution of one shard
+    if kernel == Kernel::Avx2 && fp::step() == 3 && s == 2 {
+        g[0] = f32::from_bits(g[0].to_bits() ^ (1 << 22));
+    }
     fp!("w.shard_computed");
     let payload = f32_bytes(&g);
     let flags = u32::from(!(all_finite(&g) && loss_sum.is_finite()));
@@ -48,10 +53,11 @@ pub fn compute_and_publish(
     file.extend(sample_hash(ids));
     file.extend(flags.to_le_bytes());
     file.extend(0u32.to_le_bytes());
-    file.extend(sha256(&payload));
+    let hash = sha256(&payload);
+    file.extend(hash);
     assert_eq!(file.len(), HEADER);
     file.extend(payload);
-    Ok((store.publish_scratch(commit, s, &file)?, flags == 0))
+    Ok((store.publish_scratch(commit, s, &file)?, flags == 0, hash))
 }
 
 /// `Missing` or `Corrupt` mean the shard has to be (re)computed.
