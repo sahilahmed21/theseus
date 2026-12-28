@@ -2,6 +2,11 @@
 """F-power (PLAN M4, TESTING 5): enumerate crash states from a strace of real runs.
 
     power.py selftest|v1|nc|k8|quick|all [--work DIR]
+    power.py --model gpt v1 [--snapshot-every K] [--workers N] [--work DIR]
+
+`--model gpt` enumerates steps {0, 7} of tools/gpt.json (commit 8 is a snapshot for
+K=8), then NC-13 at step 7 as the positive control. Cuts inside a run of appends to
+one file are thinned (`thin`), so this is not exhaustive over cuts.
 
 `k8` is `v1` with --snapshot-every 8 at the steps around the snapshot of commit 8,
 plus NC-13 (no objects fsync) at the step that writes it.
@@ -28,6 +33,7 @@ search stops at the first cut with a violation. `v1` refuses to sample.
 import argparse
 import collections
 import concurrent.futures
+import functools
 import hashlib
 import itertools
 import json
@@ -40,7 +46,7 @@ import sys
 import tempfile
 
 import check
-from chaos import BIN, ROOT, SLICE, build_nc, ok, sh
+from chaos import BIN, CORPUS, ROOT, SLICE, build_nc, ok, sh
 
 DIR = "dir"
 STEPS = (0, 1, 62)
@@ -50,6 +56,7 @@ SYSCALLS = ("open,openat,creat,write,writev,pwrite64,pwritev,pwritev2,fsync,fdat
             "fallocate,copy_file_range,sendfile")
 CRITICAL_LIMIT = 1 << 14
 JOBS = min(32, 2 * (os.cpu_count() or 4))
+BATCH = 64 * JOBS  # crash states held in memory before recovering them
 
 
 # Workers' stderr: appended by several processes at once, so a trace cannot order
@@ -165,7 +172,7 @@ class Capture:
 
     def run(self, argv, env=None, expect=0):
         trace = os.path.join(os.path.dirname(self.base), "trace")
-        p = sh(["strace", "-f", "-y", "-xx", "-s", str(1 << 20), "-o", trace, "-e", "trace=" + SYSCALLS, *argv], env)
+        p = sh(["strace", "-f", "-y", "-xx", "-s", str(1 << 26), "-o", trace, "-e", "trace=" + SYSCALLS, *argv], env)
         assert p.returncode == expect, "exit %d: %s\n%s" % (p.returncode, " ".join(argv), p.stderr)
         self.ops += operations(trace, self.base)
         os.remove(trace)
@@ -196,9 +203,16 @@ class Inode:
     def __init__(self):
         self.data = bytearray()
         self.synced = 0
+        self.cached = None, None
 
     def variants(self):
         """Contents this file may have after a power cut; durable first, current last."""
+        key = (len(self.data), self.synced)  # data is append-only
+        if key != self.cached[0]:
+            self.cached = key, self._variants()
+        return self.cached[1]
+
+    def _variants(self):
         keep, data = self.synced, bytes(self.data)
         if keep == len(data):
             return [data]
@@ -307,11 +321,16 @@ def states(model, seed, sampling=False):
             yield tree
 
 
+@functools.lru_cache(maxsize=256)
+def content_sha(data):
+    return hashlib.sha256(data).digest()
+
+
 def digest(tree, skip=None):
     h = hashlib.sha256()
     for path, value in sorted(tree.items()):
         if not (skip and path.startswith(skip)):
-            data = b"d" if value == DIR else b"f" + value
+            data = b"d" if value == DIR else b"f" + content_sha(value)
             h.update(b"%s\0%d\0" % (path.encode(), len(data)) + data)
     return h.digest()
 
@@ -384,9 +403,11 @@ class Lab:
         os.makedirs(work, exist_ok=True)
         self.work = tempfile.mkdtemp(dir=work)
         self.pool = pool
-        self.data = os.path.join(self.work, "data.bin")
+        gpt = SLICE["model"]["kind"] == "gpt"
+        self.data = CORPUS if gpt else os.path.join(self.work, "data.bin")
         self.cfg = os.path.join(self.work, "cfg.json")
-        ok(sh([BIN, "gen-data", self.data, "--records", "4000", "--seed", "7"]))
+        if not gpt:
+            ok(sh([BIN, "gen-data", self.data, "--records", "4000", "--seed", "7"]))
         with open(self.cfg, "w") as f:
             json.dump(dict(SLICE, steps=RUN_STEPS), f)
         self.shm = tempfile.mkdtemp(prefix="theseus-power-", dir="/dev/shm")
@@ -453,7 +474,7 @@ class Lab:
                 if rkey not in recovered:
                     recovered.add(rkey)
                     jobs.append((at, (tree, self.golden, binary)))
-                if len(jobs) >= 64 * JOBS:
+                if len(jobs) >= BATCH:
                     drain()
             if detect and bad:
                 break
@@ -474,6 +495,20 @@ def window(ops, step):
     # A protocol that never fsyncs commits/ has no window; let it fail loudly.
     end = next((i for i in range(durable[step + 1], len(ops)) if ops[i][0] == "create"), len(ops))
     return set(range(start, end + 1))
+
+
+def thin(ops, cuts):
+    """Drops cuts inside a run of appends to one file, keeping the first, middle and last
+    write of each run. The GPT writes a file once per tensor. NOT exhaustive."""
+    keep, i = set(), 0
+    while i <= len(ops):
+        j = i
+        if i and ops[i - 1][0] == "write":
+            while j < len(ops) and ops[j][:2] == ops[i - 1][:2]:
+                j += 1
+        keep |= {i, (i + j) // 2, j}
+        i = j + 1
+    return cuts & keep
 
 
 def report(label, r):
@@ -577,6 +612,35 @@ def nc(lab, steps=STEPS):
     print("nc: NC-12, NC-13 (both fsyncs) and NC-16 detected at every step")
 
 
+def gpt(work, pool, k, workers):
+    """Step s runs s + 2 steps, so a recovery retrains no more than it must. The config
+    check needs warmup <= steps, so warmup shrinks with it and lr(t) is not that of
+    tools/gpt.json. The bytes written and their order are what is under test."""
+    global RUN_STEPS
+    violations = []
+    for s in (0, 7):
+        RUN_STEPS = s + 2
+        SLICE["opt"] = dict(SLICE["opt"], warmup=RUN_STEPS)
+        lab = Lab(work, pool, k)
+        try:
+            cap = lab.full_run("gpt-v1", BIN, workers)
+            cuts = window(cap.ops, s)
+            chosen = thin(cap.ops, cuts)
+            print("gpt k=%d step %d: %d of %d cuts selected" % (k, s, len(chosen), len(cuts)), flush=True)
+            r = lab.enumerate(cap.ops, chosen)
+            report("v1 %s k=%d step %d" % (workers or "in-process", k, s), r)
+            violations += r.violations
+            if s == 7:  # positive control: the tool must see a missing fsync on this model too
+                binary = build_nc("inject-no-objects-fsync")
+                cap = lab.full_run("gpt-nc13", binary)
+                r = lab.enumerate(cap.ops, thin(cap.ops, window(cap.ops, s)), binary, detect=True)
+                report("GPT k=%d NC-13 (no objects fsync) step %d, up to the first detection" % (k, s), r)
+                assert r.violations, "not detected"
+        finally:
+            lab.close()
+    assert not violations, "v1 lost or corrupted a commit under power loss"
+
+
 def k8(lab):
     v1(lab, steps=(6, 7, 8), workers=(None, 4))
     binary = build_nc("inject-no-objects-fsync")
@@ -587,12 +651,27 @@ def k8(lab):
 
 
 def main():
+    global BATCH, JOBS
     ap = argparse.ArgumentParser()
     ap.add_argument("command", choices=("selftest", "v1", "nc", "k8", "quick", "all"))
     ap.add_argument("--work", default=os.path.join(ROOT, "target/power"), help="traced runs; kept")
+    ap.add_argument("--model", default="mlp", choices=("mlp", "gpt"))
+    ap.add_argument("--snapshot-every", type=int, default=1, help="of --model gpt")
+    ap.add_argument("--workers", type=int, help="of --model gpt; default in-process")
     a = ap.parse_args()
+    k = 8 if a.command == "k8" else 1
+    if a.model == "gpt":
+        if a.command != "v1":
+            ap.error("--model gpt runs v1")
+        SLICE.clear()
+        SLICE.update(json.load(open(os.path.join(ROOT, "tools/gpt.json"))))
+        # Each state is tens of MB and each recovery retrains the GPT.
+        JOBS, BATCH = 10, 40
     with concurrent.futures.ProcessPoolExecutor(JOBS) as pool:
-        lab = Lab(a.work, pool, 8 if a.command == "k8" else 1)
+        if a.model == "gpt":
+            gpt(a.work, pool, a.snapshot_every, a.workers)
+            return 0
+        lab = Lab(a.work, pool, k)
         print("work dir: %s" % lab.work)
         try:
             if a.command in ("selftest", "quick", "all"):

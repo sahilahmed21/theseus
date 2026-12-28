@@ -3,16 +3,18 @@
 
     chaos.py [--work DIR] golden|matrix|corrupt|g9|strace|writes|oracle|selftest|failpoints|nc|quick|all
     chaos.py [--work DIR] g1|dup|demo|targeted|campaign|ncm3|nc23|cost [--runs N] [--seed S]
-    chaos.py [--work DIR] --model gpt golden|smoke|g1|campaign [--runs N] [--seed S]
+    chaos.py [--work DIR] --model gpt golden|smoke|g1|failpoints|campaign [--runs N] [--seed S]
 
 quick also runs writes, demo, enospc and fulllog.
 
-`quick` is everything in the first line except `failpoints` and `nc`. The second
+`ci` is selftest, demo and nc9. `quick` is everything in the first line except `failpoints` and `nc`. The second
 line runs real worker processes (TESTING 3, 4.2, 4.3, 6). The binary under test is
 target/release/theseus; build it first.
 
 `--model gpt` (PLAN M5) runs tools/gpt.json on the frozen byte corpus
-tools/gpt_corpus.bin; its `g1` is the reduced grid W in {1, 3, 8} x both kernels.
+tools/gpt_corpus.bin; its `g1` is the reduced grid W in {1, 3, 8} x both kernels, and
+its `failpoints` runs 10 steps (all in warmup, so lr(t) is as in the full run) and
+kills in steps 0, 1 and 9, at the first, middle and last hit of each name per step.
 """
 import argparse
 import collections
@@ -379,6 +381,17 @@ def selftest(lab):
     print(ok(lab.check(lab.golden, "--selftest")).stdout, end="")
 
 
+def thin(lab, hits):
+    """The GPT hits a name once per tensor written, thousands per step: keep the first,
+    middle and last of each (name, step). The MLP keeps every hit."""
+    if lab.model != "gpt":
+        return hits
+    at = collections.defaultdict(list)
+    for h in hits:
+        at[h.name, h.t].append(h)
+    return sorted({h for v in at.values() for h in (v[0], v[len(v) // 2], v[-1])})
+
+
 def crash_case(lab, name, k):
     """Kill at coordinator hit k, restart clean, require golden."""
     run = prepared(lab, name)
@@ -405,7 +418,7 @@ def recovery_cases(lab, i, crash):
     killed(lab.run(base, env={"THESEUS_FP": "coordinator:%d" % crash.k}))
     probe = lab.copy(base, "r%d-probe" % i)
     hits = lab.count(lambda e: lab.run(probe, env=e), "r%d-hits" % i)
-    rec = [h for h in hits if h.name.startswith("rec.")]
+    rec = thin(lab, [h for h in hits if h.name.startswith("rec.")])
     for h in rec:
         run = lab.copy(base, "r%d-%d" % (i, h.k))
         killed(lab.run(run, env={"THESEUS_FP": "coordinator:%d" % h.k}))
@@ -434,6 +447,10 @@ def failpoints(lab):
         before += [at["w.grad_link"][3], at["commit.state_link"][0], at["commit.manifest_written"][0],
                    at["commit.link"][0], at["commit.commits_fsync"][0]]
 
+    total = len(init_hits) + len(fresh) + len(step)
+    init_hits, fresh, step = thin(lab, init_hits), thin(lab, fresh), thin(lab, step)
+    print("failpoints: %d of %d hits selected, plus %d crashes followed by crashes in recovery"
+          % (len(init_hits) + len(fresh) + len(step), total, len(before)), flush=True)
     hit, failures, done = set(), [], collections.Counter()
     with cf.ThreadPoolExecutor(JOBS) as pool:
         jobs = {}
@@ -443,7 +460,9 @@ def failpoints(lab):
             jobs[pool.submit(crash_case, lab, "s-%d" % h.k, h.k)] = ("fresh-recovery" if h in fresh else "step", h.name, h)
         for i, h in enumerate(before):
             jobs[pool.submit(recovery_cases, lab, i, h)] = ("recovery-after-crash", None, h)
-        for job in cf.as_completed(jobs):
+        for n, job in enumerate(cf.as_completed(jobs), 1):
+            if n % 50 == 0:
+                print("failpoints: %d/%d jobs, %d failed" % (n, len(jobs), len(failures)), flush=True)
             group, name, h = jobs[job]
             try:
                 names = job.result()
@@ -566,7 +585,7 @@ def worker_case(lab, name, k, width):
 def worker_failpoints(lab):
     """TESTING 4.1 for the worker role: kill the worker, the run must finish golden."""
     hits = lab.count(lambda e: lab.run(prepared(lab, "count-w1"), env=e, workers=1), "hits-w1")
-    hits = [h for h in hits if h.name.startswith("w.") and h.t in (-1, *STEPS)]
+    hits = thin(lab, [h for h in hits if h.name.startswith("w.") and h.t in (-1, *STEPS)])
     jobs = [(worker_case, lab, "w-%d" % h.k, h.k, 1) for h in hits]
     # A sample with a pool: the first of four workers dies, three carry on.
     jobs += [(worker_case, lab, "w4-%d" % k, k, 4) for k in (1, 2, 3, 4, 5, 6)]
@@ -977,6 +996,24 @@ def build_nc(feature):
     return os.path.join(target, "release/theseus")
 
 
+def nc9(lab):
+    """NC-9: beta powers reset on recovery. The checker must flag it; the normal build must not."""
+    hits = lab.count(lambda e: lab.run(prepared(lab, "nc9-count"), env=e), "nc9-hits")
+    at = next(h.k for h in hits if h.name == "step.reduced" and h.t == 62)
+    binary = build_nc("inject-beta-reset")
+    for label, restart in (("NC-9", binary), ("normal", BIN)):
+        run = prepared(lab, "nc9-" + label)
+        killed(lab.run(run, env={"THESEUS_FP": "coordinator:%d" % at}))
+        ok(lab.run(run, binary=restart))
+        out = lab.check(run, "--golden", lab.golden).stdout.strip()
+        if label == "NC-9":
+            assert out == "DIVERGENCE t=63 field=opt class=commit/recovery", out
+            print("NC-9 beta reset: %s; checker: '%s'" % (out, lab.check(run).stdout.splitlines()[0]))
+        else:
+            assert out.startswith("identical"), out
+            print("NC-9 positive (normal build, same crash): %s" % out)
+
+
 def nc(lab):
     hits = lab.count(lambda e: lab.run(prepared(lab, "nc-count"), env=e), "nc-hits")
 
@@ -1005,18 +1042,7 @@ def nc(lab):
     assert events != [("fsync", "commits")] + ONE_COMMIT * 2
     print("NC-1 in-place commit: syscall-order test also fails")
 
-    # NC-9: beta powers reset on recovery.
-    binary = build_nc("inject-beta-reset")
-    for label, restart in (("NC-9", binary), ("normal", BIN)):
-        run = crashed("nc9-" + label, index("step.reduced", 62))
-        ok(lab.run(run, binary=restart))
-        out = lab.check(run, "--golden", lab.golden).stdout.strip()
-        if label == "NC-9":
-            assert out == "DIVERGENCE t=63 field=opt class=commit/recovery", out
-            print("NC-9 beta reset: %s; checker: '%s'" % (out, lab.check(run).stdout.splitlines()[0]))
-        else:
-            assert out.startswith("identical"), out
-            print("NC-9 positive (normal build, same crash): %s" % out)
+    nc9(lab)
 
     # NC-11: identity check disabled, resume with B changed.
     binary = build_nc("inject-no-g9")
@@ -1420,13 +1446,14 @@ def features(lab):
 COMMANDS = {f.__name__: f for f in (golden, matrix, corrupt, g9, strace, writes, oracle, selftest, failpoints, nc,
                                     g1, dup, demo, targeted, campaign, ncm3, nc23, cost,
                                     exclusivity, paused, zombie, two, enospc, fulllog, fuzz, smoke,
-                                    cadence, cadence_crashes, dualexec, repair, features)}
+                                    cadence, cadence_crashes, dualexec, repair, features, nc9)}
 QUICK = ["golden", "matrix", "selftest", "oracle", "corrupt", "g9", "strace", "writes", "demo", "enospc", "fulllog"]
+CI = ["selftest", "demo", "nc9"]  # the default tools/ci.sh: checker self-test, crash and control smoke
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=[*COMMANDS, "quick", "all"])
+    ap.add_argument("command", choices=[*COMMANDS, "quick", "all", "ci"])
     ap.add_argument("--model", default="mlp", choices=("mlp", "gpt"))
     ap.add_argument("--runs", type=int, help="campaign size (default 300; gpt 100)")
     ap.add_argument("--seed", type=int, default=1, help="demo and campaign")
@@ -1436,12 +1463,15 @@ def main():
     a = ap.parse_args()
     changes = {}
     if a.model == "gpt":
-        if a.command not in ("golden", "smoke", "g1", "campaign"):
-            ap.error("--model gpt runs golden, smoke, g1 or campaign")
+        if a.command not in ("golden", "smoke", "g1", "failpoints", "campaign"):
+            ap.error("--model gpt runs golden, smoke, g1, failpoints or campaign")
         SLICE.clear()
         SLICE.update(json.load(open(os.path.join(ROOT, "tools/gpt.json"))))
-        if a.command == "smoke":
+        if a.command in ("smoke", "failpoints"):
             changes = {"steps": 10}  # = warmup, so lr(0) is as in the full run
+        if a.command == "failpoints":
+            global STEPS, JOBS, PJOBS
+            STEPS, JOBS, PJOBS = (0, 1, 9), 10, 3  # a GPT run needs far more CPU than an MLP run
     elif a.command == "smoke":
         ap.error("smoke is for --model gpt")
     a.runs = a.runs or (100 if a.model == "gpt" else 300)
@@ -1450,7 +1480,7 @@ def main():
     if a.snapshot_every != 1 or a.dual_exec:
         lab.physical(a.snapshot_every, a.dual_exec)
     print("work dir: %s" % lab.work)
-    for name in {"quick": QUICK, "all": QUICK + ["failpoints", "nc"]}.get(a.command, [a.command]):
+    for name in {"quick": QUICK, "ci": CI, "all": QUICK + ["failpoints", "nc"]}.get(a.command, [a.command]):
         sys.stdout.flush()
         kw = {"campaign": dict(runs=a.runs, seed=a.seed), "demo": dict(seed=a.seed)}.get(name, {})
         COMMANDS[name](lab, **kw)

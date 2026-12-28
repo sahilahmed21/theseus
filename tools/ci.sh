@@ -1,7 +1,16 @@
 #!/usr/bin/env bash
 # Build, lint, test, and the two greps clippy cannot express (PLAN M0).
+#   ci.sh         the default run: under 6 minutes on a 14-thread laptop
+#   ci.sh full    the default plus the slow suites (about 20 minutes)
 set -euo pipefail
 cd "$(dirname "$0")/.."
+case "${1:-}" in "" | full) ;; *) echo "usage: ci.sh [full]" >&2; exit 2 ;; esac
+for flag in avx2 fma; do
+  if ! grep -qw "$flag" /proc/cpuinfo; then
+    echo "ci: this CPU lacks $flag; x86-64 with AVX2 and FMA is required" >&2
+    exit 1
+  fi
+done
 
 cargo build --release
 cargo clippy --release --all-targets -- -D warnings
@@ -32,6 +41,15 @@ if grep -a -q -i inject target/release/theseus || nm target/release/theseus | gr
   echo "ci: 'inject' in the default release binary" >&2
   exit 1
 fi
+# The pinned golden heads, printed: on another CPU this is the cross-machine check.
+tools/heads.sh
+# Checker self-test, one crash smoke (the M3 demo) and one negative control (NC-9).
+python3 tools/chaos.py ci
+if [ "${1:-}" != full ]; then
+  echo "ci: OK (default; 'ci.sh full' runs the slow suites)"
+  exit 0
+fi
+
 # Golden, matrix, checker self-test, f64 oracle, corrupt files, G9, syscall order,
 # no writes outside the run directory, the M3 demo and full-disk handling.
 # The enumerated crashes and negative controls are `chaos.py failpoints` and `chaos.py nc`;
@@ -48,4 +66,4 @@ python3 tools/power.py quick
 # GPT (PLAN M5): a 10-step golden reproduced by workers, check.py and O3; the grid
 # and the campaign are `chaos.py --model gpt g1|campaign`.
 python3 tools/chaos.py --model gpt smoke
-echo "ci: OK"
+echo "ci: OK (full)"

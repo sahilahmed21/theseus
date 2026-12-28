@@ -1,0 +1,21 @@
+# The default tools/ci.sh. The golden heads it prints come from a CPU other than
+# the one they were pinned on, so a pass is cross-machine determinism evidence.
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install numpy==1.26.4
+      - run: |
+          rustup toolchain install 1.99.1 --profile minimal --component clippy
+          rustup default 1.99.1
+      - run: lscpu
+      - run: tools/ci.sh
