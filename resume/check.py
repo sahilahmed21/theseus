@@ -36,6 +36,11 @@ COLUMNS = {
 TOOLS = {
     "correct": ("control.py", "torchdata", "correct"),
     "broken": ("control.py", "torchdata", "broken"),
+    "torchdata": ("torchdata_loop.py", "torchdata", "default"),
+    "accelerate-skip_first_batches": ("accelerate_loop.py", "accelerate", "skip_first_batches"),
+    "accelerate-stateful": ("accelerate_loop.py", "accelerate", "stateful"),
+    "accelerate-skip_first_batches+seedable": ("accelerate_loop.py", "accelerate", "skip_first_batches+seedable"),
+    "accelerate-stateful+seedable": ("accelerate_loop.py", "accelerate", "stateful+seedable"),
 }
 PACKAGES = ("torch", "accelerate", "lightning", "torchdata", "transformers", "datasets", "torchtitan")
 ENV = dict(os.environ, OMP_NUM_THREADS="1", HF_HUB_OFFLINE="1", PYTHONDONTWRITEBYTECODE="1",

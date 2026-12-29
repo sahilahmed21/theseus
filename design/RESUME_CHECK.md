@@ -130,7 +130,7 @@ Each tool gets its own virtual environment, built by `uv` from the pinned file, 
 
 An adapter is a child script that uses the tool's own documented save and resume calls, with no workaround added.
 
-- Arguments: checkpoint directory, log file, batch size, accumulation, loader workers, resume or not.
+- Arguments: checkpoint directory, id log prefix, batch size, accumulation, loader workers, resume or not.
 - Writes one JSON line per step and rank: `{"step": 3, "rank": 0, "ids": [...]}`, flushed before the optimizer step.
 - Prints `CKPT <step>` after a save returns, and `STATE <sha256>` at the end.
 

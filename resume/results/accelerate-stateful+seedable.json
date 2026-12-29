@@ -1,0 +1,59 @@
+{
+ "cells": {
+  "batch /2": {
+   "shuffle=0": {
+    "lost": 0,
+    "repeated": 24,
+    "verdict": "repeats 24",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "repeated": 24,
+    "verdict": "repeats 24",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "batch x2": {
+   "shuffle=0": {
+    "lost": 48,
+    "repeated": 0,
+    "verdict": "loses 48",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 48,
+    "repeated": 0,
+    "verdict": "loses 48",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "control": {
+   "shuffle=0": {
+    "lost": 0,
+    "repeated": 0,
+    "verdict": "exact",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "repeated": 0,
+    "verdict": "exact",
+    "warned": false,
+    "warnings": []
+   }
+  }
+ },
+ "date": "2026-12-30",
+ "tool": "accelerate-stateful+seedable",
+ "versions": {
+  "accelerate": "1.16.0",
+  "torch": "2.16.0+cpu",
+  "torchdata": "0.11.0"
+ }
+}
