@@ -1,0 +1,71 @@
+{
+ "cells": {
+  "batch /2": {
+   "shuffle=0": {
+    "lost": 0,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": true,
+    "warnings": [
+     "Checkpoint directory resume/.work/lightning-stateful-sj4ucnq0/ck exists and is not empty."
+    ]
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": true,
+    "warnings": [
+     "Checkpoint directory resume/.work/lightning-stateful-r44d4f2i/ck exists and is not empty."
+    ]
+   }
+  },
+  "batch x2": {
+   "shuffle=0": {
+    "lost": 48,
+    "repeated": 0,
+    "verdict": "loses 48",
+    "warned": true,
+    "warnings": [
+     "Checkpoint directory resume/.work/lightning-stateful-irj0rqry/ck exists and is not empty."
+    ]
+   },
+   "shuffle=1": {
+    "lost": 48,
+    "repeated": 0,
+    "verdict": "loses 48",
+    "warned": true,
+    "warnings": [
+     "Checkpoint directory resume/.work/lightning-stateful-tmtmysg5/ck exists and is not empty."
+    ]
+   }
+  },
+  "control": {
+   "shuffle=0": {
+    "lost": 0,
+    "repeated": 0,
+    "verdict": "exact",
+    "warned": true,
+    "warnings": [
+     "Checkpoint directory resume/.work/lightning-stateful-7bi70e8q/ck exists and is not empty."
+    ]
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "repeated": 0,
+    "verdict": "exact",
+    "warned": true,
+    "warnings": [
+     "Checkpoint directory resume/.work/lightning-stateful-c0vwup1t/ck exists and is not empty."
+    ]
+   }
+  }
+ },
+ "date": "2026-12-30",
+ "tool": "lightning-stateful",
+ "versions": {
+  "lightning": "2.6.6",
+  "torch": "2.16.0+cpu",
+  "torchdata": "0.11.0"
+ }
+}

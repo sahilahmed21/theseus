@@ -51,6 +51,18 @@ class Verdict(unittest.TestCase):
         err = "/x/resume/.venvs/a/state.py:376: UserWarning: Failed to initialize NumPy"
         self.assertFalse(verdict(8, 2, rows(2), rows(2, start=4), 0, err)["warned"])
 
+    def test_a_python_warning_without_the_word_warn_is_recorded(self):
+        err = "/x/loops/epoch.py:224: You're resuming from a checkpoint that ended before the epoch ended"
+        self.assertTrue(verdict(8, 2, rows(2), rows(2, start=4), 0, err)["warned"])
+
+    def test_a_logger_warning_about_saved_arguments_is_recorded(self):
+        err = "The following arguments do not match the ones in the `trainer_state.json` file"
+        self.assertTrue(verdict(8, 2, rows(2), rows(2, start=4), 0, err)["warned"])
+
+    def test_advice_about_speed_is_not_about_the_change(self):
+        err = "/x/data.py:4: The 'train_dataloader' does not have many workers. Increase `num_workers`."
+        self.assertFalse(verdict(8, 2, rows(2), rows(2, start=4), 0, err)["warned"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,77 @@
+{
+ "cells": {
+  "batch /2": {
+   "shuffle=0": {
+    "lost": 24,
+    "repeated": 48,
+    "verdict": "loses 24, repeats 48",
+    "warned": true,
+    "warnings": [
+     "Checkpoint directory resume/.work/lightning-default-mmnekcrl/ck exists and is not empty.",
+     "You're resuming from a checkpoint that ended before the epoch ended and your dataloader is not resumable. This can cause unreliable results if further training is done. Consider using an end-of-epoch checkpoint or make your dataloader resumable by implementing the `state_dict` / `load_state_dict` in"
+    ]
+   },
+   "shuffle=1": {
+    "lost": 24,
+    "repeated": 48,
+    "verdict": "loses 24, repeats 48",
+    "warned": true,
+    "warnings": [
+     "Checkpoint directory resume/.work/lightning-default-pzefmq40/ck exists and is not empty.",
+     "You're resuming from a checkpoint that ended before the epoch ended and your dataloader is not resumable. This can cause unreliable results if further training is done. Consider using an end-of-epoch checkpoint or make your dataloader resumable by implementing the `state_dict` / `load_state_dict` in"
+    ]
+   }
+  },
+  "batch x2": {
+   "shuffle=0": {
+    "lost": 96,
+    "repeated": 48,
+    "verdict": "loses 96, repeats 48",
+    "warned": true,
+    "warnings": [
+     "Checkpoint directory resume/.work/lightning-default-uj5zpmpl/ck exists and is not empty.",
+     "You're resuming from a checkpoint that ended before the epoch ended and your dataloader is not resumable. This can cause unreliable results if further training is done. Consider using an end-of-epoch checkpoint or make your dataloader resumable by implementing the `state_dict` / `load_state_dict` in"
+    ]
+   },
+   "shuffle=1": {
+    "lost": 96,
+    "repeated": 48,
+    "verdict": "loses 96, repeats 48",
+    "warned": true,
+    "warnings": [
+     "Checkpoint directory resume/.work/lightning-default-o6t5hkkk/ck exists and is not empty.",
+     "You're resuming from a checkpoint that ended before the epoch ended and your dataloader is not resumable. This can cause unreliable results if further training is done. Consider using an end-of-epoch checkpoint or make your dataloader resumable by implementing the `state_dict` / `load_state_dict` in"
+    ]
+   }
+  },
+  "control": {
+   "shuffle=0": {
+    "lost": 48,
+    "repeated": 48,
+    "verdict": "not exact",
+    "warned": true,
+    "warnings": [
+     "Checkpoint directory resume/.work/lightning-default-mjtqzjy_/ck exists and is not empty.",
+     "You're resuming from a checkpoint that ended before the epoch ended and your dataloader is not resumable. This can cause unreliable results if further training is done. Consider using an end-of-epoch checkpoint or make your dataloader resumable by implementing the `state_dict` / `load_state_dict` in"
+    ]
+   },
+   "shuffle=1": {
+    "lost": 48,
+    "repeated": 48,
+    "verdict": "not exact",
+    "warned": true,
+    "warnings": [
+     "Checkpoint directory resume/.work/lightning-default-ng78pvum/ck exists and is not empty.",
+     "You're resuming from a checkpoint that ended before the epoch ended and your dataloader is not resumable. This can cause unreliable results if further training is done. Consider using an end-of-epoch checkpoint or make your dataloader resumable by implementing the `state_dict` / `load_state_dict` in"
+    ]
+   }
+  }
+ },
+ "date": "2026-12-30",
+ "tool": "lightning-default",
+ "versions": {
+  "lightning": "2.6.6",
+  "torch": "2.16.0+cpu",
+  "torchdata": "0.11.0"
+ }
+}
