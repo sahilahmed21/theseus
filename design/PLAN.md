@@ -197,19 +197,20 @@ Nothing else without a recorded reason.
 - commit cadence k > 1;
 - a musl cross-libm run for NC-7.
 
-**Results (2026-12-26; required items only).**
+**Results (2026-12-26; required items only). The GPT campaign and fault runs were repeated on 2026-12-29 after `tools/gpt_corpus.bin` changed; their numbers below are from the repeat.**
 
 1. **Demo campaign, `python3 tools/m6.py` (resumable; records in `target/m6/results.jsonl`): 1000/1000 golden.**
    - Each run: 4 worker processes, W 4 → 2 → 8 after steps 7 and 16, scalar → AVX2 after step 20, 3 runs at a time. Golden head `9935e521…`, `check.py` OK.
    - 95% upper bound on the per-run failure probability, under this fault mix: **0.002991** (Clopper-Pearson one-sided, `1 - 0.05^(1/1000)`; rule of three 0.0030).
-   - `kill -9` delivered: 3890 worker, 2227 coordinator (306 of them together with all workers); 614 SIGSTOP/CONT. 495 of 2227 coordinator kills (22.2%) landed in the commit window.
-   - 999 runs had both a worker and a coordinator kill; seed 457 had worker kills only. 23 planned events were not delivered (the run finished first).
+   - `kill -9` delivered: 3901 worker, 2231 coordinator (305 of them together with all workers); 614 SIGSTOP/CONT. 465 of 2231 coordinator kills (20.8%) landed in the commit window.
+   - All 1000 runs had both a worker and a coordinator kill. 16 planned events were not delivered (the run finished first).
    - Fault mix: the M5b campaign's 1 to 5 events, plus one worker and one coordinator kill. Events are placed by step, not by wall time, and every run takes the schedule (M5b: half).
-   - 4 h 42 min on a shared laptop (median 1-minute load 15.6).
+   - About 3 h of run time on a shared laptop (10600 s at 3 runs at a time, median 1-minute load 11.7).
 2. **Cost of exactness: `design/cost_of_exactness.html`, `tools/cost.py`, raw numbers in `research/results/cost_of_exactness.json`.**
    - Commit is 8% to 40% of step time (median per variant), 75 to 275 ms. It is disk-bound and varies by several times between sessions.
    - Packed GEMM: 50.6 GFLOP/s against 53.7 for OpenBLAS 0.3.23 on one thread (0.94). OpenBLAS was forced to its AVX2 kernels; its auto-detection picks SSE ones on this CPU. The M5b ratio was against netlib reference BLAS and is superseded.
    - `cost_of_exactness_fixed_order.json` is a first pass in a fixed config order; its commit times disagree with the second pass and are not used.
+   - Both cost files were measured with the earlier corpus, so their `golden` field names that run's head. The model and tensor shapes are the same.
    - Missing from TESTING §8: PyTorch CPU (not installed); a whole training step on OpenBLAS or PyTorch. Not built: commit every k > 1, relaxed kernels.
 
 ---
@@ -217,7 +218,7 @@ Nothing else without a recorded reason.
 **Results (2026-12-29; optional items, all approved).**
 
 - **Cadence, dual execution, repair:** SPEC 6b. MLP and GPT golden heads unchanged for k in {1, 8, 32}, with and without dual execution.
-- **GPT faults:** 255 crash points and a 30-run kill campaign (k = 8, dual execution) all reached golden; only 2 of 25 coordinator kills landed in the commit window. Power-loss enumeration at k = 1 and 8 found 0 violations, on a thinned set of cuts.
+- **GPT faults:** 255 crash points and a 30-run kill campaign (k = 8, dual execution) all reached golden; only 1 of 34 coordinator kills landed in the commit window. Power-loss enumeration at k = 1 and 8 found 0 violations, on a thinned set of cuts.
 - **musl (NC-7):** golden heads reproduced under musl; musl is not a libm detector (TESTING 7b).
 - **Framework comparison:** `research/results/comparison.md`. Two silent findings without a known upstream report, below the research bar of three.
 

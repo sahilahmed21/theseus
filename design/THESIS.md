@@ -68,7 +68,7 @@ Honest positioning: Theseus does the fault side that the bitwise-reproducibility
 
 | ID | Outcome | Evidence and limits |
 |---|---|---|
-| H-A | Supported | M6: 1000/1000 golden under 6117 `kill -9` (per-run failure < 0.0030 at 95%, for that fault mix). M2: 432/432 enumerated crash points |
+| H-A | Supported | M6: 1000/1000 golden under 6132 `kill -9` (per-run failure < 0.0030 at 95%, for that fault mix). M2: 432/432 enumerated crash points |
 | H-B | Supported | M3 and M5 matrices golden; M6: 1000/1000 with W 4 → 2 → 8 and scalar → AVX2 |
 | H-C | Supported | `chaos.py targeted` re-run at M6 (zombie, paused holder, fuzz, two coordinators); 614 worker SIGSTOP/CONT in the campaign |
 | H-D | Supported | `chaos.py nc` re-run at M6: NC-1 to 5, 8 to 11 and 14 detected. NC-6, 7, 12, 13, 15, 16 not re-run since their milestones |

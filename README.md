@@ -17,7 +17,7 @@ Training that resumes after a failure can run on silently different state: a sta
 | Check | Result |
 |---|---|
 | Tiny GPT demo (workers 4 to 2 to 8, kernel switch, random `kill -9`) | 1,000 of 1,000 runs identical to golden; 95% upper bound on failure rate 0.003 |
-| Signals delivered during that campaign | 6,117 kills, 22.2% of coordinator kills inside a commit |
+| Signals delivered during that campaign | 6,132 kills, 20.8% of coordinator kills inside a commit |
 | Enumerated crash points | MLP: 454 coordinator and init plus 172 worker. GPT: 255. All recover to golden |
 | Power loss (simulated crash states from a POSIX model) | 0 violations; the tool found a real missing directory `fsync` during development |
 | Negative controls | Injected bugs are detected (in-place commit, bad reduction order, wrong mean, split-K GEMM, libm `exp`, and more) |
