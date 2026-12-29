@@ -1,0 +1,52 @@
+import unittest
+
+from judge import verdict
+
+
+def rows(steps, rank=0, start=0, bs=2):
+    """`steps` rows of `bs` consecutive ids, the first row holding id `start`."""
+    return [{"step": i + 1, "rank": rank, "ids": list(range(start + i * bs, start + (i + 1) * bs))} for i in range(steps)]
+
+
+class Verdict(unittest.TestCase):
+    def test_every_sample_once_is_correct(self):
+        v = verdict(8, 2, rows(2), rows(2, start=4), 0, "")
+        self.assertEqual((v["verdict"], v["lost"], v["repeated"]), ("correct", 0, 0))
+
+    def test_lost_and_repeated_are_counted(self):
+        v = verdict(8, 2, rows(2), rows(1, start=2) + rows(1, start=6), 0, "")
+        self.assertEqual((v["verdict"], v["lost"], v["repeated"]), ("loses 2, repeats 2", 2, 2))
+
+    def test_victim_rows_after_k_are_discarded(self):
+        v = verdict(8, 2, rows(4), rows(2, start=4), 0, "")
+        self.assertEqual(v["verdict"], "correct")
+
+    def test_empty_resume_log_is_a_loss(self):
+        v = verdict(8, 2, rows(2), [], 0, "")
+        self.assertEqual((v["verdict"], v["lost"]), ("loses 4", 4))
+
+    def test_every_rank_counts(self):
+        v = verdict(8, 2, rows(2), rows(1, start=4) + rows(1, rank=1, start=6), 0, "")
+        self.assertEqual(v["verdict"], "correct")
+
+    def test_error_naming_the_change_is_refuses(self):
+        v = verdict(8, 2, rows(2), [], 2, "error: resume changes the batch size")
+        self.assertEqual(v["verdict"], "refuses")
+
+    def test_other_error_is_crashes(self):
+        v = verdict(8, 2, rows(2), [], 1, "Traceback\nKeyError: 'x'")
+        self.assertEqual(v["verdict"], "crashes")
+
+    def test_control_needs_same_state(self):
+        same = verdict(8, 2, rows(2), rows(2, start=4), 0, "", control_state="a", state="a")
+        diff = verdict(8, 2, rows(2), rows(2, start=4), 0, "", control_state="a", state="b")
+        self.assertEqual((same["verdict"], diff["verdict"]), ("exact", "not exact"))
+
+    def test_warning_about_the_change_is_recorded(self):
+        err = "UserWarning: the saved batch size differs\nDeprecationWarning: pkg_resources"
+        v = verdict(8, 2, rows(2), [], 0, err)
+        self.assertEqual((v["warned"], v["warnings"]), (True, ["UserWarning: the saved batch size differs"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
