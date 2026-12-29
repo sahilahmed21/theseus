@@ -7,11 +7,12 @@ import re
 CHANGE = re.compile(r"batch|worker|world.?size|replica|accumul", re.I)
 TOPIC = re.compile(r"batch|worker|world|replica|accumul|resum|state|dataloader|sampler", re.I)
 MARK = re.compile(r"warn|mismatch|does not match|differ", re.I)
+WHERE = re.compile(r"^\S+:\d+:\s*")  # "file.py:12: " before a warning says nothing about its topic
 
 
 def verdict(n, k, victim_rows, resumed_rows, returncode, stderr, control_state=None, state=None):
     """n samples; the victim was killed after checkpoint step k; rows are {"step", "rank", "ids"}."""
-    lines = [x.strip() for x in stderr.splitlines() if x.strip()]
+    lines = [WHERE.sub("", x.strip()) for x in stderr.splitlines() if x.strip()]
     warnings = sorted({x[:300] for x in lines if MARK.search(x) and TOPIC.search(x)})
     seen = [i for row in victim_rows if row["step"] <= k for i in row["ids"]]
     seen += [i for row in resumed_rows for i in row["ids"]]

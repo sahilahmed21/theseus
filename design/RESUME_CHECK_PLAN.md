@@ -51,7 +51,7 @@ def verdict(n, k, victim_rows, resumed_rows, returncode, stderr, control_state=N
 **Produces:** the adapter contract.
 
 ```text
-python adapters/<name>.py --ckpt DIR --log PREFIX --bs 8 --accum 1 --workers 0 --shuffle 0|1 --phase ref|victim|resume [--mode NAME]
+python adapters/<name>.py --ckpt DIR --ids PREFIX --bs 8 --accum 1 --workers 0 --shuffle 0|1 --phase ref|victim|resume [--mode NAME]
 rows go to PREFIX.r<rank>.jsonl; stdout: "CKPT 6" after the save, then the victim sleeps; "STATE <sha256>" at the end
 ```
 

@@ -100,8 +100,8 @@ Each runs twice: the pinned latest release and a pinned development commit. Torc
 
 ### 5.5 Controls on the judge
 
-- `adapters/broken.py` skips `steps * new_batch_size` samples on purpose. The judge must report the exact loss.
-- `adapters/correct.py` saves the number of consumed samples. The judge must report `correct` in every column.
+- `adapters/control.py --mode broken` skips `steps * new_batch_size` samples on purpose. The judge must report the exact loss.
+- `adapters/control.py --mode correct` saves the number of consumed samples. The judge must report `correct` in every column.
 
 Both run in CI. A judge that misses the planted bug fails the build.
 

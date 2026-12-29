@@ -47,6 +47,10 @@ class Verdict(unittest.TestCase):
         v = verdict(8, 2, rows(2), [], 0, err)
         self.assertEqual((v["warned"], v["warnings"]), (True, ["UserWarning: the saved batch size differs"]))
 
+    def test_the_file_path_of_a_warning_is_not_its_topic(self):
+        err = "/x/resume/.venvs/a/state.py:376: UserWarning: Failed to initialize NumPy"
+        self.assertFalse(verdict(8, 2, rows(2), rows(2, start=4), 0, err)["warned"])
+
 
 if __name__ == "__main__":
     unittest.main()
