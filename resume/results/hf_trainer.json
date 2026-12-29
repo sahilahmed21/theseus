@@ -1,0 +1,67 @@
+{
+ "cells": {
+  "batch /2": {
+   "shuffle=0": {
+    "lost": 0,
+    "repeated": 24,
+    "verdict": "repeats 24",
+    "warned": true,
+    "warnings": [
+     "[transformers] Warning: The following arguments do not match the ones in the `trainer_state.json` within the checkpoint directory:"
+    ]
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "repeated": 24,
+    "verdict": "repeats 24",
+    "warned": true,
+    "warnings": [
+     "[transformers] Warning: The following arguments do not match the ones in the `trainer_state.json` within the checkpoint directory:"
+    ]
+   }
+  },
+  "batch x2": {
+   "shuffle=0": {
+    "lost": 48,
+    "repeated": 0,
+    "verdict": "loses 48",
+    "warned": true,
+    "warnings": [
+     "[transformers] Warning: The following arguments do not match the ones in the `trainer_state.json` within the checkpoint directory:"
+    ]
+   },
+   "shuffle=1": {
+    "lost": 48,
+    "repeated": 0,
+    "verdict": "loses 48",
+    "warned": true,
+    "warnings": [
+     "[transformers] Warning: The following arguments do not match the ones in the `trainer_state.json` within the checkpoint directory:"
+    ]
+   }
+  },
+  "control": {
+   "shuffle=0": {
+    "lost": 0,
+    "repeated": 0,
+    "verdict": "exact",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "repeated": 0,
+    "verdict": "exact",
+    "warned": false,
+    "warnings": []
+   }
+  }
+ },
+ "date": "2026-12-30",
+ "tool": "hf_trainer",
+ "versions": {
+  "accelerate": "1.16.0",
+  "torch": "2.16.0+cpu",
+  "transformers": "5.27.1"
+ }
+}

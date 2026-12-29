@@ -43,6 +43,7 @@ TOOLS = {
     "accelerate-stateful+seedable": ("accelerate_loop.py", "accelerate", "stateful+seedable"),
     "lightning-default": ("lightning_fit.py", "lightning", "default"),
     "lightning-stateful": ("lightning_fit.py", "lightning", "stateful"),
+    "hf_trainer": ("hf_trainer.py", "hf", "default"),
 }
 PACKAGES = ("torch", "accelerate", "lightning", "torchdata", "transformers", "datasets", "torchtitan")
 ENV = dict(os.environ, OMP_NUM_THREADS="1", HF_HUB_OFFLINE="1", PYTHONDONTWRITEBYTECODE="1",
