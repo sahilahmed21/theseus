@@ -1,0 +1,6 @@
+torch==2.16.0
+torchtitan==0.5.0
+datasets==5.2.0
+transformers==5.27.1
+tokenizers==0.23.3
+numpy

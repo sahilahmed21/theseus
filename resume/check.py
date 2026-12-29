@@ -44,7 +44,22 @@ TOOLS = {
     "lightning-default": ("lightning_fit.py", "lightning", "default"),
     "lightning-stateful": ("lightning_fit.py", "lightning", "stateful"),
     "hf_trainer": ("hf_trainer.py", "hf", "default"),
+    "torchtitan-unpacked": ("titan.py", "titan", "default"),
+    "torchtitan-packed": ("titan.py", "titan", "packed"),
+    "theseus": ("theseus.py", "theseus", "default"),
 }
+# (tool prefix, column) -> why the column cannot be measured there
+NOT_APPLICABLE = {
+    ("torchtitan", "workers 0 to 2"): "the loader has no worker-count setting",
+    ("torchtitan", "workers 2 to 0"): "the loader has no worker-count setting",
+    ("torchtitan", "processes 2 to 1"): "a finite epoch needs repeat=False, which torchtitan limits to one process",
+    ("torchtitan", "processes 1 to 2"): "a finite epoch needs repeat=False, which torchtitan limits to one process",
+    ("theseus", "accumulation 1 to 2"): "no accumulation setting; the number of logical shards is fixed per run",
+    ("theseus", "workers 0 to 2"): "no data loader processes",
+    ("theseus", "workers 2 to 0"): "no data loader processes",
+}
+# the ids are tokens and the loader drops some even uninterrupted: the reference run says which count
+FROM_REFERENCE = ("torchtitan",)
 PACKAGES = ("torch", "accelerate", "lightning", "torchdata", "transformers", "datasets", "torchtitan")
 ENV = dict(os.environ, OMP_NUM_THREADS="1", HF_HUB_OFFLINE="1", PYTHONDONTWRITEBYTECODE="1",
            TOKENIZERS_PARALLELISM="false")
@@ -56,17 +71,22 @@ class HarnessError(Exception):
 
 
 def python(env):
+    if env == "theseus":  # a Rust binary; its adapter needs no packages
+        return sys.executable
     return os.path.join(ROOT, ".venvs", env, "bin", "python")
 
 
 def command(tool, settings, phase, ck, log, shuffle):
     script, env, mode = TOOLS[tool]
     launch = [python(env)]
-    if settings["world"] > 1:
+    extra = []
+    if env == "theseus":  # its worker processes stand in for the training processes
+        extra = ["--world", str(settings["world"])]
+    elif settings["world"] > 1:
         launch += ["-m", "torch.distributed.run", "--standalone", "--nproc_per_node", str(settings["world"])]
     return launch + [os.path.join(ROOT, "adapters", script), "--ckpt", ck, "--ids", log, "--phase", phase,
                      "--mode", mode, "--shuffle", str(shuffle)] + [
-        x for name in ("bs", "accum", "workers") for x in ("--" + name, str(settings[name]))]
+        x for name in ("bs", "accum", "workers") for x in ("--" + name, str(settings[name]))] + extra
 
 
 def rows(prefix):
@@ -122,27 +142,35 @@ def marked(text, word):
 
 
 def trial(tool, column, shuffle):
+    for (prefix, name), reason in NOT_APPLICABLE.items():
+        if tool.startswith(prefix) and column == name:
+            return {"verdict": "not applicable", "reason": reason}
+    if tool == "theseus" and not shuffle:
+        return {"verdict": "not applicable", "reason": "always trains in a seeded permutation"}
     before, after = (dict(BASE, **x) for x in COLUMNS[column])
     os.makedirs(os.path.join(ROOT, ".work"), exist_ok=True)
     work = tempfile.mkdtemp(prefix="%s-" % tool, dir=os.path.join(ROOT, ".work"))
     ck, reference = os.path.join(work, "ck"), None
     os.makedirs(ck)
-    if column == "control":
+    expected = N
+    if column == "control" or tool.startswith(FROM_REFERENCE):
         refck, reflog = os.path.join(work, "refck"), os.path.join(work, "ref")
         os.makedirs(refck)
         rc, out, err = finish(command(tool, before, "ref", refck, reflog, shuffle), work)
         ids = [i for row in rows(reflog) for i in row["ids"]]
-        reference = marked(out, "STATE")
-        if rc or reference is None or sorted(ids) != list(range(N)):
+        state = marked(out, "STATE")
+        complete = len(ids) == len(set(ids)) and (tool.startswith(FROM_REFERENCE) or len(ids) == N)
+        if rc or state is None or not ids or not complete:
             raise HarnessError("reference run: rc=%d, %d ids, %s" % (rc, len(ids), err[-2000:]))
+        if tool.startswith(FROM_REFERENCE):
+            expected = set(ids)
+        if column == "control":
+            reference = state
     vlog, rlog = os.path.join(work, "victim"), os.path.join(work, "resumed")
     kill_after_checkpoint(command(tool, before, "victim", ck, vlog, shuffle), work)
     rc, out, err = finish(command(tool, after, "resume", ck, rlog, shuffle), work)
-    reason = marked(out, "NA")
-    if reason:
-        return {"verdict": "not applicable", "reason": reason}
     noise = "\n".join(x for x in out.splitlines() if not x.startswith(("CKPT ", "STATE ")))
-    result = verdict(N, K, rows(vlog), rows(rlog), rc, noise + "\n" + err, reference, marked(out, "STATE"))
+    result = verdict(expected, K, rows(vlog), rows(rlog), rc, noise + "\n" + err, reference, marked(out, "STATE"))
     if rc:
         result["error"] = err.strip()[-1500:]
     return result
@@ -158,6 +186,10 @@ def cell(tool, column, shuffle):
 
 
 def versions(env):
+    if env == "theseus":
+        repo = os.path.dirname(ROOT)
+        return {"theseus": subprocess.run(["git", "-C", repo, "log", "-1", "--format=%h", "--", "crates"],
+                                          capture_output=True, text=True, check=True).stdout.strip()}
     code = ("import importlib.metadata as m, json\nout = {}\n"
             "for p in %r:\n    try: out[p] = m.version(p)\n    except m.PackageNotFoundError: pass\n"
             "print(json.dumps(out))" % (PACKAGES,))

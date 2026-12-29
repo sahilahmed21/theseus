@@ -67,6 +67,14 @@ class Verdict(unittest.TestCase):
         err = "/x/model_checkpoint.py:881: Checkpoint directory /home/a/resume/.work/ck exists and is not empty."
         self.assertFalse(verdict(8, 2, rows(2), rows(2, start=4), 0, err)["warned"])
 
+    def test_the_expected_ids_can_be_a_set(self):
+        v = verdict({0, 1, 2, 3, 9}, 1, rows(1), rows(1, start=2), 0, "")
+        self.assertEqual((v["verdict"], v["of"]), ("loses 1", 5))
+
+    def test_theseus_refusal_wording_is_refuses(self):
+        err = "theseus: refused: configured R differs from genesis.json; changing B, L, lr, T, seed or data is a fork into a new run directory"
+        self.assertEqual(verdict(8, 2, rows(2), [], 2, err)["verdict"], "refuses")
+
 
 if __name__ == "__main__":
     unittest.main()

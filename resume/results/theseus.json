@@ -1,0 +1,115 @@
+{
+ "cells": {
+  "accumulation 1 to 2": {
+   "shuffle=0": {
+    "reason": "no accumulation setting; the number of logical shards is fixed per run",
+    "verdict": "not applicable"
+   },
+   "shuffle=1": {
+    "reason": "no accumulation setting; the number of logical shards is fixed per run",
+    "verdict": "not applicable"
+   }
+  },
+  "batch /2": {
+   "shuffle=0": {
+    "reason": "always trains in a seeded permutation",
+    "verdict": "not applicable"
+   },
+   "shuffle=1": {
+    "error": "theseus: refused: configured R differs from genesis.json; changing B, L, lr, T, seed or data is a fork into a new run directory",
+    "lost": 144,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "refuses",
+    "warned": true,
+    "warnings": [
+     "theseus: refused: configured R differs from genesis.json; changing B, L, lr, T, seed or data is a fork into a new run directory"
+    ]
+   }
+  },
+  "batch x2": {
+   "shuffle=0": {
+    "reason": "always trains in a seeded permutation",
+    "verdict": "not applicable"
+   },
+   "shuffle=1": {
+    "error": "theseus: refused: configured R differs from genesis.json; changing B, L, lr, T, seed or data is a fork into a new run directory",
+    "lost": 144,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "refuses",
+    "warned": true,
+    "warnings": [
+     "theseus: refused: configured R differs from genesis.json; changing B, L, lr, T, seed or data is a fork into a new run directory"
+    ]
+   }
+  },
+  "control": {
+   "shuffle=0": {
+    "reason": "always trains in a seeded permutation",
+    "verdict": "not applicable"
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "exact",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "processes 1 to 2": {
+   "shuffle=0": {
+    "reason": "always trains in a seeded permutation",
+    "verdict": "not applicable"
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "processes 2 to 1": {
+   "shuffle=0": {
+    "reason": "always trains in a seeded permutation",
+    "verdict": "not applicable"
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "workers 0 to 2": {
+   "shuffle=0": {
+    "reason": "no data loader processes",
+    "verdict": "not applicable"
+   },
+   "shuffle=1": {
+    "reason": "no data loader processes",
+    "verdict": "not applicable"
+   }
+  },
+  "workers 2 to 0": {
+   "shuffle=0": {
+    "reason": "no data loader processes",
+    "verdict": "not applicable"
+   },
+   "shuffle=1": {
+    "reason": "no data loader processes",
+    "verdict": "not applicable"
+   }
+  }
+ },
+ "date": "2026-12-30",
+ "tool": "theseus",
+ "versions": {
+  "theseus": "2e42595"
+ }
+}

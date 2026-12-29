@@ -1,0 +1,66 @@
+{
+ "cells": {
+  "batch /2": {
+   "shuffle=0": {
+    "lost": 0,
+    "of": 1536,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "of": 1536,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "batch x2": {
+   "shuffle=0": {
+    "lost": 0,
+    "of": 1536,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "of": 1536,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "control": {
+   "shuffle=0": {
+    "lost": 0,
+    "of": 1536,
+    "repeated": 0,
+    "verdict": "exact",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "of": 1536,
+    "repeated": 0,
+    "verdict": "exact",
+    "warned": false,
+    "warnings": []
+   }
+  }
+ },
+ "date": "2026-12-30",
+ "tool": "torchtitan-unpacked",
+ "versions": {
+  "datasets": "5.2.0",
+  "torch": "2.16.0+cpu",
+  "torchtitan": "0.5.0",
+  "transformers": "5.27.1"
+ }
+}

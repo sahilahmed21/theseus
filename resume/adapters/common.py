@@ -59,6 +59,7 @@ def saved(step, phase, rank=0):
 def state_hash(module):
     h = hashlib.sha256()
     for name, value in sorted(module.state_dict().items()):
+        value = value.full_tensor() if hasattr(value, "full_tensor") else value  # torchtitan DTensor
         h.update(name.encode() + repr(value.tolist()).encode())  # exact for floats, no NumPy needed
     return h.hexdigest()
 
