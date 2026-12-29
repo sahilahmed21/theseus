@@ -5,19 +5,15 @@
     "lost": 0,
     "repeated": 0,
     "verdict": "correct",
-    "warned": true,
-    "warnings": [
-     "Checkpoint directory resume/.work/lightning-stateful-sj4ucnq0/ck exists and is not empty."
-    ]
+    "warned": false,
+    "warnings": []
    },
    "shuffle=1": {
     "lost": 0,
     "repeated": 0,
     "verdict": "correct",
-    "warned": true,
-    "warnings": [
-     "Checkpoint directory resume/.work/lightning-stateful-r44d4f2i/ck exists and is not empty."
-    ]
+    "warned": false,
+    "warnings": []
    }
   },
   "batch x2": {
@@ -25,19 +21,15 @@
     "lost": 48,
     "repeated": 0,
     "verdict": "loses 48",
-    "warned": true,
-    "warnings": [
-     "Checkpoint directory resume/.work/lightning-stateful-irj0rqry/ck exists and is not empty."
-    ]
+    "warned": false,
+    "warnings": []
    },
    "shuffle=1": {
     "lost": 48,
     "repeated": 0,
     "verdict": "loses 48",
-    "warned": true,
-    "warnings": [
-     "Checkpoint directory resume/.work/lightning-stateful-tmtmysg5/ck exists and is not empty."
-    ]
+    "warned": false,
+    "warnings": []
    }
   },
   "control": {
@@ -45,19 +37,15 @@
     "lost": 0,
     "repeated": 0,
     "verdict": "exact",
-    "warned": true,
-    "warnings": [
-     "Checkpoint directory resume/.work/lightning-stateful-7bi70e8q/ck exists and is not empty."
-    ]
+    "warned": false,
+    "warnings": []
    },
    "shuffle=1": {
     "lost": 0,
     "repeated": 0,
     "verdict": "exact",
-    "warned": true,
-    "warnings": [
-     "Checkpoint directory resume/.work/lightning-stateful-c0vwup1t/ck exists and is not empty."
-    ]
+    "warned": false,
+    "warnings": []
    }
   }
  },

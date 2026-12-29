@@ -63,6 +63,10 @@ class Verdict(unittest.TestCase):
         err = "/x/data.py:4: The 'train_dataloader' does not have many workers. Increase `num_workers`."
         self.assertFalse(verdict(8, 2, rows(2), rows(2, start=4), 0, err)["warned"])
 
+    def test_a_path_inside_the_message_is_not_its_topic(self):
+        err = "/x/model_checkpoint.py:881: Checkpoint directory /home/a/resume/.work/ck exists and is not empty."
+        self.assertFalse(verdict(8, 2, rows(2), rows(2, start=4), 0, err)["warned"])
+
 
 if __name__ == "__main__":
     unittest.main()
