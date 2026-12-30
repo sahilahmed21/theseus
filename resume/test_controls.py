@@ -15,6 +15,7 @@ from check import COLUMNS, ROOT
 class Controls(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        os.makedirs(os.path.join(ROOT, ".work"), exist_ok=True)  # absent in a fresh checkout
         out = tempfile.mkdtemp(prefix="controls-", dir=os.path.join(ROOT, ".work"))
         subprocess.run([sys.executable, os.path.join(ROOT, "check.py"), "correct", "broken", "--out", out], check=True)
         cls.cells = {}
