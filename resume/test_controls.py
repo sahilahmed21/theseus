@@ -26,9 +26,9 @@ class Controls(unittest.TestCase):
         return {x["verdict"] for x in self.cells[tool][column].values()}
 
     def test_correct_loop_passes_every_column(self):
-        self.assertEqual(self.verdicts("correct", "control"), {"exact"})
-        for column in set(COLUMNS) - {"control"}:
-            self.assertEqual(self.verdicts("correct", column), {"correct"}, column)
+        for column in COLUMNS:
+            want = "exact" if column.startswith("control") else "correct"
+            self.assertEqual(self.verdicts("correct", column), {want}, column)
 
     def test_planted_bug_is_counted(self):
         self.assertEqual(self.verdicts("broken", "batch x2"), {"loses 48"})

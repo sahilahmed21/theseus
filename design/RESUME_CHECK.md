@@ -1,6 +1,6 @@
 # Resume check: does your training run survive a resume?
 
-Status: design, not yet approved. Date: 2026-12-30.
+Status: approved and built, 2026-12-30. Measured results are in `resume/RESULTS.md`; section 3 records what was known before the build.
 
 ## 1. Intent
 
@@ -76,6 +76,8 @@ The dataset has 192 samples, divisible by every batch size used. Each sample car
 | accumulation | 1 to 2 |
 | loader workers | 0 to 2, and 2 to 0 |
 | processes | 2 to 1, and 1 to 2 (CPU, gloo) |
+
+Two more controls resume unchanged at 2 loader workers and at 2 processes, the starting points of the "from 2" columns.
 
 If the control column of a tool is not exact, no other cell of that tool is published until the reason is understood.
 
