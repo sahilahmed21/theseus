@@ -141,6 +141,11 @@ def kill_after_checkpoint(argv, work):
             p.wait()
 
 
+def scrub(text):
+    """Results are published: paths are kept relative to the repo, the rest of $HOME is masked."""
+    return text.replace(os.path.dirname(ROOT) + os.sep, "").replace(os.path.expanduser("~"), "~")
+
+
 def marked(text, word):
     for line in text.splitlines():
         if line.startswith(word + " "):
@@ -177,9 +182,10 @@ def trial(tool, column, shuffle):
     kill_after_checkpoint(command(tool, before, "victim", ck, vlog, shuffle), work)
     rc, out, err = finish(command(tool, after, "resume", ck, rlog, shuffle), work)
     noise = "\n".join(x for x in out.splitlines() if not x.startswith(("CKPT ", "STATE ")))
-    result = verdict(expected, K, rows(vlog), rows(rlog), rc, noise + "\n" + err, reference, marked(out, "STATE"))
+    result = verdict(expected, K, rows(vlog), rows(rlog), rc, scrub(noise + "\n" + err), reference,
+                     marked(out, "STATE"))
     if rc:
-        result["error"] = err.strip()[-1500:]
+        result["error"] = scrub(err.strip())[-1500:]
     return result
 
 
@@ -242,7 +248,7 @@ def main():
                 try:
                     got = job.result()
                 except HarnessError as e:
-                    got, failed = {"verdict": "harness error", "reason": str(e)[-1500:]}, failed + 1
+                    got, failed = {"verdict": "harness error", "reason": scrub(str(e))[-1500:]}, failed + 1
                 result["cells"].setdefault(column, {})["shuffle=%d" % shuffle] = got
                 print("%-28s %-20s shuffle=%d  %s%s" % (tool, column, shuffle, got["verdict"],
                                                         "  (warned)" if got.get("warned") else ""), flush=True)

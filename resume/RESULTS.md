@@ -62,6 +62,45 @@ from the ids the training step logged. Every trial ran twice with the same resul
 
 Versions: accelerate 1.16.0, datasets 5.2.0, lightning 2.6.6, theseus 2e42595, torch 2.16.0+cpu, torchdata 0.11.0, torchtitan 0.5.0, transformers 5.27.1.
 
+## Development versions
+
+The same trials on pinned `main` commits.
+
+### Unchanged resume (the controls)
+
+| Tool | control | control 2 workers | control 2 processes |
+| --- | --- | --- | --- |
+| Accelerate, `skip_first_batches` | exact / shuffled: **not exact (loses 37, repeats 37)** | exact / shuffled: **not exact (loses 37, repeats 37)** | exact |
+| Accelerate, `use_stateful_dataloader` | exact / shuffled: **not exact (loses 37, repeats 37)** | exact / shuffled: **not exact (loses 37, repeats 37)** | exact |
+| Accelerate, `skip_first_batches`, seedable sampler | exact | exact | exact |
+| Accelerate, `use_stateful_dataloader`, seedable sampler | exact | exact / shuffled: **not exact (loses 34, repeats 34)** | exact |
+| Lightning, `DataLoader` | **not exact (loses 48, repeats 48), warns** | **not exact (loses 48, repeats 48), warns** | **not exact (loses 96, repeats 96), warns** |
+| Lightning, `StatefulDataLoader` | exact | exact | exact / shuffled: **not exact (loses 50, repeats 50)** |
+
+### Batch size or accumulation changed
+
+| Tool | batch x2 | batch /2 | accumulation 1 to 2 |
+| --- | --- | --- | --- |
+| Accelerate, `skip_first_batches` | **loses 48** / shuffled: † | **repeats 24** / shuffled: † | correct / shuffled: † |
+| Accelerate, `use_stateful_dataloader` | **loses 48** / shuffled: † | **repeats 24** / shuffled: † | correct / shuffled: † |
+| Accelerate, `skip_first_batches`, seedable sampler | **loses 48** | **repeats 24** | correct |
+| Accelerate, `use_stateful_dataloader`, seedable sampler | **loses 48** | **repeats 24** | correct |
+| Lightning, `DataLoader` | † | † | † |
+| Lightning, `StatefulDataLoader` | **loses 48** | correct | correct |
+
+### Loader workers or processes changed
+
+| Tool | workers 0 to 2 | workers 2 to 0 | processes 2 to 1 | processes 1 to 2 |
+| --- | --- | --- | --- | --- |
+| Accelerate, `skip_first_batches` | correct / shuffled: † | correct / shuffled: † | **repeats 48** / shuffled: **loses 22, repeats 70** | **loses 48** / shuffled: † |
+| Accelerate, `use_stateful_dataloader` | **crashes** / shuffled: † | **crashes** / shuffled: † | **repeats 48** / shuffled: **loses 22, repeats 70** | **loses 48** / shuffled: † |
+| Accelerate, `skip_first_batches`, seedable sampler | correct | correct | **repeats 48** | **loses 48** |
+| Accelerate, `use_stateful_dataloader`, seedable sampler | **crashes** | **crashes** / shuffled: † | **repeats 48** | **loses 48** |
+| Lightning, `DataLoader` | † | † | † | † |
+| Lightning, `StatefulDataLoader` | **crashes** | **crashes** | **loses 24, repeats 72** / shuffled: † | **loses 72, repeats 24** / shuffled: **crashes** |
+
+Versions: accelerate 1.17.0.dev0, lightning 2.7.0.dev0, torch 2.16.0+cpu, torchdata 0.11.0.
+
 ## Why each row does what it does
 
 Read from the installed source of the versions above.
@@ -78,6 +117,9 @@ Read from the installed source of the versions above.
 - **Lightning and Accelerate, shuffled data with 2 workers or 2 processes.** Even the unchanged resume is not exact.
   See [pytorch-lightning#22370](https://github.com/Lightning-AI/pytorch-lightning/pull/22370) (open) and
   [accelerate#4204](https://github.com/huggingface/accelerate/issues/4204) (closed in the same issue-process move).
+- **Process count changes.** The frameworks count batches or samples per process, so a new process count moves the
+  position. For Lightning with `StatefulDataLoader` the loss and repeats together were measured but not traced to a
+  line.
 - **Lightning, `DataLoader`.** A plain loader cannot resume in the middle of an epoch. Lightning warns:
   "your dataloader is not resumable. This can cause unreliable results".
 - **HF Trainer.** Skips `saved step x accumulation` batches at the current batch size. After a batch size change it

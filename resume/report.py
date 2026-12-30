@@ -43,6 +43,9 @@ Read from the installed source of the versions above.
 - **Lightning and Accelerate, shuffled data with 2 workers or 2 processes.** Even the unchanged resume is not exact.
   See [pytorch-lightning#22370](https://github.com/Lightning-AI/pytorch-lightning/pull/22370) (open) and
   [accelerate#4204](https://github.com/huggingface/accelerate/issues/4204) (closed in the same issue-process move).
+- **Process count changes.** The frameworks count batches or samples per process, so a new process count moves the
+  position. For Lightning with `StatefulDataLoader` the loss and repeats together were measured but not traced to a
+  line.
 - **Lightning, `DataLoader`.** A plain loader cannot resume in the middle of an epoch. Lightning warns:
   "your dataloader is not resumable. This can cause unreliable results".
 - **HF Trainer.** Skips `saved step x accumulation` batches at the current batch size. After a batch size change it

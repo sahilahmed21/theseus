@@ -4,6 +4,37 @@
 
 [![ci](https://github.com/sahilahmed21/theseus/actions/workflows/ci.yml/badge.svg)](https://github.com/sahilahmed21/theseus/actions/workflows/ci.yml)
 
+## Does your training run survive a resume?
+
+I stopped a training run partway, changed one setting, resumed it, and counted the samples that were never
+trained or trained twice. Measured on CPU, one epoch of 192 samples, unshuffled:
+
+| Tool | Batch size doubled | Batch size halved | 2 processes to 1 |
+| --- | --- | --- | --- |
+| Accelerate 1.16.0, either resume path | loses 48 | repeats 24 | repeats 48 |
+| Lightning 2.6.6 with `StatefulDataLoader` | loses 48 | correct | loses 24, repeats 72 |
+| HF Trainer 5.27.1 | loses 48, warns | repeats 24, warns | repeats 48 |
+| torchdata 0.11.0 `StatefulDataLoader` | correct | correct | repeats 48 |
+| torchtitan 0.5.0, packed data (of 1536 word tokens) | loses 57 | repeats 29 | not measured |
+| Theseus (the runtime in this repo) | refuses | refuses | correct |
+
+Where a cell does not say "warns", nothing was printed about it. Unchanged resumes are exact for these rows.
+
+Shuffled data, accumulation, loader workers, development versions and the reason behind each row are in
+**[resume/RESULTS.md](resume/RESULTS.md)**. Reproduce it:
+
+```sh
+resume/setup.sh              # hash-pinned environments, needs uv and Rust
+python3 resume/check.py      # every tool, every setting
+```
+
+How it decides: each training step logs the sample ids it consumed, the process is killed with SIGKILL after a
+checkpoint, and a judge that imports no training library counts the ids. A loop with a planted resume bug must be
+caught with the exact count, or CI fails. Design: [design/RESUME_CHECK.md](design/RESUME_CHECK.md). Single-file
+reproductions: [resume/repro](resume/repro).
+
+## The runtime behind it: it refuses instead of guessing
+
 A CPU training runtime where you can `kill -9` any process at any moment, change the number of workers, switch SIMD kernels mid-run, and still finish with the **same bytes** as an uninterrupted run.
 
 One SHA-256 checks it: every step writes a commit record that chains to the previous one, so the hash of the last record covers the whole history.
@@ -12,7 +43,7 @@ One SHA-256 checks it: every step writes a commit record that chains to the prev
 
 Training that resumes after a failure can run on silently different state: a stale cursor, a half-written checkpoint, a worker that joined late. Floating point noise hides these bugs, because "the numbers differ a little" looks normal. Theseus removes the noise by construction, so any difference is a bug.
 
-## Results
+## Runtime results
 
 | Check | Result |
 |---|---|
