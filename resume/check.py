@@ -131,7 +131,7 @@ def kill_after_checkpoint(argv, work):
                 if line.startswith("CKPT "):
                     return
             with open(errpath) as f:
-                raise HarnessError("victim ended before its checkpoint: %s" % f.read()[-2000:])
+                raise HarnessError("victim ended before its checkpoint: %s" % scrub(f.read())[-2000:])
         finally:
             guard.cancel()
             try:
@@ -173,7 +173,7 @@ def trial(tool, column, shuffle):
         state = marked(out, "STATE")
         complete = len(ids) == len(set(ids)) and (tool.startswith(FROM_REFERENCE) or len(ids) == N)
         if rc or state is None or not ids or not complete:
-            raise HarnessError("reference run: rc=%d, %d ids, %s" % (rc, len(ids), err[-2000:]))
+            raise HarnessError("reference run: rc=%d, %d ids, %s" % (rc, len(ids), scrub(err)[-2000:]))
         if tool.startswith(FROM_REFERENCE):
             expected = set(ids)
         if control:

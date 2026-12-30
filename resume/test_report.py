@@ -1,3 +1,4 @@
+import glob
 import os
 import unittest
 
@@ -27,6 +28,12 @@ class Report(unittest.TestCase):
     def test_published_text_has_no_home_path(self):
         text = 'File "%s/.venvs/a.py" and %s/.cache' % (ROOT, os.path.expanduser("~"))
         self.assertEqual(scrub(text), 'File "resume/.venvs/a.py" and ~/.cache')
+
+    def test_committed_results_hold_no_home_path(self):
+        # also catches a path whose first characters were cut off by truncation
+        for path in glob.glob(os.path.join(ROOT, "results", "**", "*.json"), recursive=True):
+            with open(path) as f:
+                self.assertNotRegex(f.read(), r"\bh?ome/[\w-]+/", path)
 
 
 if __name__ == "__main__":
