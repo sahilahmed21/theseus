@@ -1,5 +1,6 @@
 import glob
 import os
+import socket
 import unittest
 
 from check import ROOT, scrub
@@ -34,6 +35,12 @@ class Report(unittest.TestCase):
         for path in glob.glob(os.path.join(ROOT, "results", "**", "*.json"), recursive=True):
             with open(path) as f:
                 self.assertNotRegex(f.read(), r"\bh?ome/[\w-]+/", path)
+
+    def test_the_machine_name_is_masked(self):
+        self.assertEqual(scrub("  host      : " + socket.gethostname()), "  host      : HOST")
+        for path in glob.glob(os.path.join(ROOT, "results", "**", "*.json"), recursive=True):
+            with open(path) as f:
+                self.assertNotRegex(f.read(), r"host +: (?!HOST)", path)
 
 
 if __name__ == "__main__":

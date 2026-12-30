@@ -11,6 +11,7 @@ import datetime
 import json
 import os
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
@@ -142,8 +143,9 @@ def kill_after_checkpoint(argv, work):
 
 
 def scrub(text):
-    """Results are published: paths are kept relative to the repo, the rest of $HOME is masked."""
-    return text.replace(os.path.dirname(ROOT) + os.sep, "").replace(os.path.expanduser("~"), "~")
+    """Results are published: paths are kept relative to the repo; $HOME and the host name are masked."""
+    text = text.replace(os.path.dirname(ROOT) + os.sep, "").replace(os.path.expanduser("~"), "~")
+    return text.replace(socket.gethostname(), "HOST")
 
 
 def marked(text, word):
