@@ -1,8 +1,31 @@
 {
  "cells": {
+  "accumulation 1 to 2": {
+   "shuffle=0": {
+    "lost": 48,
+    "of": 192,
+    "repeated": 48,
+    "verdict": "loses 48, repeats 48",
+    "warned": true,
+    "warnings": [
+     "You're resuming from a checkpoint that ended before the epoch ended and your dataloader is not resumable. This can cause unreliable results if further training is done. Consider using an end-of-epoch checkpoint or make your dataloader resumable by implementing the `state_dict` / `load_state_dict` in"
+    ]
+   },
+   "shuffle=1": {
+    "lost": 48,
+    "of": 192,
+    "repeated": 48,
+    "verdict": "loses 48, repeats 48",
+    "warned": true,
+    "warnings": [
+     "You're resuming from a checkpoint that ended before the epoch ended and your dataloader is not resumable. This can cause unreliable results if further training is done. Consider using an end-of-epoch checkpoint or make your dataloader resumable by implementing the `state_dict` / `load_state_dict` in"
+    ]
+   }
+  },
   "batch /2": {
    "shuffle=0": {
     "lost": 24,
+    "of": 192,
     "repeated": 48,
     "verdict": "loses 24, repeats 48",
     "warned": true,
@@ -12,6 +35,7 @@
    },
    "shuffle=1": {
     "lost": 24,
+    "of": 192,
     "repeated": 48,
     "verdict": "loses 24, repeats 48",
     "warned": true,
@@ -23,6 +47,7 @@
   "batch x2": {
    "shuffle=0": {
     "lost": 96,
+    "of": 192,
     "repeated": 48,
     "verdict": "loses 96, repeats 48",
     "warned": true,
@@ -32,6 +57,7 @@
    },
    "shuffle=1": {
     "lost": 96,
+    "of": 192,
     "repeated": 48,
     "verdict": "loses 96, repeats 48",
     "warned": true,
@@ -43,6 +69,7 @@
   "control": {
    "shuffle=0": {
     "lost": 48,
+    "of": 192,
     "repeated": 48,
     "verdict": "not exact",
     "warned": true,
@@ -52,8 +79,141 @@
    },
    "shuffle=1": {
     "lost": 48,
+    "of": 192,
     "repeated": 48,
     "verdict": "not exact",
+    "warned": true,
+    "warnings": [
+     "You're resuming from a checkpoint that ended before the epoch ended and your dataloader is not resumable. This can cause unreliable results if further training is done. Consider using an end-of-epoch checkpoint or make your dataloader resumable by implementing the `state_dict` / `load_state_dict` in"
+    ]
+   }
+  },
+  "control 2 processes": {
+   "shuffle=0": {
+    "lost": 96,
+    "of": 192,
+    "repeated": 96,
+    "verdict": "not exact",
+    "warned": true,
+    "warnings": [
+     "You're resuming from a checkpoint that ended before the epoch ended and your dataloader is not resumable. This can cause unreliable results if further training is done. Consider using an end-of-epoch checkpoint or make your dataloader resumable by implementing the `state_dict` / `load_state_dict` in"
+    ]
+   },
+   "shuffle=1": {
+    "lost": 96,
+    "of": 192,
+    "repeated": 96,
+    "verdict": "not exact",
+    "warned": true,
+    "warnings": [
+     "You're resuming from a checkpoint that ended before the epoch ended and your dataloader is not resumable. This can cause unreliable results if further training is done. Consider using an end-of-epoch checkpoint or make your dataloader resumable by implementing the `state_dict` / `load_state_dict` in"
+    ]
+   }
+  },
+  "control 2 workers": {
+   "shuffle=0": {
+    "lost": 48,
+    "of": 192,
+    "repeated": 48,
+    "verdict": "not exact",
+    "warned": true,
+    "warnings": [
+     "You're resuming from a checkpoint that ended before the epoch ended and your dataloader is not resumable. This can cause unreliable results if further training is done. Consider using an end-of-epoch checkpoint or make your dataloader resumable by implementing the `state_dict` / `load_state_dict` in"
+    ]
+   },
+   "shuffle=1": {
+    "lost": 48,
+    "of": 192,
+    "repeated": 48,
+    "verdict": "not exact",
+    "warned": true,
+    "warnings": [
+     "You're resuming from a checkpoint that ended before the epoch ended and your dataloader is not resumable. This can cause unreliable results if further training is done. Consider using an end-of-epoch checkpoint or make your dataloader resumable by implementing the `state_dict` / `load_state_dict` in"
+    ]
+   }
+  },
+  "processes 1 to 2": {
+   "shuffle=0": {
+    "lost": 72,
+    "of": 192,
+    "repeated": 24,
+    "verdict": "loses 72, repeats 24",
+    "warned": true,
+    "warnings": [
+     "You're resuming from a checkpoint that ended before the epoch ended and your dataloader is not resumable. This can cause unreliable results if further training is done. Consider using an end-of-epoch checkpoint or make your dataloader resumable by implementing the `state_dict` / `load_state_dict` in"
+    ]
+   },
+   "shuffle=1": {
+    "lost": 72,
+    "of": 192,
+    "repeated": 24,
+    "verdict": "loses 72, repeats 24",
+    "warned": true,
+    "warnings": [
+     "You're resuming from a checkpoint that ended before the epoch ended and your dataloader is not resumable. This can cause unreliable results if further training is done. Consider using an end-of-epoch checkpoint or make your dataloader resumable by implementing the `state_dict` / `load_state_dict` in"
+    ]
+   }
+  },
+  "processes 2 to 1": {
+   "shuffle=0": {
+    "lost": 26,
+    "of": 192,
+    "repeated": 74,
+    "verdict": "loses 26, repeats 74",
+    "warned": true,
+    "warnings": [
+     "You're resuming from a checkpoint that ended before the epoch ended and your dataloader is not resumable. This can cause unreliable results if further training is done. Consider using an end-of-epoch checkpoint or make your dataloader resumable by implementing the `state_dict` / `load_state_dict` in"
+    ]
+   },
+   "shuffle=1": {
+    "lost": 28,
+    "of": 192,
+    "repeated": 76,
+    "verdict": "loses 28, repeats 76",
+    "warned": true,
+    "warnings": [
+     "You're resuming from a checkpoint that ended before the epoch ended and your dataloader is not resumable. This can cause unreliable results if further training is done. Consider using an end-of-epoch checkpoint or make your dataloader resumable by implementing the `state_dict` / `load_state_dict` in"
+    ]
+   }
+  },
+  "workers 0 to 2": {
+   "shuffle=0": {
+    "lost": 48,
+    "of": 192,
+    "repeated": 48,
+    "verdict": "loses 48, repeats 48",
+    "warned": true,
+    "warnings": [
+     "You're resuming from a checkpoint that ended before the epoch ended and your dataloader is not resumable. This can cause unreliable results if further training is done. Consider using an end-of-epoch checkpoint or make your dataloader resumable by implementing the `state_dict` / `load_state_dict` in"
+    ]
+   },
+   "shuffle=1": {
+    "lost": 48,
+    "of": 192,
+    "repeated": 48,
+    "verdict": "loses 48, repeats 48",
+    "warned": true,
+    "warnings": [
+     "You're resuming from a checkpoint that ended before the epoch ended and your dataloader is not resumable. This can cause unreliable results if further training is done. Consider using an end-of-epoch checkpoint or make your dataloader resumable by implementing the `state_dict` / `load_state_dict` in"
+    ]
+   }
+  },
+  "workers 2 to 0": {
+   "shuffle=0": {
+    "lost": 48,
+    "of": 192,
+    "repeated": 48,
+    "verdict": "loses 48, repeats 48",
+    "warned": true,
+    "warnings": [
+     "You're resuming from a checkpoint that ended before the epoch ended and your dataloader is not resumable. This can cause unreliable results if further training is done. Consider using an end-of-epoch checkpoint or make your dataloader resumable by implementing the `state_dict` / `load_state_dict` in"
+    ]
+   },
+   "shuffle=1": {
+    "lost": 48,
+    "of": 192,
+    "repeated": 48,
+    "verdict": "loses 48, repeats 48",
     "warned": true,
     "warnings": [
      "You're resuming from a checkpoint that ended before the epoch ended and your dataloader is not resumable. This can cause unreliable results if further training is done. Consider using an end-of-epoch checkpoint or make your dataloader resumable by implementing the `state_dict` / `load_state_dict` in"

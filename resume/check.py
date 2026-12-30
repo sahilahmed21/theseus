@@ -24,6 +24,9 @@ BASE = {"bs": 8, "accum": 1, "workers": 0, "world": 1}
 # column -> (settings before the kill, settings after the resume), each as changes to BASE
 COLUMNS = {
     "control": ({}, {}),
+    # unchanged resumes at the settings the two "from 2" columns start at
+    "control 2 workers": ({"workers": 2}, {"workers": 2}),
+    "control 2 processes": ({"world": 2}, {"world": 2}),
     "batch x2": ({}, {"bs": 16}),
     "batch /2": ({}, {"bs": 4}),
     "accumulation 1 to 2": ({}, {"accum": 2}),
@@ -51,11 +54,14 @@ TOOLS = {
 # (tool prefix, column) -> why the column cannot be measured there
 NOT_APPLICABLE = {
     ("torchtitan", "workers 0 to 2"): "the loader has no worker-count setting",
+    ("torchtitan", "control 2 workers"): "the loader has no worker-count setting",
+    ("torchtitan", "control 2 processes"): "a finite epoch needs repeat=False, which torchtitan limits to one process",
     ("torchtitan", "workers 2 to 0"): "the loader has no worker-count setting",
     ("torchtitan", "processes 2 to 1"): "a finite epoch needs repeat=False, which torchtitan limits to one process",
     ("torchtitan", "processes 1 to 2"): "a finite epoch needs repeat=False, which torchtitan limits to one process",
     ("theseus", "accumulation 1 to 2"): "no accumulation setting; the number of logical shards is fixed per run",
     ("theseus", "workers 0 to 2"): "no data loader processes",
+    ("theseus", "control 2 workers"): "no data loader processes",
     ("theseus", "workers 2 to 0"): "no data loader processes",
 }
 # the ids are tokens and the loader drops some even uninterrupted: the reference run says which count
@@ -152,11 +158,12 @@ def trial(tool, column, shuffle):
     work = tempfile.mkdtemp(prefix="%s-" % tool, dir=os.path.join(ROOT, ".work"))
     ck, reference = os.path.join(work, "ck"), None
     os.makedirs(ck)
-    expected = N
-    if column == "control" or tool.startswith(FROM_REFERENCE):
+    expected, control = N, column.startswith("control")
+    if control or tool.startswith(FROM_REFERENCE):
+        # uninterrupted, with the settings the run is resumed with
         refck, reflog = os.path.join(work, "refck"), os.path.join(work, "ref")
         os.makedirs(refck)
-        rc, out, err = finish(command(tool, before, "ref", refck, reflog, shuffle), work)
+        rc, out, err = finish(command(tool, after, "ref", refck, reflog, shuffle), work)
         ids = [i for row in rows(reflog) for i in row["ids"]]
         state = marked(out, "STATE")
         complete = len(ids) == len(set(ids)) and (tool.startswith(FROM_REFERENCE) or len(ids) == N)
@@ -164,7 +171,7 @@ def trial(tool, column, shuffle):
             raise HarnessError("reference run: rc=%d, %d ids, %s" % (rc, len(ids), err[-2000:]))
         if tool.startswith(FROM_REFERENCE):
             expected = set(ids)
-        if column == "control":
+        if control:
             reference = state
     vlog, rlog = os.path.join(work, "victim"), os.path.join(work, "resumed")
     kill_after_checkpoint(command(tool, before, "victim", ck, vlog, shuffle), work)
@@ -200,7 +207,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("tools", nargs="*", help="row names or prefixes; default all")
     ap.add_argument("--columns", default=",".join(COLUMNS))
-    ap.add_argument("--out", default=os.path.join(ROOT, "results"))
+    ap.add_argument("--out", help="default resume/results, or resume/results/dev with --dev")
+    ap.add_argument("--dev", action="store_true", help="the accelerate and lightning rows on pinned development commits")
     ap.add_argument("--jobs", type=int, default=6)
     a = ap.parse_args()
     columns = [c.strip() for c in a.columns.split(",")]
@@ -208,13 +216,17 @@ def main():
     unknown = [x for x in a.tools if not any(t == x or t.startswith(x + "-") for t in TOOLS)]
     if unknown or set(columns) - set(COLUMNS):
         ap.error("unknown tool or column: %s" % (unknown or sorted(set(columns) - set(COLUMNS))))
+    if a.dev:  # same adapters, in the environments with the development builds
+        wanted = [t for t in wanted if TOOLS[t][1] in ("accelerate", "lightning")]
+        for t in wanted:
+            TOOLS[t] = (TOOLS[t][0], TOOLS[t][1] + "-dev", TOOLS[t][2])
+    a.out = a.out or os.path.join(ROOT, "results", *(["dev"] if a.dev else []))
     os.makedirs(a.out, exist_ok=True)
     failed = 0
     for tool in wanted:
         env = TOOLS[tool][1]
         if not os.path.exists(python(env)):
-            print("%s: not installed. uv venv resume/.venvs/%s && VIRTUAL_ENV=resume/.venvs/%s uv pip install "
-                  "--torch-backend=cpu --require-hashes -r resume/adapters/%s.txt" % (tool, env, env, env))
+            print("%s: not installed. Run: resume/setup.sh %s" % (tool, env))
             failed += 1
             continue
         path = os.path.join(a.out, tool + ".json")

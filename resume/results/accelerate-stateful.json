@@ -1,8 +1,27 @@
 {
  "cells": {
+  "accumulation 1 to 2": {
+   "shuffle=0": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 37,
+    "of": 192,
+    "repeated": 37,
+    "verdict": "loses 37, repeats 37",
+    "warned": false,
+    "warnings": []
+   }
+  },
   "batch /2": {
    "shuffle=0": {
     "lost": 0,
+    "of": 192,
     "repeated": 24,
     "verdict": "repeats 24",
     "warned": false,
@@ -10,6 +29,7 @@
    },
    "shuffle=1": {
     "lost": 21,
+    "of": 192,
     "repeated": 45,
     "verdict": "loses 21, repeats 45",
     "warned": false,
@@ -19,6 +39,7 @@
   "batch x2": {
    "shuffle=0": {
     "lost": 48,
+    "of": 192,
     "repeated": 0,
     "verdict": "loses 48",
     "warned": false,
@@ -26,6 +47,7 @@
    },
    "shuffle=1": {
     "lost": 74,
+    "of": 192,
     "repeated": 26,
     "verdict": "loses 74, repeats 26",
     "warned": false,
@@ -35,6 +57,7 @@
   "control": {
    "shuffle=0": {
     "lost": 0,
+    "of": 192,
     "repeated": 0,
     "verdict": "exact",
     "warned": false,
@@ -42,8 +65,121 @@
    },
    "shuffle=1": {
     "lost": 37,
+    "of": 192,
     "repeated": 37,
     "verdict": "not exact",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "control 2 processes": {
+   "shuffle=0": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "exact",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "exact",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "control 2 workers": {
+   "shuffle=0": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "exact",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 37,
+    "of": 192,
+    "repeated": 37,
+    "verdict": "not exact",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "processes 1 to 2": {
+   "shuffle=0": {
+    "lost": 48,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "loses 48",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 72,
+    "of": 192,
+    "repeated": 24,
+    "verdict": "loses 72, repeats 24",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "processes 2 to 1": {
+   "shuffle=0": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 48,
+    "verdict": "repeats 48",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 22,
+    "of": 192,
+    "repeated": 70,
+    "verdict": "loses 22, repeats 70",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "workers 0 to 2": {
+   "shuffle=0": {
+    "error": "all\n  torch.set_vital(\"Dataloader\", \"enabled\", \"True\")  # type: ignore[attr-defined]\nTraceback (most recent call last):\n  File \"resume/adapters/accelerate_loop.py\", line 65, in <module>\n    main()\n  File \"resume/adapters/accelerate_loop.py\", line 46, in main\n    for batch in active:\n  File \"resume/.venvs/accelerate/lib/python3.12/site-packages/accelerate/data_loader.py\", line 572, in __iter__\n    dataloader_iter = self.base_dataloader.__iter__()\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"resume/.venvs/accelerate/lib/python3.12/site-packages/torchdata/stateful_dataloader/stateful_dataloader.py\", line 406, in __iter__\n    self._iterator = self._get_iterator()\n                     ^^^^^^^^^^^^^^^^^^^^\n  File \"resume/.venvs/accelerate/lib/python3.12/site-packages/torchdata/stateful_dataloader/stateful_dataloader.py\", line 387, in _get_iterator\n    it = _StatefulMultiProcessingDataLoaderIter(self, self.next_iter_state)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"resume/.venvs/accelerate/lib/python3.12/site-packages/torchdata/stateful_dataloader/stateful_dataloader.py\", line 939, in __init__\n    self._SNAPSHOT in next_iter_state\nAssertionError: State doesn't contain key '_snapshot' expected for multiprocess dataloader",
+    "lost": 144,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "crashes",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "error": "all\n  torch.set_vital(\"Dataloader\", \"enabled\", \"True\")  # type: ignore[attr-defined]\nTraceback (most recent call last):\n  File \"resume/adapters/accelerate_loop.py\", line 65, in <module>\n    main()\n  File \"resume/adapters/accelerate_loop.py\", line 46, in main\n    for batch in active:\n  File \"resume/.venvs/accelerate/lib/python3.12/site-packages/accelerate/data_loader.py\", line 572, in __iter__\n    dataloader_iter = self.base_dataloader.__iter__()\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"resume/.venvs/accelerate/lib/python3.12/site-packages/torchdata/stateful_dataloader/stateful_dataloader.py\", line 406, in __iter__\n    self._iterator = self._get_iterator()\n                     ^^^^^^^^^^^^^^^^^^^^\n  File \"resume/.venvs/accelerate/lib/python3.12/site-packages/torchdata/stateful_dataloader/stateful_dataloader.py\", line 387, in _get_iterator\n    it = _StatefulMultiProcessingDataLoaderIter(self, self.next_iter_state)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"resume/.venvs/accelerate/lib/python3.12/site-packages/torchdata/stateful_dataloader/stateful_dataloader.py\", line 939, in __init__\n    self._SNAPSHOT in next_iter_state\nAssertionError: State doesn't contain key '_snapshot' expected for multiprocess dataloader",
+    "lost": 144,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "crashes",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "workers 2 to 0": {
+   "shuffle=0": {
+    "error": "   main()\n  File \"resume/adapters/accelerate_loop.py\", line 46, in main\n    for batch in active:\n  File \"resume/.venvs/accelerate/lib/python3.12/site-packages/accelerate/data_loader.py\", line 572, in __iter__\n    dataloader_iter = self.base_dataloader.__iter__()\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"resume/.venvs/accelerate/lib/python3.12/site-packages/torchdata/stateful_dataloader/stateful_dataloader.py\", line 406, in __iter__\n    self._iterator = self._get_iterator()\n                     ^^^^^^^^^^^^^^^^^^^^\n  File \"resume/.venvs/accelerate/lib/python3.12/site-packages/torchdata/stateful_dataloader/stateful_dataloader.py\", line 384, in _get_iterator\n    it = _StatefulSingleProcessDataLoaderIter(self, self.next_iter_state)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"resume/.venvs/accelerate/lib/python3.12/site-packages/torchdata/stateful_dataloader/stateful_dataloader.py\", line 479, in __init__\n    self.load_state_dict(next_iter_state)\n  File \"resume/.venvs/accelerate/lib/python3.12/site-packages/torchdata/stateful_dataloader/stateful_dataloader.py\", line 524, in load_state_dict\n    self._NUM_YIELDED in state_dict\nAssertionError: State doesn't contain key '_num_yielded' expected for single process dataloader",
+    "lost": 144,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "crashes",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "error": "   main()\n  File \"resume/adapters/accelerate_loop.py\", line 46, in main\n    for batch in active:\n  File \"resume/.venvs/accelerate/lib/python3.12/site-packages/accelerate/data_loader.py\", line 572, in __iter__\n    dataloader_iter = self.base_dataloader.__iter__()\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"resume/.venvs/accelerate/lib/python3.12/site-packages/torchdata/stateful_dataloader/stateful_dataloader.py\", line 406, in __iter__\n    self._iterator = self._get_iterator()\n                     ^^^^^^^^^^^^^^^^^^^^\n  File \"resume/.venvs/accelerate/lib/python3.12/site-packages/torchdata/stateful_dataloader/stateful_dataloader.py\", line 384, in _get_iterator\n    it = _StatefulSingleProcessDataLoaderIter(self, self.next_iter_state)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"resume/.venvs/accelerate/lib/python3.12/site-packages/torchdata/stateful_dataloader/stateful_dataloader.py\", line 479, in __init__\n    self.load_state_dict(next_iter_state)\n  File \"resume/.venvs/accelerate/lib/python3.12/site-packages/torchdata/stateful_dataloader/stateful_dataloader.py\", line 524, in load_state_dict\n    self._NUM_YIELDED in state_dict\nAssertionError: State doesn't contain key '_num_yielded' expected for single process dataloader",
+    "lost": 144,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "crashes",
     "warned": false,
     "warnings": []
    }

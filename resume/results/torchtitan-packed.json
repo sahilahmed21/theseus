@@ -1,5 +1,23 @@
 {
  "cells": {
+  "accumulation 1 to 2": {
+   "shuffle=0": {
+    "lost": 0,
+    "of": 1479,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "of": 1479,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": false,
+    "warnings": []
+   }
+  },
   "batch /2": {
    "shuffle=0": {
     "lost": 0,
@@ -21,7 +39,7 @@
   "batch x2": {
    "shuffle=0": {
     "lost": 57,
-    "of": 1536,
+    "of": 1479,
     "repeated": 0,
     "verdict": "loses 57",
     "warned": false,
@@ -29,7 +47,7 @@
    },
    "shuffle=1": {
     "lost": 57,
-    "of": 1536,
+    "of": 1479,
     "repeated": 0,
     "verdict": "loses 57",
     "warned": false,
@@ -52,6 +70,66 @@
     "verdict": "exact",
     "warned": false,
     "warnings": []
+   }
+  },
+  "control 2 processes": {
+   "shuffle=0": {
+    "reason": "a finite epoch needs repeat=False, which torchtitan limits to one process",
+    "verdict": "not applicable"
+   },
+   "shuffle=1": {
+    "reason": "a finite epoch needs repeat=False, which torchtitan limits to one process",
+    "verdict": "not applicable"
+   }
+  },
+  "control 2 workers": {
+   "shuffle=0": {
+    "reason": "the loader has no worker-count setting",
+    "verdict": "not applicable"
+   },
+   "shuffle=1": {
+    "reason": "the loader has no worker-count setting",
+    "verdict": "not applicable"
+   }
+  },
+  "processes 1 to 2": {
+   "shuffle=0": {
+    "reason": "a finite epoch needs repeat=False, which torchtitan limits to one process",
+    "verdict": "not applicable"
+   },
+   "shuffle=1": {
+    "reason": "a finite epoch needs repeat=False, which torchtitan limits to one process",
+    "verdict": "not applicable"
+   }
+  },
+  "processes 2 to 1": {
+   "shuffle=0": {
+    "reason": "a finite epoch needs repeat=False, which torchtitan limits to one process",
+    "verdict": "not applicable"
+   },
+   "shuffle=1": {
+    "reason": "a finite epoch needs repeat=False, which torchtitan limits to one process",
+    "verdict": "not applicable"
+   }
+  },
+  "workers 0 to 2": {
+   "shuffle=0": {
+    "reason": "the loader has no worker-count setting",
+    "verdict": "not applicable"
+   },
+   "shuffle=1": {
+    "reason": "the loader has no worker-count setting",
+    "verdict": "not applicable"
+   }
+  },
+  "workers 2 to 0": {
+   "shuffle=0": {
+    "reason": "the loader has no worker-count setting",
+    "verdict": "not applicable"
+   },
+   "shuffle=1": {
+    "reason": "the loader has no worker-count setting",
+    "verdict": "not applicable"
    }
   }
  },

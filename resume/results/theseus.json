@@ -58,6 +58,30 @@
     "warnings": []
    }
   },
+  "control 2 processes": {
+   "shuffle=0": {
+    "reason": "always trains in a seeded permutation",
+    "verdict": "not applicable"
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "exact",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "control 2 workers": {
+   "shuffle=0": {
+    "reason": "no data loader processes",
+    "verdict": "not applicable"
+   },
+   "shuffle=1": {
+    "reason": "no data loader processes",
+    "verdict": "not applicable"
+   }
+  },
   "processes 1 to 2": {
    "shuffle=0": {
     "reason": "always trains in a seeded permutation",

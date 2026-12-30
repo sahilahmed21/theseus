@@ -1,0 +1,190 @@
+{
+ "cells": {
+  "accumulation 1 to 2": {
+   "shuffle=0": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "batch /2": {
+   "shuffle=0": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "batch x2": {
+   "shuffle=0": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "control": {
+   "shuffle=0": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "exact",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "exact",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "control 2 processes": {
+   "shuffle=0": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "exact",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "exact",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "control 2 workers": {
+   "shuffle=0": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "exact",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "exact",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "processes 1 to 2": {
+   "shuffle=0": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "processes 2 to 1": {
+   "shuffle=0": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "workers 0 to 2": {
+   "shuffle=0": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "workers 2 to 0": {
+   "shuffle=0": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": false,
+    "warnings": []
+   }
+  }
+ },
+ "date": "2026-12-30",
+ "tool": "correct",
+ "versions": {
+  "torch": "2.16.0+cpu",
+  "torchdata": "0.11.0"
+ }
+}

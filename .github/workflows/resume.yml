@@ -1,0 +1,29 @@
+# Reruns the resume table and fails when a cell differs from the committed one.
+name: resume
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths: ["resume/**"]
+permissions:
+  contents: read
+jobs:
+  table:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: |
+          rustup toolchain install 1.99.1 --profile minimal
+          rustup default 1.99.1
+      - run: resume/setup.sh
+      - name: judge, planted bug and report
+        working-directory: resume
+        run: python3 -m unittest test_judge test_controls test_report
+      - run: python3 resume/check.py --jobs 4 --out "$RUNNER_TEMP/fresh"
+      - run: python3 resume/report.py --compare "$RUNNER_TEMP/fresh"

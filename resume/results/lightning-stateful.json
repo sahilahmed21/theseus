@@ -1,8 +1,9 @@
 {
  "cells": {
-  "batch /2": {
+  "accumulation 1 to 2": {
    "shuffle=0": {
     "lost": 0,
+    "of": 192,
     "repeated": 0,
     "verdict": "correct",
     "warned": false,
@@ -10,6 +11,25 @@
    },
    "shuffle=1": {
     "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "batch /2": {
+   "shuffle=0": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "correct",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "of": 192,
     "repeated": 0,
     "verdict": "correct",
     "warned": false,
@@ -19,6 +39,7 @@
   "batch x2": {
    "shuffle=0": {
     "lost": 48,
+    "of": 192,
     "repeated": 0,
     "verdict": "loses 48",
     "warned": false,
@@ -26,6 +47,7 @@
    },
    "shuffle=1": {
     "lost": 48,
+    "of": 192,
     "repeated": 0,
     "verdict": "loses 48",
     "warned": false,
@@ -35,6 +57,7 @@
   "control": {
    "shuffle=0": {
     "lost": 0,
+    "of": 192,
     "repeated": 0,
     "verdict": "exact",
     "warned": false,
@@ -42,8 +65,122 @@
    },
    "shuffle=1": {
     "lost": 0,
+    "of": 192,
     "repeated": 0,
     "verdict": "exact",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "control 2 processes": {
+   "shuffle=0": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "exact",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 50,
+    "of": 192,
+    "repeated": 50,
+    "verdict": "not exact",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "control 2 workers": {
+   "shuffle=0": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "exact",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 0,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "exact",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "processes 1 to 2": {
+   "shuffle=0": {
+    "lost": 72,
+    "of": 192,
+    "repeated": 24,
+    "verdict": "loses 72, repeats 24",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "error": "e 1139, in main\n    run(args)\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/torch/distributed/run.py\", line 1130, in run\n    elastic_launch(\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/torch/distributed/launcher/api.py\", line 212, in __call__\n    return launch_agent(\n           ^^^^^^^^^^^^^\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/torch/distributed/launcher/api.py\", line 402, in launch_agent\n    raise ChildFailedError(\ntorch.distributed.elastic.multiprocessing.errors.ChildFailedError: \n============================================================\nresume/adapters/lightning_fit.py FAILED\n------------------------------------------------------------\nFailures:\n[1]:\n  time      : 2026-12-30_04:14:26\n  host      : HOST\n  rank      : 1 (local_rank: 1)\n  exitcode  : 1 (pid: 1539739) \n  error_file: <N/A>\n  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html\n------------------------------------------------------------\nRoot Cause (first observed failure):\n[0]:\n  time      : 2026-12-30_04:14:26\n  host      : HOST\n  rank      : 0 (local_rank: 0)\n  exitcode  : 1 (pid: 1539738) \n  error_file: <N/A>\n  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html\n============================================================",
+    "lost": 144,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "crashes",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "processes 2 to 1": {
+   "shuffle=0": {
+    "lost": 24,
+    "of": 192,
+    "repeated": 72,
+    "verdict": "loses 24, repeats 72",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "lost": 19,
+    "of": 192,
+    "repeated": 67,
+    "verdict": "loses 19, repeats 67",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "workers 0 to 2": {
+   "shuffle=0": {
+    "error": "()\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/pytorch/trainer/trainer.py\", line 1106, in _teardown\n    loop.teardown()\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/pytorch/loops/fit_loop.py\", line 516, in teardown\n    self._data_fetcher.teardown()\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/pytorch/loops/fetchers.py\", line 80, in teardown\n    self.reset()\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/pytorch/loops/fetchers.py\", line 142, in reset\n    super().reset()\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/pytorch/loops/fetchers.py\", line 76, in reset\n    self.length = sized_len(self.combined_loader)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/fabric/utilities/data.py\", line 52, in sized_len\n    length = len(dataloader)  # type: ignore [arg-type]\n             ^^^^^^^^^^^^^^^\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/pytorch/utilities/combined_loader.py\", line 358, in __len__\n    raise RuntimeError(\"Please call `iter(combined_loader)` first.\")\nRuntimeError: Please call `iter(combined_loader)` first.",
+    "lost": 144,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "crashes",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "error": "()\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/pytorch/trainer/trainer.py\", line 1106, in _teardown\n    loop.teardown()\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/pytorch/loops/fit_loop.py\", line 516, in teardown\n    self._data_fetcher.teardown()\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/pytorch/loops/fetchers.py\", line 80, in teardown\n    self.reset()\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/pytorch/loops/fetchers.py\", line 142, in reset\n    super().reset()\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/pytorch/loops/fetchers.py\", line 76, in reset\n    self.length = sized_len(self.combined_loader)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/fabric/utilities/data.py\", line 52, in sized_len\n    length = len(dataloader)  # type: ignore [arg-type]\n             ^^^^^^^^^^^^^^^\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/pytorch/utilities/combined_loader.py\", line 358, in __len__\n    raise RuntimeError(\"Please call `iter(combined_loader)` first.\")\nRuntimeError: Please call `iter(combined_loader)` first.",
+    "lost": 144,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "crashes",
+    "warned": false,
+    "warnings": []
+   }
+  },
+  "workers 2 to 0": {
+   "shuffle=0": {
+    "error": "()\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/pytorch/trainer/trainer.py\", line 1106, in _teardown\n    loop.teardown()\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/pytorch/loops/fit_loop.py\", line 516, in teardown\n    self._data_fetcher.teardown()\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/pytorch/loops/fetchers.py\", line 80, in teardown\n    self.reset()\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/pytorch/loops/fetchers.py\", line 142, in reset\n    super().reset()\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/pytorch/loops/fetchers.py\", line 76, in reset\n    self.length = sized_len(self.combined_loader)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/fabric/utilities/data.py\", line 52, in sized_len\n    length = len(dataloader)  # type: ignore [arg-type]\n             ^^^^^^^^^^^^^^^\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/pytorch/utilities/combined_loader.py\", line 358, in __len__\n    raise RuntimeError(\"Please call `iter(combined_loader)` first.\")\nRuntimeError: Please call `iter(combined_loader)` first.",
+    "lost": 144,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "crashes",
+    "warned": false,
+    "warnings": []
+   },
+   "shuffle=1": {
+    "error": "()\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/pytorch/trainer/trainer.py\", line 1106, in _teardown\n    loop.teardown()\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/pytorch/loops/fit_loop.py\", line 516, in teardown\n    self._data_fetcher.teardown()\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/pytorch/loops/fetchers.py\", line 80, in teardown\n    self.reset()\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/pytorch/loops/fetchers.py\", line 142, in reset\n    super().reset()\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/pytorch/loops/fetchers.py\", line 76, in reset\n    self.length = sized_len(self.combined_loader)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/fabric/utilities/data.py\", line 52, in sized_len\n    length = len(dataloader)  # type: ignore [arg-type]\n             ^^^^^^^^^^^^^^^\n  File \"resume/.venvs/lightning/lib/python3.12/site-packages/lightning/pytorch/utilities/combined_loader.py\", line 358, in __len__\n    raise RuntimeError(\"Please call `iter(combined_loader)` first.\")\nRuntimeError: Please call `iter(combined_loader)` first.",
+    "lost": 144,
+    "of": 192,
+    "repeated": 0,
+    "verdict": "crashes",
     "warned": false,
     "warnings": []
    }

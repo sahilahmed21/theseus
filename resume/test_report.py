@@ -1,0 +1,29 @@
+import os
+import unittest
+
+from check import ROOT
+from report import combined, render
+
+
+class Report(unittest.TestCase):
+    def test_the_committed_table_is_the_generated_one(self):
+        with open(os.path.join(ROOT, "RESULTS.md")) as f:
+            self.assertEqual(f.read(), render(), "run python3 resume/report.py")
+
+    def test_a_cell_shows_both_data_orders_when_they_differ(self):
+        cell = {"shuffle=0": {"verdict": "exact"}, "shuffle=1": {"verdict": "not exact", "lost": 2, "repeated": 2}}
+        self.assertEqual(combined(cell), "exact / shuffled: **not exact (loses 2, repeats 2)**")
+
+    def test_a_silent_loss_and_a_warned_one_read_differently(self):
+        silent = {"shuffle=%d" % s: {"verdict": "loses 48"} for s in (0, 1)}
+        warned = {"shuffle=%d" % s: {"verdict": "loses 48", "warned": True} for s in (0, 1)}
+        self.assertEqual((combined(silent), combined(warned)), ("**loses 48**", "**loses 48, warns**"))
+
+    def test_a_loss_is_not_blamed_on_the_change_when_the_unchanged_resume_fails(self):
+        cell = {"shuffle=%d" % s: {"verdict": "loses 48"} for s in (0, 1)}
+        control = {"shuffle=0": {"verdict": "exact"}, "shuffle=1": {"verdict": "not exact"}}
+        self.assertEqual(combined(cell, control), "**loses 48** / shuffled: \u2020")
+
+
+if __name__ == "__main__":
+    unittest.main()

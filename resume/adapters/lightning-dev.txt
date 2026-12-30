@@ -1,0 +1,1 @@
+lightning @ git+https://github.com/Lightning-AI/pytorch-lightning@8baa3ab474b101e7eb682e0e6e3876fc050d7aa9

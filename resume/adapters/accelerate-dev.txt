@@ -1,0 +1,1 @@
+accelerate @ git+https://github.com/huggingface/accelerate@aa670148962e6ddac7cb8031a173f3063dfff28c
